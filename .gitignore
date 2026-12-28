@@ -1,5 +1,30 @@
+# Dependencies
 node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Secrets
 .env
-app.log
+.env.*
+!.env.example
+
+# Logs, caches and test output
+*.log
+logs/
+coverage/
+.eslintcache
+.cache/
+tmp/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?
+
 # LeetCode statements are copyrighted: keep them out of the repository
 data/
