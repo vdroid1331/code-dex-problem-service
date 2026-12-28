@@ -12,6 +12,7 @@ class ProblemRepository {
 
             const problem = await Problem.create({
                 title: problemData.title,
+                authorId: problemData.authorId,
                 slug: problemData.slug,
                 tags: problemData.tags,
                 description: problemData.description,

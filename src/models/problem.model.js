@@ -22,6 +22,8 @@ const problemSchema = new mongoose.Schema({
         type: String,
         match: /^(?!(tags|ping)$)[a-z0-9]+(-[a-z0-9]+)*$/ // /problems/tags and /ping are routes
     },
+    // The user who added it. Sample and imported problems have none
+    authorId: String,
     tags: [String],
     description: {
         type: String,

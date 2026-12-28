@@ -4,14 +4,14 @@ Stores the problems, with their starter code, driver code and test cases (Expres
 
 ## Run it
 
-You need Node.js 24 and MongoDB.
+You need Node.js 24 and MongoDB. To add or delete problems, also Redis and the [auth service](https://github.com/vdroid1331/codedex-auth-service).
 
     npm install
     cp .env.example .env
     npm run seed
     npm run dev
 
-Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator use the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm test` and `npm run lint` check the code, and `GET /health` tells whether MongoDB can be reached.
+Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator sign short-lived tokens with the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm test` and `npm run lint` check the code, and `GET /health` tells whether MongoDB can be reached.
 
 ## Sample problems
 
@@ -19,7 +19,8 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed:check
 
 `seed` adds the 13 problems in `scripts/problems`. `seed:check` submits their reference solutions in
-every language, which all have to be accepted. For that, all services have to be running.
+every language, which all have to be accepted. For that, all services have to be running, and `CHECK_TOKEN`
+has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
 ## Judging
 
@@ -37,6 +38,16 @@ A custom checker must return `False` for output it can't read: if it fails, so d
 
 `GET /internal/problems/:id/judging` returns all of this with a `version`, which changes whenever the rest does. The
 evaluator keeps the tests until then.
+
+## Permissions
+
+Everyone can read problems. The rest needs an access token in `Authorization: Bearer …`:
+
+| Route | Permission |
+|---|---|
+| `POST /api/v1/problems` | `problem:create`. The user becomes the author |
+| `PUT /api/v1/problems/:id` | `problem:update:any`, or `problem:update:own` for the author. Not implemented yet |
+| `DELETE /api/v1/problems/:id` | `problem:archive` |
 
 ## Listing problems
 

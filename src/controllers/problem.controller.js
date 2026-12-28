@@ -12,7 +12,7 @@ function pingProblemController(req, res) {
 
 async function addProblem(req, res, next) {
     try {
-        const newproblem = await problemService.createProblem(req.body);
+        const newproblem = await problemService.createProblem(req.body, req.user.id);
         return res.status(StatusCodes.CREATED).json({
             success: true,
             message: 'Successfully created a new problem',
@@ -109,8 +109,9 @@ async function deleteProblem(req, res, next) {
     }
 }
 
-function updateProblem(req, res, next) {
+async function updateProblem(req, res, next) {
     try {
+        await problemService.checkCanUpdate(req.user, req.params.id);
         // nothing implemented
         throw new NotImplementedError('Updating a problem');
     } catch(error) {

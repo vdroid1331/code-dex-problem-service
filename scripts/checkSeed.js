@@ -1,6 +1,7 @@
 // Submits the reference solutions of the seeded problems, which all have to be accepted.
-// All services have to be running, and `npm run seed` done.
-// Usage: npm run seed:check
+// All services have to be running, and `npm run seed` done. CHECK_TOKEN is an access token:
+//   in codedex-auth-service: npm run --silent cli -- check-token
+// Usage: CHECK_TOKEN=... npm run seed:check
 const { isJudged } = require('codedex-shared/contracts');
 
 const { PORT } = require('../src/config/server.config');
@@ -9,6 +10,7 @@ const problems = require('./problems');
 const PROBLEMS_URL = `http://localhost:${PORT}/api/v1/problems`;
 const SUBMISSIONS_URL = `${process.env.SUBMISSION_SERVICE_URL || 'http://localhost:3001'}/api/v1/submissions`;
 const TIMEOUT_MS = 180000;
+const AUTHORIZATION = { authorization: `Bearer ${process.env.CHECK_TOKEN}` };
 
 async function request(url, options) {
     const response = await fetch(url, options);
@@ -21,12 +23,12 @@ async function check(problem, language, code) {
     const { _id } = await request(`${PROBLEMS_URL}/${problem.slug}`);
     const { submissionId } = await request(SUBMISSIONS_URL, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ userId: 'seed-check', problemId: _id, language, code })
+        headers: { 'content-type': 'application/json', ...AUTHORIZATION },
+        body: JSON.stringify({ problemId: _id, language, code })
     });
     const deadline = Date.now() + TIMEOUT_MS;
     while(Date.now() < deadline) {
-        const { status, passed, total, timeMs, message } = await request(`${SUBMISSIONS_URL}/${submissionId}`);
+        const { status, passed, total, timeMs, message } = await request(`${SUBMISSIONS_URL}/${submissionId}`, { headers: AUTHORIZATION });
         if(isJudged(status)) {
             const ok = status === 'AC';
             console.log(`${ok ? 'ok  ' : 'FAIL'} ${language.padEnd(6)} ${problem.title}: ${status} (${passed}/${total}, ${timeMs} ms)`);

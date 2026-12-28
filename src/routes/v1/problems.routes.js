@@ -1,5 +1,6 @@
 const express = require('express');
 
+const { allow } = require('../../config/auth');
 const { problemController } = require('../../controllers');
 
 const problemRouter = express.Router();
@@ -14,11 +15,12 @@ problemRouter.get('/:id', problemController.getProblem);
 
 problemRouter.get('/', problemController.getProblems);
 
-problemRouter.post('/', problemController.addProblem);
+problemRouter.post('/', allow('problem:create'), problemController.addProblem);
 
-problemRouter.delete('/:id', problemController.deleteProblem);
+problemRouter.delete('/:id', allow('problem:archive'), problemController.deleteProblem);
 
-problemRouter.put('/:id', problemController.updateProblem);
+// Which problems they may change is checked in the service
+problemRouter.put('/:id', allow(), problemController.updateProblem);
 
 
 module.exports = problemRouter;

@@ -1,5 +1,7 @@
 const { createHash } = require("crypto");
 
+const { BadRequestError, ForbiddenError, hasPermission } = require("codedex-shared/server");
+
 const sanitizeMarkdownContent = require("../utils/markdownSanitizer");
 const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
@@ -15,7 +17,9 @@ class ProblemService {
         this.problemRepository = problemRepository;
     }
 
-    async createProblem(problemData) {
+    async createProblem(body, authorId) {
+        if(typeof body?.description !== "string") throw new BadRequestError("Description cannot be empty");
+        const problemData = { ...body, authorId };
         // 1. Sanitize the markdown for description
         problemData.description = sanitizeMarkdownContent(problemData.description);
 
@@ -66,6 +70,14 @@ class ProblemService {
         return toJudgingData(await this.problemRepository.getProblem(problemId));
     }
 
+    /** Setters may change the problems they made, admins all of them. */
+    async checkCanUpdate(user, problemId) {
+        if(hasPermission(user, 'problem:update:any')) return;
+        if(!hasPermission(user, 'problem:update:own')) throw new ForbiddenError();
+        const { authorId } = await this.problemRepository.getProblem(problemId);
+        if(!authorId || authorId !== user.id) throw new ForbiddenError('You can only change your own problems');
+    }
+
     async deleteProblem(problemId) {
         const problem = await this.problemRepository.deleteProblem(problemId);
         return withoutHiddenTests(problem);
@@ -83,6 +95,7 @@ function toJudgingData(problem) {
 function withoutHiddenTests(problem) {
     const visible = problem.toObject();
     delete visible.checker; // could give the answer away
+    delete visible.authorId;
     visible.testCases = visible.testCases.filter(testCase => testCase.isSample);
     return visible;
 }
