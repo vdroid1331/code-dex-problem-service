@@ -1,9 +1,13 @@
-const { DIFFICULTIES } = require('codedex-shared/contracts');
+const { DIFFICULTIES, PROBLEM_PROGRESS } = require('codedex-shared/contracts');
 const { BadRequestError } = require('codedex-shared/server');
 
 const MAX_LENGTH = 100;
+const MAX_IDS = 100;
 
-/** Turns ?search=, ?difficulty= and ?tag= into a MongoDB filter. Empty ones are ignored. */
+/**
+ * Turns ?search=, ?difficulty=, ?tag= and ?ids= into a MongoDB filter. Empty ones are ignored.
+ * `progress` depends on the user, so it is only checked here.
+ */
 function parseFilter(query) {
     const search = parseText('search', query.search);
     const difficulty = parseText('difficulty', query.difficulty);
@@ -12,11 +16,27 @@ function parseFilter(query) {
         throw new BadRequestError('Invalid structure for difficulty provided', { difficulty: `Has to be one of ${DIFFICULTIES.join(', ')}` });
     }
 
+    const progress = parseText('progress', query.progress);
+    if(progress && !PROBLEM_PROGRESS.includes(progress)) {
+        throw new BadRequestError('Invalid structure for progress provided', { progress: `Has to be one of ${PROBLEM_PROGRESS.join(', ')}` });
+    }
+
     const filter = {};
+    if(progress) filter.progress = progress;
+    if(query.ids) filter._id = { $in: parseIds(query.ids) };
     if(search) filter.title = { $regex: escapeRegex(search), $options: 'i' };
     if(difficulty) filter.difficulty = difficulty;
     if(tag) filter.tags = tag;
     return filter;
+}
+
+/** Ids separated by commas, to look up the titles of problems. */
+function parseIds(text) {
+    const ids = typeof text === 'string' ? text.split(',') : [];
+    if(ids.length === 0 || ids.length > MAX_IDS || !ids.every(id => /^[0-9a-f]{24}$/i.test(id))) {
+        throw new BadRequestError('Invalid structure for ids provided', { ids: `Has to be at most ${MAX_IDS} ids, separated by commas` });
+    }
+    return ids;
 }
 
 /** Only accepts text: Express turns ?tag[$ne]=x into an object, which MongoDB would run as an operator. */

@@ -1,10 +1,11 @@
 const { NotImplementedError } = require('codedex-shared/server');
 
+const { fetchProgress } = require('../apis/submissionApi');
 const { ProblemService } = require('../services');
 const { ProblemRepository } = require('../repositories');
 const { StatusCodes } = require('http-status-codes');
 
-const problemService = new ProblemService(new ProblemRepository());
+const problemService = new ProblemService(new ProblemRepository(), fetchProgress);
 
 function pingProblemController(req, res) {
     return res.json({message: 'Problem controller is up'});
@@ -68,13 +69,27 @@ async function getJudgingData(req, res, next) {
 
 async function getProblems(req, res, next) {
     try {
-        const { problems, pagination } = await problemService.getProblems(req.query);
+        const { problems, pagination } = await problemService.getProblems(req.query, req.user);
         return res.status(StatusCodes.OK).json({
             success: true,
             message: 'Successfully fetched the problems',
             error: {},
             data: problems,
             pagination
+        });
+    } catch(error) {
+        next(error);
+    }
+}
+
+async function getSolvedCounts(req, res, next) {
+    try {
+        const counts = await problemService.getSolvedCounts(req.params.userId);
+        return res.status(StatusCodes.OK).json({
+            success: true,
+            message: 'Successfully counted the solved problems',
+            error: {},
+            data: counts
         });
     } catch(error) {
         next(error);
@@ -126,6 +141,7 @@ module.exports = {
     getJudgingData,
     getProblems,
     getTags,
+    getSolvedCounts,
     deleteProblem,
     updateProblem,
     pingProblemController

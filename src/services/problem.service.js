@@ -1,6 +1,7 @@
 const { createHash } = require("crypto");
 
-const { BadRequestError, ForbiddenError, hasPermission } = require("codedex-shared/server");
+const { DIFFICULTIES } = require("codedex-shared/contracts");
+const { BadRequestError, ForbiddenError, hasPermission, UnauthorizedError } = require("codedex-shared/server");
 
 const sanitizeMarkdownContent = require("../utils/markdownSanitizer");
 const { useLocalImages } = require("../utils/localImages");
@@ -13,8 +14,9 @@ const OBJECT_ID = /^[0-9a-f]{24}$/i;
 
 class ProblemService {
 
-    constructor(problemRepository) {
+    constructor(problemRepository, fetchProgress) {
         this.problemRepository = problemRepository;
+        this.fetchProgress = fetchProgress;
     }
 
     async createProblem(body, authorId) {
@@ -32,10 +34,44 @@ class ProblemService {
         return problem;
     }
 
-    async getProblems(query) {
+    /** For users, not guests, each problem has their progress, and they can filter by it. */
+    async getProblems(query, user) {
         const { page, limit } = parsePagination(query);
-        const { problems, total } = await this.problemRepository.getProblems(parseFilter(query), { skip: (page - 1) * limit, limit });
+        const { progress: wanted, ...filter } = parseFilter(query);
+        if(wanted && !user) throw new UnauthorizedError('Please log in to filter by your progress');
+
+        const progress = user && await this.#getProgress(user.id, Boolean(wanted));
+        if(wanted === 'todo') filter.$nor = [{ _id: { $in: [...progress.solved, ...progress.attempted] } }];
+        else if(wanted) filter.$and = [{ _id: { $in: [...progress[wanted]] } }];
+
+        const { problems, total } = await this.problemRepository.getProblems(filter, { skip: (page - 1) * limit, limit });
+        if(progress) {
+            for(const problem of problems) {
+                const id = String(problem._id);
+                problem.progress = progress.solved.has(id) ? 'solved' : progress.attempted.has(id) ? 'attempted' : 'todo';
+            }
+        }
         return { problems, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    }
+
+    /** Returns undefined if the submission service is down, unless the answer depends on it. */
+    async #getProgress(userId, isNeeded) {
+        try {
+            const { solved, attempted } = await this.fetchProgress(userId);
+            return { solved: new Set(solved), attempted: new Set(attempted) };
+        } catch(error) {
+            if(isNeeded) throw error;
+        }
+    }
+
+    /** For each difficulty, how many problems there are and how many of them the user has solved. */
+    async getSolvedCounts(userId) {
+        const { solved } = await this.fetchProgress(userId);
+        const [totals, own] = await Promise.all([
+            this.problemRepository.countByDifficulty(),
+            this.problemRepository.countByDifficulty(solved)
+        ]);
+        return Object.fromEntries(DIFFICULTIES.map(name => [name, { solved: own[name] ?? 0, total: totals[name] ?? 0 }]));
     }
 
     async getTags() {

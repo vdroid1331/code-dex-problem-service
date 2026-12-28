@@ -1,5 +1,5 @@
 const { BadRequestError, NotFoundError } = require('codedex-shared/server');
-const { isValidObjectId } = require('mongoose');
+const { isValidObjectId, Types } = require('mongoose');
 
 const { Problem } = require('../models');
 
@@ -49,6 +49,14 @@ class ProblemRepository {
             Problem.countDocuments(filter)
         ]);
         return { problems, total };
+    }
+
+    /** For example { easy: 3, hard: 1 }. Of all problems, or of those with these ids. */
+    async countByDifficulty(ids) {
+        // Unlike find, aggregate doesn't turn text into ids
+        const match = ids ? [{ $match: { _id: { $in: ids.filter(id => isValidObjectId(id)).map(id => new Types.ObjectId(id)) } } }] : [];
+        const counts = await Problem.aggregate([...match, { $group: { _id: '$difficulty', count: { $sum: 1 } } }]);
+        return Object.fromEntries(counts.map(({ _id, count }) => [_id, count]));
     }
 
     async getProblem(id) {
