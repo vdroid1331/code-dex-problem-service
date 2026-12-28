@@ -1,4 +1,5 @@
 const sanitizeMarkdownContent = require("../utils/markdownSanitizer");
+const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
 const parseFilter = require("../utils/problemFilter");
 const slugify = require("../utils/slugify");
@@ -40,7 +41,8 @@ class ProblemService {
         const problem = OBJECT_ID.test(idOrSlug)
             ? await this.problemRepository.getProblem(idOrSlug)
             : await this.problemRepository.getProblemBySlug(idOrSlug);
-        return withoutHiddenTests(problem);
+        const visible = withoutHiddenTests(problem);
+        return { ...visible, description: useLocalImages(visible.description) };
     }
 
     /**

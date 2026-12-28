@@ -13,6 +13,17 @@ problems for a public site.
 
 It writes to `ATLAS_DB_URL`. Problems with a title or slug that already exists are skipped.
 
+## Images
+
+    npm run images:leetcode
+
+Saves the images in the statements to `data/images`, which is not committed either.
+`data/images-manifest.json` has the file and problems for each address, and the addresses that failed.
+Two always fail: they are broken in LeetCode's own text, next to the right image.
+
+The problem service serves these files under `/images`, and points statements to them when they
+are read. The database keeps the original addresses. Restart the service after downloading.
+
 ## Convert again
 
 Put these in one folder:

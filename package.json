@@ -7,7 +7,8 @@
     "test": "node --test \"src/**/*.test.js\" \"scripts/**/*.test.js\"",
     "dev": "npx nodemon src/index.js",
     "seed": "node scripts/seed.js",
-    "seed:leetcode": "node scripts/leetcode/seed.js"
+    "seed:leetcode": "node scripts/leetcode/seed.js",
+    "images:leetcode": "node scripts/leetcode/images.js"
   },
   "author": "Vinayak Gupta",
   "license": "ISC",

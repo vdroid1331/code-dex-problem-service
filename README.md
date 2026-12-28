@@ -25,3 +25,6 @@ These narrow the list, and can be combined:
 - `tag`: one of the tags from `GET /api/v1/problems/tags`
 
 `GET /api/v1/problems/:id` takes an id or a slug, such as `two-sum`. It returns everything about one problem, except its hidden tests.
+
+Images in a `description` that are saved in `data/images` have addresses like `/images/two-sum-1.png`,
+which are on this service.

@@ -1,0 +1,107 @@
+// Saves the images in the converted statements to data/images, and data/images-manifest.json
+// that says which file belongs to which address. Files that are already there are kept,
+// so it can be run again after a failure.
+// Usage: npm run images:leetcode
+const fs = require('fs');
+const path = require('path');
+
+const { IMAGES_FOLDER, MANIFEST_FILE, MARKDOWN_IMAGE } = require('../../src/utils/localImages');
+
+const DATA = path.join(__dirname, '../../data');
+const HOSTS = ['assets.leetcode.com', 's3-lc-upload.s3.amazonaws.com', 'upload.wikimedia.org'];
+// Three images in LeetCode's own text point to someone's computer. These are the real ones.
+const REPLACEMENTS = Object.fromEntries([1, 2, 3].map(i =>
+    [`http://127.0.0.1:49174/shape${i}.jpg`, `https://assets.leetcode.com/uploads/2021/02/25/shape${i}.jpg`]));
+const PARALLEL = 6;
+const ATTEMPTS = 3;
+const MAX_BYTES = 10 * 1024 * 1024;
+
+/** Goes by the content, because some addresses have a wrong extension or none. */
+function imageType(bytes) {
+    if(bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') return 'png';
+    if(bytes.subarray(0, 3).toString('hex') === 'ffd8ff') return 'jpg';
+    if(/^GIF8[79]a/.test(bytes.subarray(0, 6).toString('latin1'))) return 'gif';
+    if(/^RIFF....WEBP/s.test(bytes.subarray(0, 12).toString('latin1'))) return 'webp';
+    if(/^\s*(<\?xml[\s\S]*?)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg[\s\S]*?)?<svg[\s>]/i.test(bytes.subarray(0, 4096).toString())) return 'svg';
+    return null;
+}
+
+/** For addresses that will never work. The problem service leaves these images out. */
+const broken = message => Object.assign(new Error(message), { broken: true });
+
+async function download(url) {
+    if(!URL.canParse(url)) throw broken('not an address');
+    const { protocol, hostname } = new URL(url);
+    if(protocol !== 'https:' || !HOSTS.includes(hostname)) throw new Error(`unexpected host ${hostname}`);
+
+    const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'image-downloader/1.0' } });
+    if(!response.ok) throw [403, 404].includes(response.status) ? broken(`status ${response.status}`) : new Error(`status ${response.status}`);
+    if(Number(response.headers.get('content-length')) > MAX_BYTES) throw new Error('too big');
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if(bytes.length > MAX_BYTES) throw new Error('too big');
+    const type = imageType(bytes);
+    if(!type) throw broken('not an image');
+    return { bytes, type };
+}
+
+async function withRetries(url) {
+    for(let attempt = 1; ; attempt++) {
+        try {
+            return await download(url);
+        } catch(error) {
+            const temporary = !error.broken && /status|fetch failed|timeout|aborted/i.test(error.message);
+            if(!temporary || attempt === ATTEMPTS) throw error;
+            await new Promise(resolve => setTimeout(resolve, attempt * 2000));
+        }
+    }
+}
+
+async function main() {
+    const problems = JSON.parse(fs.readFileSync(path.join(DATA, 'leetcode.json'), 'utf8'));
+    fs.mkdirSync(IMAGES_FOLDER, { recursive: true });
+
+    // The same image can be in several problems. It is named after the first one.
+    const images = new Map();
+    for(const { slug, description } of problems) {
+        const urls = [...new Set([...description.matchAll(MARKDOWN_IMAGE)].map(match => match[1]))];
+        urls.forEach((url, i) => {
+            if(!images.has(url)) images.set(url, { name: `${slug}-${i + 1}`, problems: [] });
+            images.get(url).problems.push(slug);
+        });
+    }
+
+    const saved = new Map(fs.readdirSync(IMAGES_FOLDER).map(file => [path.parse(file).name, file]));
+    const manifest = {};
+    const failed = {};
+    const queue = [...images];
+    let downloaded = 0;
+    await Promise.all(Array.from({ length: PARALLEL }, async () => {
+        for(let next; (next = queue.shift()); ) {
+            const [url, { name, problems }] = next;
+            try {
+                if(!saved.has(name)) {
+                    const { bytes, type } = await withRetries(REPLACEMENTS[url] ?? url);
+                    const file = `${name}.${type}`;
+                    // Renamed at the end, so that an interrupted run leaves no half files
+                    fs.writeFileSync(path.join(DATA, `${file}.part`), bytes);
+                    fs.renameSync(path.join(DATA, `${file}.part`), path.join(IMAGES_FOLDER, file));
+                    saved.set(name, file);
+                    downloaded++;
+                }
+                manifest[url] = { file: saved.get(name), problems };
+            } catch(error) {
+                failed[url] = { reason: error.message, broken: Boolean(error.broken), problems };
+            }
+        }
+    }));
+
+    const sorted = object => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
+    fs.writeFileSync(MANIFEST_FILE, JSON.stringify({ images: sorted(manifest), failed: sorted(failed) }, null, 2));
+    console.log(`${images.size} images: ${downloaded} downloaded, ${Object.keys(manifest).length - downloaded} already there, ${Object.keys(failed).length} failed`);
+    for(const [url, { reason, problems }] of Object.entries(failed)) console.log(`  ${reason}: ${url} (${problems.join(', ')})`);
+}
+
+main().catch(error => {
+    console.error(error);
+    process.exit(1);
+});

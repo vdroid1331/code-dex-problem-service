@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const ProblemService = require('./problem.service');
 
 test('opens a problem by id or slug', async () => {
-    const problem = { toObject: () => ({ testCases: [] }) };
+    const problem = { toObject: () => ({ description: '', testCases: [] }) };
     const calls = [];
     const service = new ProblemService({
         getProblem: async (id) => (calls.push(['id', id]), problem),

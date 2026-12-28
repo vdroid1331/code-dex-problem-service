@@ -6,6 +6,7 @@ const { PORT } = require('./config/server.config');
 const apiRouter = require('./routes');
 const internalRouter = require('./routes/internal.routes');
 const errorHandler = require('./utils/errorHandler');
+const { IMAGES_FOLDER } = require('./utils/localImages');
 const dbConnector = require('./config/db.config');
 
 
@@ -20,6 +21,17 @@ app.use(bodyParser.text());
 
 // If any request comes and route starts with /api, we map it to apiRouter
 app.use('/api', apiRouter);
+
+// Images in problem statements
+app.use('/images', express.static(IMAGES_FOLDER, {
+    index: false,
+    maxAge: '1d',
+    setHeaders: (res) => {
+        // An SVG opened on its own is a page, so don't let it run or load anything
+        res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+        res.set('X-Content-Type-Options', 'nosniff');
+    }
+}), (req, res) => res.sendStatus(404));
 
 // Only for our other services
 app.use('/internal', internalRouter);
