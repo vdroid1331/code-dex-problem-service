@@ -19,7 +19,7 @@ test('searches for special characters as they are', () => {
 });
 
 test('refuses bad filters', () => {
-    for(const query of [{ difficulty: 'extreme' }, { tag: { $ne: 'x' } }, { search: ['a', 'b'] }, { search: 'a'.repeat(101) }]) {
+    for(const query of [{ difficulty: 'extreme' }, { tag: { $ne: 'x' } }, { search: ['a', 'b'] }, { search: 'a'.repeat(101) }, { progress: 'x' }, { ids: 'x' }, { ids: { $ne: 1 } }, { ids: Array(101).fill('0'.repeat(24)).join() }]) {
         assert.throws(() => parseFilter(query), { statusCode: 400 });
     }
 });

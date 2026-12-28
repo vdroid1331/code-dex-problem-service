@@ -11,4 +11,9 @@ redis.on('error', error => logger.error({ err: error }, 'redis'));
 const authenticate = createAuthenticator({ keys: `${AUTH_SERVICE_URL}/.well-known/jwks.json`, redis });
 
 /** Middleware that only lets users with all of these permissions through, and sets `req.user`. */
-module.exports = { allow: (...permissions) => requirePermissions(authenticate, ...permissions) };
+const allow = (...permissions) => requirePermissions(authenticate, ...permissions);
+
+/** Middleware for what guests can see too: sets `req.user` if there is a token, which then has to be valid. */
+const allowGuests = (req, res, next) => req.headers.authorization ? allow()(req, res, next) : next();
+
+module.exports = { allow, allowGuests };

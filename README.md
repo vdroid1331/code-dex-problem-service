@@ -59,6 +59,12 @@ These narrow the list, and can be combined:
 - `search`: part of the title, in any case
 - `difficulty`: `easy`, `medium` or `hard`
 - `tag`: one of the tags from `GET /api/v1/problems/tags`
+- `ids`: up to 100 ids, separated by commas
+- `progress`: `solved`, `attempted` or `todo`. Needs an access token
+
+With an access token, each problem also has the user's `progress`. It comes from the submission service. Without that service the list still works, but has no `progress`.
+
+`GET /api/v1/problems/solved-counts/:userId` returns how many problems of each difficulty there are, and how many the user has solved.
 
 `GET /api/v1/problems/:id` takes an id or a slug, such as `two-sum`. It returns everything about one problem, except its hidden tests.
 
