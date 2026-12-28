@@ -62,5 +62,5 @@ The dataset also has stubs for `javascript`, `typescript`, `csharp`, `golang`, `
 2. Let `verify.js` run it: add it to `runners/runner.py` or add a runner. If walkccc has no
    solutions for it, [doocs/leetcode](https://github.com/doocs/leetcode) covers more languages; `loadSolutions` finds the files.
 3. Convert again. The seeder skips existing problems, so stubs of problems already in the database have to be updated separately.
-4. In the rest of CodeDex: the `language` enum in `problem.model.js`, an executor and image in the
+4. In the rest of CodeDex: `LANGUAGES` in codedex-shared, an executor and image in the
    evaluator (`ExecutorFactory.ts`, `constants.ts`), and `Languages.ts` in the frontend.

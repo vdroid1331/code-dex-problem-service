@@ -1,3 +1,4 @@
+const { DIFFICULTIES, LANGUAGES } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 // Mongoose's own `required` refuses empty text, which is a valid input or answer
@@ -22,7 +23,7 @@ const problemSchema = new mongoose.Schema({
     },
     difficulty: {
         type: String,
-        enum: ['easy', 'medium', 'hard'],
+        enum: DIFFICULTIES,
         required: [true, 'Difficulty cannot be empty'],
         default: 'easy'
     },
@@ -47,7 +48,7 @@ const problemSchema = new mongoose.Schema({
         {
             language: {
                 type: String,
-                enum: ["CPP", "JAVA", "PYTHON"],
+                enum: LANGUAGES,
                 required: true
             },
             startSnippet: {

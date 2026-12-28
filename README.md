@@ -13,6 +13,14 @@ Code Dex Problem Service
         /api      -> /v1      -> /problems     -> /ping
         apiRouter -> v1Router -> problemRouter -> problemController -> service layer
 
+## Sample problems
+
+    npm run seed
+    npm run seed:check
+
+`seed` adds the 10 problems in `scripts/problems`. `seed:check` submits their reference solutions in
+every language, which all have to be accepted. For that, all services have to be running.
+
 ## Listing problems
 
 `GET /api/v1/problems?page=1&limit=20` returns the `_id`, `slug`, `title` and `difficulty` of each problem,

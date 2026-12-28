@@ -1,11 +1,13 @@
 const express = require('express');
 
+const { requireInternalKey } = require('codedex-shared/server');
+
+const { INTERNAL_API_KEY } = require('../config/server.config');
 const { problemController } = require('../controllers');
-const requireInternalKey = require('../utils/requireInternalKey');
 
 const internalRouter = express.Router();
 
-internalRouter.use(requireInternalKey);
+internalRouter.use(requireInternalKey(INTERNAL_API_KEY));
 
 internalRouter.get('/problems/:id', problemController.getProblemForJudge);
 

@@ -101,5 +101,35 @@ from typing import List
     data = sys.stdin.read().split()
     print(Solution().maxSubArray([int(x) for x in data[1:]]))`
         }
-    ]
+    ],
+    solutions: {
+        CPP: `class Solution {
+public:
+    int maxSubArray(vector<int>& nums) {
+        int best = nums[0], current = 0;
+        for (int x : nums) {
+            current = max(current + x, x);
+            best = max(best, current);
+        }
+        return best;
+    }
+};`,
+        JAVA: `class Solution {
+    public int maxSubArray(int[] nums) {
+        int best = nums[0], current = 0;
+        for (int x : nums) {
+            current = Math.max(current + x, x);
+            best = Math.max(best, current);
+        }
+        return best;
+    }
+}`,
+        PYTHON: `class Solution:
+    def maxSubArray(self, nums: List[int]) -> int:
+        best, current = nums[0], 0
+        for x in nums:
+            current = max(current + x, x)
+            best = max(best, current)
+        return best`
+    }
 };

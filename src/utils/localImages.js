@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const logger = require('../config/logger');
+
 const DATA = path.join(__dirname, '../../data');
 const IMAGES_FOLDER = path.join(DATA, 'images');
 const MANIFEST_FILE = path.join(DATA, 'images-manifest.json');
@@ -13,7 +15,7 @@ function readManifest() {
     try {
         return JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8'));
     } catch(error) {
-        if(error.code !== 'ENOENT') console.log(`Could not read ${MANIFEST_FILE}: ${error.message}`);
+        if(error.code !== 'ENOENT') logger.warn({ err: error }, `Could not read ${MANIFEST_FILE}`);
         return { images: {}, failed: {} };
     }
 }

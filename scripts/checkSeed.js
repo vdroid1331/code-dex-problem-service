@@ -1,0 +1,50 @@
+// Submits the reference solutions of the seeded problems, which all have to be accepted.
+// All services have to be running, and `npm run seed` done.
+// Usage: npm run seed:check
+const { PORT } = require('../src/config/server.config');
+const problems = require('./problems');
+
+const PROBLEMS_URL = `http://localhost:${PORT}/api/v1/problems`;
+const SUBMISSIONS_URL = `${process.env.SUBMISSION_SERVICE_URL || 'http://localhost:3001'}/api/v1/submissions`;
+const TIMEOUT_MS = 180000;
+
+async function request(url, options) {
+    const response = await fetch(url, options);
+    const body = await response.json();
+    if(!response.ok) throw new Error(`${response.status} from ${url}: ${body.message}`);
+    return body.data;
+}
+
+async function check(problem, language, code) {
+    const { _id } = await request(`${PROBLEMS_URL}/${problem.slug}`);
+    const { submissionId } = await request(SUBMISSIONS_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ userId: 'seed-check', problemId: _id, language, code })
+    });
+    const deadline = Date.now() + TIMEOUT_MS;
+    while(Date.now() < deadline) {
+        const { status, passed, total, timeMs, message } = await request(`${SUBMISSIONS_URL}/${submissionId}`);
+        if(status !== 'PENDING') {
+            const ok = status === 'AC';
+            console.log(`${ok ? 'ok  ' : 'FAIL'} ${language.padEnd(6)} ${problem.title}: ${status} (${passed}/${total}, ${timeMs} ms)`);
+            if(!ok) console.log(message);
+            return ok;
+        }
+        await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    throw new Error(`No verdict for "${problem.title}" in ${language}`);
+}
+
+async function main() {
+    const results = await Promise.all(problems.flatMap(({ problem, solutions }) =>
+        Object.entries(solutions).map(([language, code]) => check(problem, language, code))));
+    const accepted = results.filter(Boolean).length;
+    console.log(`\n${accepted} of ${results.length} accepted`);
+    process.exitCode = accepted === results.length ? 0 : 1;
+}
+
+main().catch(error => {
+    console.error(error.message);
+    process.exit(1);
+});

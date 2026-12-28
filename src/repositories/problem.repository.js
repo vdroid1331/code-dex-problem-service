@@ -1,8 +1,7 @@
-const logger = require('../config/logger.config');
-const BadRequest = require('../errors/badrequest.error');
-const NotFound = require('../errors/notfound.error');
-const { Problem } = require('../models');
+const { BadRequestError, NotFoundError } = require('codedex-shared/server');
 const { isValidObjectId } = require('mongoose');
+
+const { Problem } = require('../models');
 
 const DUPLICATE_KEY = 11000; // MongoDB's code for breaking a unique index
 
@@ -24,9 +23,11 @@ class ProblemRepository {
 
             return problem;
         } catch(error) {
-            console.log(error);
             if(error.code === DUPLICATE_KEY) {
-                throw new BadRequest('slug', { slug: `Another problem already has the slug ${problemData.slug}` });
+                throw new BadRequestError('Invalid structure for slug provided', { slug: `Another problem already has the slug ${problemData.slug}` });
+            }
+            if(error.name === 'ValidationError') {
+                throw new BadRequestError(error.message);
             }
             throw error;
         }
@@ -40,56 +41,35 @@ class ProblemRepository {
 
     /** Only what a list shows. Statements, stubs and tests come with getProblem. */
     async getProblems(filter, { skip, limit }) {
-        try {
-            const [problems, total] = await Promise.all([
-                Problem.find(filter).select('title slug difficulty').sort({ _id: 1 }).skip(skip).limit(limit).lean(),
-                Problem.countDocuments(filter)
-            ]);
-            return { problems, total };
-        } catch(error) {
-            console.log(error);
-            throw error;
-        }
+        const [problems, total] = await Promise.all([
+            Problem.find(filter).select('title slug difficulty').sort({ _id: 1 }).skip(skip).limit(limit).lean(),
+            Problem.countDocuments(filter)
+        ]);
+        return { problems, total };
     }
 
     async getProblem(id) {
-        try {
-            const problem = isValidObjectId(id) ? await Problem.findById(id) : null;
-            if(!problem) {
-                throw new NotFound("Problem", id);
-            }
-            return problem;
-        } catch (error) {
-            console.log(error);
-            throw error;
+        const problem = isValidObjectId(id) ? await Problem.findById(id) : null;
+        if(!problem) {
+            throw new NotFoundError("Problem", id);
         }
+        return problem;
     } 
 
     async getProblemBySlug(slug) {
-        try {
-            const problem = await Problem.findOne({ slug });
-            if(!problem) {
-                throw new NotFound("Problem", slug);
-            }
-            return problem;
-        } catch (error) {
-            console.log(error);
-            throw error;
+        const problem = await Problem.findOne({ slug });
+        if(!problem) {
+            throw new NotFoundError("Problem", slug);
         }
+        return problem;
     }
 
     async deleteProblem(id) {
-        try {
-            const deletedProblem = await Problem.findByIdAndDelete(id);
-            if(!deletedProblem) {
-                logger.error(`Problem.Repository: Problem with id: ${id} not found in the db`);
-                throw new NotFound("problem", id);
-            }
-            return deletedProblem;
-        } catch (error) {
-            console.log(error);
-            throw error;
+        const deletedProblem = isValidObjectId(id) ? await Problem.findByIdAndDelete(id) : null;
+        if(!deletedProblem) {
+            throw new NotFoundError("Problem", id);
         }
+        return deletedProblem;
     }
 
 }

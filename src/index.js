@@ -1,16 +1,21 @@
 const express = require('express');
 const bodyParser = require('body-parser');
-const cors = require('cors');
+const cors = require('cors');
+const { errorHandler, healthHandler, requestLogger } = require('codedex-shared/server');
 
+const db = require('./config/db.config');
+const logger = require('./config/logger');
 const { PORT } = require('./config/server.config');
 const apiRouter = require('./routes');
 const internalRouter = require('./routes/internal.routes');
-const errorHandler = require('./utils/errorHandler');
 const { IMAGES_FOLDER } = require('./utils/localImages');
-const dbConnector = require('./config/db.config');
 
 
 const app = express();
+
+app.use(requestLogger(logger));
+
+app.get('/health', healthHandler({ mongo: db.ping }));
 
 app.use(cors())
 
@@ -42,10 +47,14 @@ app.get('/ping', (req, res) => {
 });
 
 // last middleware if any error comes
-app.use(errorHandler);
+app.use(errorHandler(logger));
 
-app.listen(PORT, async () => {
-    console.log(`Server started at PORT: ${PORT}`);
-    await dbConnector.connect();
-    console.log("Successfully connected to db");
+async function start() {
+    await db.connect();
+    app.listen(PORT, () => logger.info(`Listening on port ${PORT}`));
+}
+
+start().catch(error => {
+    logger.error({ err: error }, 'Could not start');
+    process.exit(1);
 });
