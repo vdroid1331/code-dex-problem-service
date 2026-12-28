@@ -80,6 +80,7 @@ void read(string& x) { x = line(); }`,
 
 void write(int x) { cout << x; }
 void write(long long x) { cout << x; }
+void write(double x) { cout << setprecision(15) << x; }
 void write(bool x) { cout << (x ? "true" : "false"); }
 void write(const string& x) {
     cout << '"';

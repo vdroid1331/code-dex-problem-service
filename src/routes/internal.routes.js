@@ -9,6 +9,7 @@ const internalRouter = express.Router();
 
 internalRouter.use(requireInternalKey(INTERNAL_API_KEY));
 
-internalRouter.get('/problems/:id', problemController.getProblemForJudge);
+internalRouter.get('/problems/:id', problemController.getProblemForSubmission);
+internalRouter.get('/problems/:id/judging', problemController.getJudgingData);
 
 module.exports = internalRouter;

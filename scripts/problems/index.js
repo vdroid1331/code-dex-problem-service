@@ -2,6 +2,8 @@
 // imported problems, except in maximumSubarray.js, which shows it written by hand.
 //
 // stubs      what the user starts with, in each language
+// checker    how answers are compared, if not as text
+// limits     { timeMs, memoryMb }, if not the usual ones
 // tests      [arguments, answer]. The first SAMPLES are shown to users
 // solutions  correct programs. `npm run seed:check` runs them, they are not in the database
 const languages = require('../leetcode/languages');
@@ -13,7 +15,7 @@ const maximumSubarray = require('./maximumSubarray');
 
 const SAMPLES = 2;
 
-function build({ title, tags, difficulty, description, editorial, stubs, tests, solutions }) {
+function build({ title, tags, difficulty, description, editorial, checker, limits, stubs, tests, solutions }) {
     const signature = parseSignature(stubs.CPP, stubs.JAVA);
     return {
         problem: {
@@ -23,6 +25,8 @@ function build({ title, tags, difficulty, description, editorial, stubs, tests, 
             difficulty,
             description,
             editorial,
+            checker,
+            limits,
             testCases: tests.map(([args, answer], i) => ({
                 input: args.map((value, j) => toStdin(value, signature.params[j].type)).join('\n'),
                 output: toStdout(answer),

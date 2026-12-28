@@ -18,6 +18,8 @@ class ProblemRepository {
                 difficulty: problemData.difficulty,
                 editorial: problemData.editorial,
                 codeStubs: problemData.codeStubs,
+                checker: problemData.checker,
+                limits: problemData.limits,
                 testCases: (problemData.testCases) ? problemData.testCases : []
             });
 

@@ -11,15 +11,32 @@ You need Node.js 24 and MongoDB.
     npm run seed
     npm run dev
 
-Fill in `INTERNAL_API_KEY` in `.env` first. The submission service uses the same key to read hidden tests from `/internal`, which the gateway doesn't expose. `npm test` and `npm run lint` check the code, and `GET /health` tells whether MongoDB can be reached.
+Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator use the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm test` and `npm run lint` check the code, and `GET /health` tells whether MongoDB can be reached.
 
 ## Sample problems
 
     npm run seed
     npm run seed:check
 
-`seed` adds the 10 problems in `scripts/problems`. `seed:check` submits their reference solutions in
+`seed` adds the 13 problems in `scripts/problems`. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. For that, all services have to be running.
+
+## Judging
+
+A problem can say how its answers are compared, in `checker`:
+
+| `checker` | Accepts |
+|---|---|
+| none, or `{ type: 'exact' }` | The same text. Spaces at the end of lines don't matter |
+| `{ type: 'float', tolerance: 1e-6 }` | Numbers that are off by at most `tolerance`, absolute or relative |
+| `{ type: 'unordered' }` | The items of a list, or the lines, in any order |
+| `{ type: 'custom', code }` | Whatever the Python function `check(input, expected, actual)` in `code` returns `True` for |
+
+A custom checker must return `False` for output it can't read: if it fails, so does the judge. `limits` can have
+`timeMs` (100 to 10000) and `memoryMb` (128 to 1024). The last three sample problems show the checkers.
+
+`GET /internal/problems/:id/judging` returns all of this with a `version`, which changes whenever the rest does. The
+evaluator keeps the tests until then.
 
 ## Listing problems
 

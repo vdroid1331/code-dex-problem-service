@@ -715,5 +715,252 @@ public:
                 diagonal = above
         return row[-1]`
         }
+    },
+    {
+        title: 'Average Of Every Window',
+        tags: ['Array', 'Sliding Window'],
+        difficulty: 'easy',
+        description: `
+You get a list of integers \`nums\` and a window size \`k\`. A window is \`k\` numbers that are next to each other.
+
+Return the average of every window, from left to right. An answer that is off by at most 0.000001 is accepted.
+
+### Example 1
+
+- Input: \`nums = [1, 2, 6, 3], k = 3\`
+- Output: \`[3, 3.6666666666666665]\`
+- The windows are \`[1, 2, 6]\` and \`[2, 6, 3]\`.
+
+### Example 2
+
+- Input: \`nums = [5, -5], k = 1\`
+- Output: \`[5, -5]\`
+
+### Constraints
+
+- The list has between 1 and 50,000 numbers, each between -10,000 and 10,000.
+- \`k\` is at least 1 and at most the length of the list.
+`,
+        editorial: 'Keep the sum of the current window. To move the window by one, add the number that comes in and subtract the one that goes out. Then divide the sum by `k`.',
+        checker: { type: 'float', tolerance: 1e-6 },
+        stubs: {
+            CPP: cpp('vector<double> windowAverages(vector<int>& nums, int k)'),
+            JAVA: java('double[] windowAverages(int[] nums, int k)'),
+            PYTHON: python('windowAverages(self, nums: List[int], k: int) -> List[float]')
+        },
+        tests: [
+            [[[1, 2, 6, 3], 3], [3, 11 / 3]],
+            [[[5, -5], 1], [5, -5]],
+            [[[7], 1], [7]],
+            [[[1, 2, 4], 3], [7 / 3]],
+            [[[-1, 0, 0, 1], 3], [-1 / 3, 1 / 3]],
+            [[range(50000, i => i % 7), 7], range(49994, () => 3)]
+        ],
+        solutions: {
+            CPP: `class Solution {
+public:
+    vector<double> windowAverages(vector<int>& nums, int k) {
+        vector<double> averages;
+        long long sum = 0;
+        for (int i = 0; i < (int) nums.size(); i++) {
+            sum += nums[i];
+            if (i >= k) sum -= nums[i - k];
+            if (i >= k - 1) averages.push_back((double) sum / k);
+        }
+        return averages;
+    }
+};`,
+            JAVA: `class Solution {
+    public double[] windowAverages(int[] nums, int k) {
+        double[] averages = new double[nums.length - k + 1];
+        long sum = 0;
+        for (int i = 0; i < nums.length; i++) {
+            sum += nums[i];
+            if (i >= k) sum -= nums[i - k];
+            if (i >= k - 1) averages[i - k + 1] = (double) sum / k;
+        }
+        return averages;
+    }
+}`,
+            PYTHON: `class Solution:
+    def windowAverages(self, nums: List[int], k: int) -> List[float]:
+        total = sum(nums[:k])
+        averages = [total / k]
+        for i in range(k, len(nums)):
+            total += nums[i] - nums[i - k]
+            averages.append(total / k)
+        return averages`
+        }
+    },
+    {
+        title: 'Numbers In Both Lists',
+        tags: ['Array', 'Hash Table'],
+        difficulty: 'easy',
+        description: `
+You get two lists of integers, \`first\` and \`second\`. Return every number that is in both of them.
+
+Each number appears once in the answer, however often it is in the lists. The numbers may be in any order.
+
+### Example 1
+
+- Input: \`first = [4, 1, 9, 4], second = [9, 4, 4, 7]\`
+- Output: \`[4, 9]\`
+- \`[9, 4]\` is accepted too.
+
+### Example 2
+
+- Input: \`first = [1, 2], second = [3]\`
+- Output: \`[]\`
+
+### Constraints
+
+- Each list has between 1 and 50,000 numbers, each between -1,000,000,000 and 1,000,000,000.
+`,
+        editorial: 'Put the first list in a set. Go through the second list and collect the numbers that are in the set, removing each one from it so that it is not collected twice.',
+        checker: { type: 'unordered' },
+        stubs: {
+            CPP: cpp('vector<int> inBoth(vector<int>& first, vector<int>& second)'),
+            JAVA: java('List<Integer> inBoth(int[] first, int[] second)'),
+            PYTHON: python('inBoth(self, first: List[int], second: List[int]) -> List[int]')
+        },
+        tests: [
+            [[[4, 1, 9, 4], [9, 4, 4, 7]], [4, 9]],
+            [[[1, 2], [3]], []],
+            [[[5], [5]], [5]],
+            [[[3, 2, 1], [1, 2, 3]], [1, 2, 3]],
+            [[[-1, 1, 0], [1, -1]], [-1, 1]],
+            [[range(50000, i => i), range(50000, i => 49990 + i)], range(10, i => 49990 + i)]
+        ],
+        solutions: {
+            CPP: `class Solution {
+public:
+    vector<int> inBoth(vector<int>& first, vector<int>& second) {
+        unordered_set<int> left(first.begin(), first.end());
+        vector<int> both;
+        for (int x : second) {
+            if (left.erase(x)) both.push_back(x);
+        }
+        return both;
+    }
+};`,
+            JAVA: `class Solution {
+    public List<Integer> inBoth(int[] first, int[] second) {
+        Set<Integer> left = new HashSet<>();
+        for (int x : first) left.add(x);
+        List<Integer> both = new ArrayList<>();
+        for (int x : second) {
+            if (left.remove(x)) both.add(x);
+        }
+        return both;
+    }
+}`,
+            PYTHON: `class Solution:
+    def inBoth(self, first: List[int], second: List[int]) -> List[int]:
+        return list(set(first) & set(second))`
+        }
+    },
+    {
+        title: 'Rearrange Without Twins',
+        tags: ['Greedy', 'Heap (Priority Queue)', 'String'],
+        difficulty: 'medium',
+        description: `
+You get a word \`s\`. Put its letters in an order in which no two neighbours are the same.
+
+Return any order that works, or an empty text if there is none.
+
+### Example 1
+
+- Input: \`s = "aab"\`
+- Output: \`aba\`
+
+### Example 2
+
+- Input: \`s = "aaab"\`
+- Output: an empty text
+
+### Constraints
+
+- \`s\` has between 1 and 50,000 lowercase letters.
+`,
+        editorial: 'It is impossible exactly if one letter makes up more than half of the word, rounded up. Otherwise sort the letters by how often they appear, most frequent first, and fill the positions 0, 2, 4, … and then 1, 3, 5, …',
+        checker: {
+            type: 'custom',
+            code: `# Any order of the letters is right, as long as no two neighbours are the same
+def check(input, expected, actual):
+    word, answer = input.strip(), actual.strip()
+    if not expected.strip():
+        return answer == ""
+    return sorted(answer) == sorted(word) and all(a != b for a, b in zip(answer, answer[1:]))
+`
+        },
+        stubs: {
+            CPP: cpp('string rearrange(string s)'),
+            JAVA: java('String rearrange(String s)'),
+            PYTHON: python('rearrange(self, s: str) -> str')
+        },
+        tests: [
+            [['aab'], 'aba'],
+            [['aaab'], ''],
+            [['z'], 'z'],
+            [['zz'], ''],
+            [['aabbcc'], 'abcabc'],
+            [['vvvlo'], 'vlvov'],
+            [['a'.repeat(25000) + 'b'.repeat(25000)], 'ab'.repeat(25000)],
+            [['a'.repeat(25001) + 'b'.repeat(24999)], '']
+        ],
+        solutions: {
+            CPP: `class Solution {
+public:
+    string rearrange(string s) {
+        vector<pair<int, char>> counts;
+        for (char c = 'a'; c <= 'z'; c++) counts.push_back({(int) count(s.begin(), s.end(), c), c});
+        sort(counts.rbegin(), counts.rend());
+        int n = s.size();
+        if (counts[0].first > (n + 1) / 2) return "";
+        string result(n, ' ');
+        int i = 0;
+        for (auto [times, c] : counts) {
+            while (times-- > 0) {
+                result[i] = c;
+                i += 2;
+                if (i >= n) i = 1;
+            }
+        }
+        return result;
+    }
+};`,
+            JAVA: `class Solution {
+    public String rearrange(String s) {
+        int n = s.length();
+        int[] counts = new int[26];
+        for (char c : s.toCharArray()) counts[c - 'a']++;
+        int most = 0;
+        for (int i = 0; i < 26; i++) if (counts[i] > counts[most]) most = i;
+        if (counts[most] > (n + 1) / 2) return "";
+        char[] result = new char[n];
+        int position = 0;
+        for (int step = -1; step < 26; step++) {
+            int letter = step == -1 ? most : step;
+            while (counts[letter]-- > 0) {
+                result[position] = (char) ('a' + letter);
+                position += 2;
+                if (position >= n) position = 1;
+            }
+        }
+        return new String(result);
+    }
+}`,
+            PYTHON: `class Solution:
+    def rearrange(self, s: str) -> str:
+        counts = Counter(s).most_common()
+        if counts[0][1] > (len(s) + 1) // 2:
+            return ""
+        letters = "".join(c * times for c, times in counts)
+        result = [""] * len(s)
+        half = (len(s) + 1) // 2
+        result[::2] = letters[:half]
+        result[1::2] = letters[half:]
+        return "".join(result)`
+        }
     }
 ];

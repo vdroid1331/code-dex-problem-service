@@ -1,6 +1,8 @@
 // Submits the reference solutions of the seeded problems, which all have to be accepted.
 // All services have to be running, and `npm run seed` done.
 // Usage: npm run seed:check
+const { isJudged } = require('codedex-shared/contracts');
+
 const { PORT } = require('../src/config/server.config');
 const problems = require('./problems');
 
@@ -25,7 +27,7 @@ async function check(problem, language, code) {
     const deadline = Date.now() + TIMEOUT_MS;
     while(Date.now() < deadline) {
         const { status, passed, total, timeMs, message } = await request(`${SUBMISSIONS_URL}/${submissionId}`);
-        if(status !== 'PENDING') {
+        if(isJudged(status)) {
             const ok = status === 'AC';
             console.log(`${ok ? 'ok  ' : 'FAIL'} ${language.padEnd(6)} ${problem.title}: ${status} (${passed}/${total}, ${timeMs} ms)`);
             if(!ok) console.log(message);

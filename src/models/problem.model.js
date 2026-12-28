@@ -1,10 +1,16 @@
-const { DIFFICULTIES, LANGUAGES } = require('codedex-shared/contracts');
+const { checkerSchema, DIFFICULTIES, LANGUAGES, limitsSchema } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 // Mongoose's own `required` refuses empty text, which is a valid input or answer
 const requiredText = (field) => function() {
     return typeof this[field] !== 'string';
 };
+
+// These are described in codedex-shared, because the evaluator reads them too
+const matches = (schema) => ({
+    validator: value => schema.safeParse(value).success,
+    message: ({ path, value }) => `Invalid ${path}: ${schema.safeParse(value).error.issues.map(issue => issue.message).join(', ')}`
+});
 
 const problemSchema = new mongoose.Schema({
     title: {
@@ -44,6 +50,16 @@ const problemSchema = new mongoose.Schema({
             }
         }
     ],
+    // How outputs are compared, for example { type: 'float', tolerance: 1e-6 }. Without one, as text
+    checker: {
+        type: mongoose.Schema.Types.Mixed,
+        validate: matches(checkerSchema)
+    },
+    // { timeMs, memoryMb }. Without them, the evaluator's own limits apply
+    limits: {
+        type: mongoose.Schema.Types.Mixed,
+        validate: matches(limitsSchema)
+    },
     codeStubs: [
         {
             language: {

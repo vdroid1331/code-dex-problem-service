@@ -1,3 +1,5 @@
+const { createHash } = require("crypto");
+
 const sanitizeMarkdownContent = require("../utils/markdownSanitizer");
 const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
@@ -45,11 +47,23 @@ class ProblemService {
         return { ...visible, description: useLocalImages(visible.description) };
     }
 
-    /**
-     * Includes the hidden test cases. Only for other services, never for users.
-     */
-    async getProblemForJudge(problemId) {
-        return this.problemRepository.getProblem(problemId);
+    /** What the submission service needs to queue code. Only for other services, never for users. */
+    async getProblemForSubmission(problemId) {
+        const problem = await this.problemRepository.getProblem(problemId);
+        const { version, testCases, checker, limits } = toJudgingData(problem);
+        return {
+            codeStubs: problem.toObject().codeStubs,
+            sampleTests: testCases.filter(testCase => testCase.isSample),
+            testCount: testCases.length,
+            version,
+            checker,
+            limits
+        };
+    }
+
+    /** Includes the hidden test cases. Only for the evaluator, which keeps them until the version changes. */
+    async getJudgingData(problemId) {
+        return toJudgingData(await this.problemRepository.getProblem(problemId));
     }
 
     async deleteProblem(problemId) {
@@ -59,8 +73,16 @@ class ProblemService {
 
 }
 
+function toJudgingData(problem) {
+    const { testCases, checker = { type: 'exact' }, limits = {} } = problem.toObject();
+    const data = { testCases: testCases.map(({ input, output, isSample }) => ({ input, output, isSample })), checker, limits };
+    // Made from the data itself, so it can't be forgotten when a problem is changed
+    return { version: createHash('sha256').update(JSON.stringify(data)).digest('hex'), ...data };
+}
+
 function withoutHiddenTests(problem) {
     const visible = problem.toObject();
+    delete visible.checker; // could give the answer away
     visible.testCases = visible.testCases.filter(testCase => testCase.isSample);
     return visible;
 }

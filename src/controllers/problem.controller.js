@@ -38,13 +38,27 @@ async function getProblem(req, res, next) {
     }
 }
 
-async function getProblemForJudge(req, res, next) {
+async function getProblemForSubmission(req, res, next) {
     try {
-        const problem = await problemService.getProblemForJudge(req.params.id);
+        const problem = await problemService.getProblemForSubmission(req.params.id);
         return res.status(StatusCodes.OK).json({
             success: true,
             error: {},
             message: 'Successfully fetched a problem',
+            data: problem
+        })
+    } catch(error) {
+        next(error);
+    }
+}
+
+async function getJudgingData(req, res, next) {
+    try {
+        const problem = await problemService.getJudgingData(req.params.id);
+        return res.status(StatusCodes.OK).json({
+            success: true,
+            error: {},
+            message: 'Successfully fetched the tests',
             data: problem
         })
     } catch(error) {
@@ -107,7 +121,8 @@ function updateProblem(req, res, next) {
 module.exports = {
     addProblem,
     getProblem,
-    getProblemForJudge,
+    getProblemForSubmission,
+    getJudgingData,
     getProblems,
     getTags,
     deleteProblem,
