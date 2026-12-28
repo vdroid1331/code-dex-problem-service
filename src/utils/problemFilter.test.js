@@ -1,0 +1,33 @@
+const test = require('node:test');
+const assert = require('node:assert');
+
+const parseFilter = require('./problemFilter');
+const slugify = require('./slugify');
+
+test('combines the filters that are set', () => {
+    assert.deepStrictEqual(parseFilter({}), {});
+    assert.deepStrictEqual(parseFilter({ search: ' ', difficulty: '', tag: '' }), {});
+    assert.deepStrictEqual(parseFilter({ search: ' two ', difficulty: 'easy', tag: 'Hash Table' }), {
+        title: { $regex: 'two', $options: 'i' }, difficulty: 'easy', tags: 'Hash Table'
+    });
+});
+
+test('searches for special characters as they are', () => {
+    const { title } = parseFilter({ search: 'Pow(x, n) .*' });
+    assert.match('Pow(x, n) .*', new RegExp(title.$regex));
+    assert.doesNotMatch('Pow(x, n) abc', new RegExp(title.$regex));
+});
+
+test('refuses bad filters', () => {
+    for(const query of [{ difficulty: 'extreme' }, { tag: { $ne: 'x' } }, { search: ['a', 'b'] }, { search: 'a'.repeat(101) }]) {
+        assert.throws(() => parseFilter(query), { statusCode: 400 });
+    }
+});
+
+test('makes slugs', () => {
+    assert.strictEqual(slugify('Pow(x, n)'), 'pow-x-n');
+    assert.strictEqual(slugify("Pascal's Triangle II"), 'pascals-triangle-ii');
+    assert.strictEqual(slugify('Café'), 'cafe');
+    assert.strictEqual(slugify('两数之和'), undefined);
+    assert.strictEqual(slugify('Tags'), undefined); // /problems/tags is a route
+});

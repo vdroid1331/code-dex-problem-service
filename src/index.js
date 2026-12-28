@@ -4,6 +4,7 @@ const cors = require('cors');
 
 const { PORT } = require('./config/server.config');
 const apiRouter = require('./routes');
+const internalRouter = require('./routes/internal.routes');
 const errorHandler = require('./utils/errorHandler');
 const dbConnector = require('./config/db.config');
 
@@ -19,6 +20,9 @@ app.use(bodyParser.text());
 
 // If any request comes and route starts with /api, we map it to apiRouter
 app.use('/api', apiRouter);
+
+// Only for our other services
+app.use('/internal', internalRouter);
 
 
 app.get('/ping', (req, res) => {

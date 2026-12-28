@@ -1,3 +1,5 @@
 node_modules/
 .env
 app.log
+# LeetCode statements are copyrighted: keep them out of the repository
+data/

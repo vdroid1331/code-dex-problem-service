@@ -38,14 +38,43 @@ async function getProblem(req, res, next) {
     }
 }
 
-async function getProblems(req, res, next) {
+async function getProblemForJudge(req, res, next) {
     try {
-        const response = await problemService.getAllProblems();
+        const problem = await problemService.getProblemForJudge(req.params.id);
         return res.status(StatusCodes.OK).json({
             success: true,
-            message: 'Successfully fetched all the problems',
             error: {},
-            data: response
+            message: 'Successfully fetched a problem',
+            data: problem
+        })
+    } catch(error) {
+        next(error);
+    }
+}
+
+async function getProblems(req, res, next) {
+    try {
+        const { problems, pagination } = await problemService.getProblems(req.query);
+        return res.status(StatusCodes.OK).json({
+            success: true,
+            message: 'Successfully fetched the problems',
+            error: {},
+            data: problems,
+            pagination
+        });
+    } catch(error) {
+        next(error);
+    }
+}
+
+async function getTags(req, res, next) {
+    try {
+        const tags = await problemService.getTags();
+        return res.status(StatusCodes.OK).json({
+            success: true,
+            message: 'Successfully fetched the tags',
+            error: {},
+            data: tags
         });
     } catch(error) {
         next(error);
@@ -78,7 +107,9 @@ function updateProblem(req, res, next) {
 module.exports = {
     addProblem,
     getProblem,
+    getProblemForJudge,
     getProblems,
+    getTags,
     deleteProblem,
     updateProblem,
     pingProblemController

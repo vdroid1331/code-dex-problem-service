@@ -1,10 +1,21 @@
 const mongoose = require('mongoose');
 
+// Mongoose's own `required` refuses empty text, which is a valid input or answer
+const requiredText = (field) => function() {
+    return typeof this[field] !== 'string';
+};
+
 const problemSchema = new mongoose.Schema({
     title: {
         type: String,
         required: [true, 'Title cannot be empty']
     },
+    // The title as it would look in a URL. Problems from before this field have none.
+    slug: {
+        type: String,
+        match: /^(?!(tags|ping)$)[a-z0-9]+(-[a-z0-9]+)*$/ // /problems/tags and /ping are routes
+    },
+    tags: [String],
     description: {
         type: String,
         required: [true, 'Description cannot be empty']
@@ -19,11 +30,16 @@ const problemSchema = new mongoose.Schema({
         {
             input: {
                 type: String,
-                required: true
+                required: requiredText('input')
             },
             output: {
                 type: String,
-                required: true
+                required: requiredText('output')
+            },
+            // Only sample tests are shown to users
+            isSample: {
+                type: Boolean,
+                default: false
             }
         }
     ],
@@ -49,6 +65,10 @@ const problemSchema = new mongoose.Schema({
         type: String
     }
 });
+
+problemSchema.index({ slug: 1 }, { unique: true, sparse: true });
+problemSchema.index({ tags: 1 });
+problemSchema.index({ difficulty: 1 });
 
 const Problem = mongoose.model('Problem', problemSchema);
 
