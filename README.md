@@ -1,17 +1,17 @@
-Code Dex Problem Service
+# CodeDex problem service
 
+Stores the problems, with their starter code, driver code and test cases (Express, MongoDB). [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the other services.
 
+## Run it
 
+You need Node.js 24 and MongoDB.
 
-----------------------------
+    npm install
+    cp .env.example .env
+    npm run seed
+    npm run dev
 
-
-## How routing is working in the project
-
- - /api/v1/problems/ping
-    - because the route starts with /api
-        /api      -> /v1      -> /problems     -> /ping
-        apiRouter -> v1Router -> problemRouter -> problemController -> service layer
+Fill in `INTERNAL_API_KEY` in `.env` first. The submission service uses the same key to read hidden tests from `/internal`, which the gateway doesn't expose. `npm test` and `npm run lint` check the code, and `GET /health` tells whether MongoDB can be reached.
 
 ## Sample problems
 
