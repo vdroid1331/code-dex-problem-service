@@ -12,10 +12,10 @@ class ProblemRepository {
         return tags.filter(Boolean).sort((a, b) => a.localeCompare(b));
     }
 
-    /** [{ name, count }], those with the most problems first. */
-    async getCompanies() {
+    /** [{ name, count }] of the "tags" or "companies" of problems, those with the most problems first. */
+    async count(field) {
         const counts = await Problem.aggregate([
-            { $match: LISTED }, { $unwind: '$companies' }, { $group: { _id: '$companies', count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }
+            { $match: LISTED }, { $unwind: `$${field}` }, { $group: { _id: `$${field}`, count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }
         ]);
         return counts.map(({ _id, count }) => ({ name: _id, count }));
     }

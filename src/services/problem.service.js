@@ -78,9 +78,13 @@ class ProblemService {
         return this.problemRepository.getTags();
     }
 
+    async getTagCounts() {
+        return this.problemRepository.count('tags');
+    }
+
     /** Everyone can see which companies there are. Which problems they ask is only for premium. */
     async getCompanies() {
-        return this.problemRepository.getCompanies();
+        return this.problemRepository.count('companies');
     }
 
     async getCompaniesOf(user, problemId) {

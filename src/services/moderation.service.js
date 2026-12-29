@@ -18,7 +18,7 @@ class ModerationService {
     }
 
     async report(user, type, id, { reason, text }) {
-        const { _id, postId = _id, authorId, authorName, title, body } = await this.discussionService.read(user, type, id);
+        const { _id, postId = _id, authorId, authorName, title, body } = await this.discussionService.readWritten(user, type, id);
         if(authorId === user.id) throw new ForbiddenError('You can\'t report yourself');
         const report = { userName: user.username ?? user.id, reason, text, at: new Date() };
         const isAdded = await this.moderationRepository.addReport({ _id, type, postId, authorId, authorName, title, body }, user.id, report);
@@ -57,7 +57,7 @@ class ModerationService {
     /** Without a report, or to show it again. */
     async setHidden(user, type, id, { isHidden }) {
         checkPermissions(user, 'discussion:moderate');
-        const target = await this.discussionService.read(user, type, id);
+        const target = await this.discussionService.readWritten(user, type, id);
         if(target.authorId === user.id) throw new ForbiddenError('Somebody else has to decide about what you wrote');
         await this.audit({
             actorId: user.id, action: `${type}.${isHidden ? 'hide' : 'show'}`, target: `${type}:${id}`,

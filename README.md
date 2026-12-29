@@ -167,7 +167,9 @@ Below `/api/v1`. Everyone can read, and users who are logged in can write:
 
 | Route | What it does |
 |---|---|
-| `GET /posts` | Posts in pages. `kind` is `general`, `question` or `solution`, `sort` is `active`, `new` or `top`. Also by `problemId`, `author` (an id) and `search` in titles |
+| `GET /posts` | Posts in pages. `kind` is `general`, `question` or `solution`, `sort` is `active`, `new` or `top`. Also by `topic` (such as `interview` or `compensation`), `company`, `tag`, `language`, `problemId`, `author` (an id) and `search` in titles and companies |
+| `GET /posts/companies` | The companies that posts are about, in pages, also by `topic` |
+| `GET /posts/threads/:problemId` | What the comments right below a problem belong to |
 | `POST /posts`, `GET`, `PUT`, `DELETE /posts/:id` | One post. Only its author can change or delete it |
 | `GET`, `POST /posts/:id/comments` | Comments in pages, by `sort`: `top` or `new`. With `parentId`, a new one is a reply |
 | `GET /comments/:id/replies`, `PUT`, `DELETE /comments/:id` | Replies in pages, and changes by the author |
@@ -178,6 +180,9 @@ Below `/api/v1`. Everyone can read, and users who are logged in can write:
 | `GET /admin/reports`, `PUT /admin/reports/:id` | What was reported, and the decision: `hide` or `dismiss`, with a warning if needed. Needs `discussion:moderate` |
 
 - **Replies** have one level: a reply to a reply goes below the same comment. A deleted comment with replies stays without its text and author.
+- **Interview and compensation** posts have a `job`: company, role, and what was asked or offered. The pay is for one year.
+- **Threads:** each problem has a post of the kind `thread` with its own id, made when it is first asked for. Comments, votes on them and reports work as everywhere else, but no list shows the thread itself.
+- **Anonymous** posts show no author to anyone else, and can't be found by `author`. Moderators learn it from a report. Comments always have a name.
 - **Solutions** can only be shared by users who have solved the problem.
 - **Votes** have an id made of the user and the target, so two clicks at once can't count twice.
 - **Reports** about the same thing are one case. It keeps the text as it was reported, so changing or deleting it later hides nothing from the moderators.

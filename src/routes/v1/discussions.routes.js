@@ -10,6 +10,9 @@ const moderator = allow('discussion:moderate');
 
 router.get('/posts', allowGuests, controller.listPosts);
 router.post('/posts', loggedIn, controller.createPost);
+// Before /:id, or it would be taken for an id
+router.get('/posts/companies', controller.listCompanies);
+router.get('/posts/threads/:id', allowGuests, controller.getThread);
 router.get('/posts/:id', allowGuests, controller.getPost);
 router.put('/posts/:id', loggedIn, controller.savePost);
 router.delete('/posts/:id', loggedIn, controller.deletePost);

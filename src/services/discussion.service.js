@@ -1,6 +1,7 @@
-const { COMMENT_SORTS, POST_KINDS, POST_SORTS } = require('codedex-shared/contracts');
+const { COMMENT_SORTS, fitsTopic, LANGUAGES, POST_KINDS, POST_SORTS, POST_TOPICS, THREAD } = require('codedex-shared/contracts');
 const { BadRequestError, ForbiddenError, hasPermission, NotFoundError, TooManyRequestsError } = require('codedex-shared/server');
 
+const toExcerpt = require('../utils/excerpt');
 const parsePagination = require('../utils/pagination');
 const { escapeRegex, parseText } = require('../utils/problemFilter');
 
@@ -26,19 +27,44 @@ class DiscussionService {
         const paging = parsePagination(query);
         const sort = parseOneOf('sort', query.sort, POST_SORTS) ?? 'active';
         const kind = parseOneOf('kind', query.kind, POST_KINDS);
+        const topic = parseOneOf('topic', query.topic, POST_TOPICS);
+        const language = parseOneOf('language', query.language, LANGUAGES);
+        const tag = parseText('tag', query.tag).toLowerCase();
+        const company = toKey(parseText('company', query.company));
         const problemId = parseText('problemId', query.problemId);
         const authorId = parseText('author', query.author);
         const search = parseText('search', query.search);
         if(problemId && !OBJECT_ID.test(problemId)) throw new BadRequestError('problemId has to be an id');
 
+        const isOwn = user !== undefined && authorId === user.id;
+        const title = { $regex: escapeRegex(search), $options: 'i' };
         const filter = {
-            ...(kind && { kind }), ...(problemId && { problemId }), ...(authorId && { authorId }),
-            ...(search && { title: { $regex: escapeRegex(search), $options: 'i' } }),
-            // Users still find their own
-            ...(!(user && authorId === user.id) && { isHidden: false })
+            kind: topic ? 'general' : kind ?? { $in: POST_KINDS },
+            ...(topic && { topic: topic === 'general' ? { $in: [topic, null] } : topic }), // older ones have none
+            ...(problemId && { problemId }), ...(language && { language }), ...(tag && { tags: tag }), ...(company && { 'job.companyKey': company }),
+            ...(search && { $or: [{ title }, { 'job.company': title }] }),
+            // Or everyone could look up who wrote an anonymous post. Users still find their own
+            ...(authorId && { authorId, ...(!isOwn && { isAnonymous: { $ne: true } }) }),
+            ...(!isOwn && { isHidden: false })
         };
         const { items, total } = await this.discussionRepository.list('post', filter, SORTS.post[sort], toRange(paging));
         return { posts: await this.#describePosts(user, items), pagination: toPagination(paging, total) };
+    }
+
+    /** Companies that posts are about, to choose from. */
+    async listCompanies(query) {
+        const paging = parsePagination(query);
+        const topic = parseOneOf('topic', query.topic, POST_TOPICS);
+        const { items, total } = await this.discussionRepository.listCompanies({ 'job.companyKey': { $exists: true }, isHidden: false, ...(topic && { topic }) }, toRange(paging));
+        return { companies: items, pagination: toPagination(paging, total) };
+    }
+
+    /** What the comments below a problem belong to. */
+    async getThread(user, problemId) {
+        const problem = OBJECT_ID.test(problemId) ? (await this.problemService.getSummaries([problemId])).get(problemId) : undefined;
+        if(!problem) throw new NotFoundError('Problem', problemId);
+        const thread = await this.discussionRepository.getThread(problemId, problem.title);
+        return { ...(await this.#describePosts(user, [thread]))[0], body: '' };
     }
 
     async getPost(user, id) {
@@ -46,7 +72,7 @@ class DiscussionService {
         return { ...(await this.#describePosts(user, [post]))[0], body: post.body };
     }
 
-    async createPost(user, { kind, problemId, title, body, language }) {
+    async createPost(user, { kind, problemId, topic = 'general', title, body, language, tags, job, isAnonymous }) {
         if(problemId) {
             if(!(await this.problemService.getSummaries([problemId])).has(problemId)) throw new NotFoundError('Problem', problemId);
             if(kind === 'solution' && !(await this.fetchProgress(user.id)).solved.includes(problemId)) {
@@ -55,14 +81,16 @@ class DiscussionService {
         }
         await this.#checkSpeed(user, 'post');
         const post = await this.discussionRepository.createPost({
-            kind, problemId, title, body, ...(kind === 'solution' && { language }), authorId: user.id, authorName: nameOf(user)
+            kind, problemId, title, body, tags, isAnonymous, ...(kind === 'general' && { topic, job: toStoredJob(job) }), ...(kind === 'solution' && { language }),
+            authorId: user.id, authorName: nameOf(user)
         });
         return this.getPost(user, String(post._id));
     }
 
-    async savePost(user, id, { title, body, language }) {
-        const { kind } = await this.#readOwn(user, 'post', id);
-        await this.discussionRepository.update('post', id, { title, body, ...(kind === 'solution' && language && { language }), editedAt: new Date() });
+    async savePost(user, id, { title, body, language, tags, job }) {
+        const { kind, topic } = await this.#readOwn(user, 'post', id);
+        if(!fitsTopic(topic, job)) throw new BadRequestError('This needs the company and role, and for compensation the pay');
+        await this.discussionRepository.update('post', id, { title, body, tags, ...(job && { job: toStoredJob(job) }), ...(kind === 'solution' && language && { language }), editedAt: new Date() });
         return this.getPost(user, id);
     }
 
@@ -103,7 +131,7 @@ class DiscussionService {
     #tellAbout({ authorId, authorName }, post, parent) {
         const recipient = (parent ?? post).authorId;
         // Somebody else can't read what is below a hidden post
-        if(recipient === authorId || (post.isHidden && recipient !== post.authorId)) return;
+        if(!recipient || recipient === authorId || (post.isHidden && recipient !== post.authorId)) return;
         this.notify(recipient, { kind: parent ? 'reply' : 'comment', postId: String(post._id), title: post.title, by: authorName });
     }
 
@@ -119,7 +147,7 @@ class DiscussionService {
     }
 
     async vote(user, type, id, { value }) {
-        const target = await this.read(user, type, id);
+        const target = await this.readWritten(user, type, id);
         if(target.authorId === user.id) throw new ForbiddenError('You can\'t vote for yourself');
         return { score: await this.discussionRepository.vote(type, target, user.id, value), myVote: value };
     }
@@ -130,6 +158,13 @@ class DiscussionService {
         if(!target || target.isDeleted || !maySee(user, target)) throw new NotFoundError(NAMES[type], id);
         // Nothing below a hidden post can be read either
         if(type === 'comment') await this.read(user, 'post', String(target.postId));
+        return target;
+    }
+
+    /** Only what a user wrote, to vote for or to report. */
+    async readWritten(user, type, id) {
+        const target = await this.read(user, type, id);
+        if(target.kind === THREAD) throw new NotFoundError(NAMES[type], id);
         return target;
     }
 
@@ -167,7 +202,9 @@ class DiscussionService {
         ]);
         return posts.map(post => ({
             ...toWritten(post, user, votes?.get(String(post._id))),
-            kind: post.kind, title: post.title, language: post.language, commentCount: post.commentCount,
+            kind: post.kind, title: post.title, language: post.language, tags: post.tags ?? [], excerpt: toExcerpt(post.start ?? post.body),
+            ...(post.kind === 'general' && { topic: post.topic ?? 'general', job: toJob(post.job) }),
+            commentCount: post.commentCount,
             activeAt: post.activeAt.toISOString(),
             problem: problems.get(String(post.problemId))
         }));
@@ -186,6 +223,10 @@ const nameOf = ({ username }) => {
     return username;
 };
 
+const toKey = company => company.trim().replace(/\s+/g, ' ').toLowerCase();
+const toStoredJob = job => job && { ...job, companyKey: toKey(job.company) };
+const toJob = ({ companyKey, ...job } = {}) => (companyKey ? job : undefined);
+
 const toRange = ({ page, limit }) => ({ skip: (page - 1) * limit, limit });
 const toPagination = ({ page, limit }, total) => ({ page, limit, total, totalPages: Math.ceil(total / limit) });
 
@@ -195,9 +236,10 @@ function parseOneOf(name, value, values) {
     return value;
 }
 
-function toWritten({ _id, authorId, authorName, score, createdAt, editedAt, isHidden }, user, myVote = 0) {
+function toWritten({ _id, authorId, authorName, isAnonymous = false, score, createdAt, editedAt, isHidden }, user, myVote = 0) {
+    const isSecret = isAnonymous && authorId !== user?.id;
     return {
-        id: String(_id), authorId, authorName, score, isHidden,
+        id: String(_id), authorId: isSecret ? '' : authorId, authorName: isSecret ? 'Anonymous' : authorName, isAnonymous, score, isHidden,
         createdAt: createdAt.toISOString(),
         ...(editedAt && { editedAt: editedAt.toISOString() }),
         ...(user && { myVote })

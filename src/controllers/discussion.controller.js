@@ -25,6 +25,11 @@ module.exports = {
         const { posts: data, pagination } = await discussions.listPosts(req.user, req.query);
         return { data, pagination };
     }),
+    listCompanies: answer(async req => {
+        const { companies: data, pagination } = await discussions.listCompanies(req.query);
+        return { data, pagination };
+    }),
+    getThread: answer(async req => ({ data: await discussions.getThread(req.user, req.params.id) })),
     getPost: answer(async req => ({ data: await discussions.getPost(req.user, req.params.id) })),
     createPost: answer(async req => ({ data: await discussions.createPost(req.user, parseBody(createPostSchema, req.body)) }), 201),
     savePost: answer(async req => ({ data: await discussions.savePost(req.user, req.params.id, parseBody(savePostSchema, req.body)) })),
