@@ -1,8 +1,13 @@
 module.exports = {
+    Comment: require('./comment.model'),
     DailyProblem: require('./dailyProblem.model'),
     MyProblem: require('./myProblem.model'),
+    Post: require('./post.model'),
     Problem: require('./problem.model'),
     ProblemList: require('./problemList.model'),
     ProblemVersion: require('./problemVersion.model'),
-    TestSet: require('./testSet.model')
+    ReportCase: require('./reportCase.model'),
+    TestSet: require('./testSet.model'),
+    Vote: require('./vote.model'),
+    Warning: require('./warning.model')
 };

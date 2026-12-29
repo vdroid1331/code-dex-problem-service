@@ -1,6 +1,6 @@
 # CodeDex problem service
 
-Stores the problems, with their starter code, driver code and test cases (Express, MongoDB). [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the other services.
+Stores the problems, with their starter code, driver code and test cases, and what users write about them (Express, MongoDB). [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the other services.
 
 ## Run it
 
@@ -103,6 +103,29 @@ Below `/api/v1`. What a user keeps is only for them:
 
 - **Daily problem:** the first request of a day picks the one that wasn't used for the longest time. If two requests come at once, the date as a unique id lets only one of them win.
 - **Lists:** items can have a section, such as "Week 1", which makes a list a study plan. A private list answers 404 to others. If its owner changes a recommended list, it has to be recommended again. What admins and moderators do with lists is written to the audit log.
+
+## Discussing
+
+Below `/api/v1`. Everyone can read, and users who are logged in can write:
+
+| Route | What it does |
+|---|---|
+| `GET /posts` | Posts in pages. `kind` is `general`, `question` or `solution`, `sort` is `active`, `new` or `top`. Also by `problemId`, `author` (an id) and `search` in titles |
+| `POST /posts`, `GET`, `PUT`, `DELETE /posts/:id` | One post. Only its author can change or delete it |
+| `GET`, `POST /posts/:id/comments` | Comments in pages, by `sort`: `top` or `new`. With `parentId`, a new one is a reply |
+| `GET /comments/:id/replies`, `PUT`, `DELETE /comments/:id` | Replies in pages, and changes by the author |
+| `PUT /posts/:id/vote`, `/comments/:id/vote` | `value` is 1, -1, or 0 to take it back |
+| `POST /posts/:id/reports`, `/comments/:id/reports` | Tells the moderators, once per user |
+| `GET /my-warnings`, `PUT /my-warnings/:id/seen` | Warnings from moderators that the user has not confirmed yet |
+| `PUT /posts/:id/hidden`, `/comments/:id/hidden` | Hides it, or shows it again. Needs `discussion:moderate` |
+| `GET /admin/reports`, `PUT /admin/reports/:id` | What was reported, and the decision: `hide` or `dismiss`, with a warning if needed. Needs `discussion:moderate` |
+
+- **Replies** have one level: a reply to a reply goes below the same comment. A deleted comment with replies stays without its text and author.
+- **Solutions** can only be shared by users who have solved the problem.
+- **Votes** have an id made of the user and the target, so two clicks at once can't count twice.
+- **Reports** about the same thing are one case. It keeps the text as it was reported, so changing or deleting it later hides nothing from the moderators.
+- **Hidden** posts answer 404 to everyone but their author and moderators. Every decision is written to the audit log first, and nobody decides about what they wrote themselves.
+- A user can write 10 posts and 60 comments in an hour.
 
 Images in a `description` that are saved in `data/images` have addresses like `/images/two-sum-1.png`,
 which are on this service.
