@@ -14,6 +14,8 @@ function sanitizeMarkdownContent(markdownContent) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
+    addTables(turndownService);
+
     // 1. Convert markdown to html
     const convertedHtml = marked.parse(markdownContent);
 
@@ -26,6 +28,23 @@ function sanitizeMarkdownContent(markdownContent) {
     const sanitizedMarkdown = turndownService.turndown(sanitizedHtml);
 
     return sanitizedMarkdown;
+}
+
+/** Turndown would only keep the text of tables. The first row is always the header. */
+function addTables(turndownService) {
+    turndownService.addRule('cell', {
+        filter: ['th', 'td'],
+        replacement: content => ` ${content.trim().replace(/\s*\n\s*/g, ' ').replace(/(?<!\\)\|/g, '\\|')} |`
+    });
+    turndownService.addRule('row', {
+        filter: 'tr',
+        replacement: (content, row) => {
+            const isHeader = row.parentNode.firstChild === row && !row.parentNode.previousSibling;
+            return `|${content}\n${isHeader ? `|${'---|'.repeat(row.childNodes.length)}\n` : ''}`;
+        }
+    });
+    turndownService.addRule('rows', { filter: ['thead', 'tbody', 'tfoot'], replacement: content => content });
+    turndownService.addRule('table', { filter: 'table', replacement: content => `\n\n${content}\n\n` });
 }
 
 module.exports = sanitizeMarkdownContent;

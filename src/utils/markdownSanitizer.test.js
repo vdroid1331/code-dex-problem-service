@@ -34,3 +34,13 @@ test('keeps ordinary formatting', () => {
     assert.match(html, /<code>a &lt; b<\/code>/);
     assert.match(html, /<li>one<\/li>/);
 });
+
+test('keeps tables', () => {
+    const html = render('Text\n\n| Column | Type |\n|---|---|\n| `id` | int \\| text |\n| name | |\n\nMore');
+    assert.match(html, /<th>Column<\/th>\s*<th>Type<\/th>/);
+    assert.match(html, /<td><code>id<\/code><\/td>\s*<td>int \| text<\/td>/);
+    assert.match(html, /<td>name<\/td>\s*<td><\/td>/);
+    assert.match(html, /<p>More<\/p>/);
+    assert.equal(html.match(/<tr>/g).length, 3);
+    assert.doesNotMatch(render('<table><tr><td onclick="x()">a<script>alert(1)</script></td></tr></table>'), /onclick|<script/);
+});
