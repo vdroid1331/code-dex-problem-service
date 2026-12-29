@@ -103,8 +103,9 @@ function toStdin(value, type) {
     if(type === 'ListNode') return toStdin(value, ['int']);
     if(type === 'TreeNode') return `${value.length}\n${value.map(String).join(' ')}`;
     if(!Array.isArray(type)) return String(value);
-    if(value.length === 0 && (Array.isArray(type[0]) || type[0] === 'string')) return '0';
-    const separator = Array.isArray(type[0]) || type[0] === 'string' ? '\n' : ' ';
+    const hasOwnLines = Array.isArray(type[0]) || ['string', 'ListNode', 'TreeNode'].includes(type[0]);
+    if(value.length === 0 && hasOwnLines) return '0';
+    const separator = hasOwnLines ? '\n' : ' ';
     return `${value.length}\n${value.map(item => toStdin(item, type[0])).join(separator)}`;
 }
 

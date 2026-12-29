@@ -31,7 +31,7 @@ async function check(problem, language, code) {
         const { status, passed, total, timeMs, message } = await request(`${SUBMISSIONS_URL}/${submissionId}`, { headers: AUTHORIZATION });
         if(isJudged(status)) {
             const ok = status === 'AC';
-            console.log(`${ok ? 'ok  ' : 'FAIL'} ${language.padEnd(6)} ${problem.title}: ${status} (${passed}/${total}, ${timeMs} ms)`);
+            console.log(`${ok ? 'ok  ' : 'FAIL'} ${language.padEnd(10)} ${problem.title}: ${status} (${passed}/${total}, ${timeMs} ms)`);
             if(!ok) console.log(message);
             return ok;
         }

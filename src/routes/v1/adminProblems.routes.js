@@ -18,6 +18,7 @@ router.use(express.json({ limit: MAX_BODY }));
 
 router.get('/', controller.list);
 router.post('/', controller.create);
+router.post('/driver-code', controller.generateCode);
 router.get('/:id', controller.get);
 router.put('/:id', controller.save);
 router.put('/:id/status', controller.changeStatus);

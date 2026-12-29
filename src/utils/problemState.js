@@ -1,5 +1,7 @@
+const { LANGUAGE_INFO } = require('codedex-shared/contracts');
 const { ForbiddenError, hasPermission } = require('codedex-shared/server');
 
+const { findSignature } = require('../drivers');
 const slugify = require('./slugify');
 
 /** Who can read a problem: everyone, once it was published. Archived ones stay, because submissions refer to them. */
@@ -16,7 +18,7 @@ function checkMayEdit(user) {
 
 /** What the panel edits, from a problem that was added by a script. */
 function toContent(problem) {
-    const { _id, title, slug, difficulty, tags, description, editorial, checker, limits, codeStubs, solutions } = problem;
+    const { _id, title, slug, difficulty, tags, description, editorial, checker, limits, signature, codeStubs, solutions } = problem;
     return {
         title,
         slug: slug ?? slugify(title) ?? `problem-${_id}`,
@@ -26,9 +28,16 @@ function toContent(problem) {
         editorial: editorial ?? '',
         checker: checker ?? { type: 'exact' },
         limits: limits ?? {},
+        ...(signature && { signature }),
         codeStubs: (codeStubs ?? []).map(({ language, startSnippet = '', userSnippet = '', endSnippet = '' }) => ({ language, startSnippet, userSnippet, endSnippet })),
         solutions: (solutions ?? []).map(({ language, code }) => ({ language, code }))
     };
+}
+
+/** From before signatures were saved, versions have none, but often their code tells. */
+function withSignature(content) {
+    const signature = content.signature ?? findSignature(content.codeStubs);
+    return signature ? { ...content, signature } : content;
 }
 
 const toTests = problem => problem.testCases.map(({ input, output, isSample }) => ({ input, output, isSample: Boolean(isSample) }));
@@ -41,12 +50,12 @@ function findMissing({ content, testStats, validation }, enabledLanguages) {
     const languages = content.codeStubs.map(({ language }) => language).filter(language => enabledLanguages.includes(language));
     if(languages.length === 0) missing.push('Add the code for at least one language that is turned on');
     const solved = languages.filter(language => content.solutions.some(solution => solution.language === language));
-    for(const language of languages) if(!solved.includes(language)) missing.push(`Add a reference solution in ${language}`);
+    for(const language of languages) if(!solved.includes(language)) missing.push(`Add a reference solution in ${LANGUAGE_INFO[language].name}`);
 
     const isAccepted = language => validation?.kind === 'check' && validation.results.some(result => result.language === language && result.verdict === 'AC');
     const unchecked = solved.filter(language => !isAccepted(language));
-    if(testStats.count > 0 && unchecked.length > 0) missing.push(`Check the reference solutions: ${unchecked.join(', ')} not accepted yet`);
+    if(testStats.count > 0 && unchecked.length > 0) missing.push(`Check the reference solutions: ${unchecked.map(language => LANGUAGE_INFO[language].name).join(', ')} not accepted yet`);
     return missing;
 }
 
-module.exports = { checkMayEdit, findMissing, isReadable, isUsable, LISTED, READABLE, toContent, toTests };
+module.exports = { checkMayEdit, findMissing, isReadable, isUsable, LISTED, READABLE, toContent, toTests, withSignature };

@@ -1,4 +1,4 @@
-const { lines, uses, braceStub } = require('./common');
+const { lines, PLACEHOLDER, uses } = require('./common');
 
 function driver(signature, sortOutput) {
     const list = uses(signature, 'ListNode');
@@ -72,7 +72,11 @@ void read(string& x) { x = line(); }`,
     items.resize(stoi(line()));
     if constexpr (is_arithmetic_v<T>) {
         istringstream in(line());
-        for (T& item : items) in >> item;
+        for (size_t i = 0; i < items.size(); i++) {
+            T item{};
+            in >> boolalpha >> item;
+            items[i] = item;
+        }
     } else {
         for (T& item : items) read(item);
     }
@@ -119,7 +123,7 @@ void write(char x) { write(string(1, x)); }`,
 }  // namespace driver
 
 int main() {`,
-            ...params.map(({ source }, i) => `    ${source.replace(/&/g, '').trim()} arg${i};\n    driver::read(arg${i});`),
+            ...params.map(({ type }, i) => `    ${typeOf(type)} arg${i};\n    driver::read(arg${i});`),
             `    auto answer = Solution().${name}(${params.map((_, i) => `arg${i}`).join(', ')});`,
             sortOutput && '    sort(answer.begin(), answer.end());  // any order is accepted',
             ['string', 'char'].includes(signature.returns) ? '    cout << answer;' : '    driver::write(answer);',
@@ -130,13 +134,12 @@ int main() {`,
     };
 }
 
-module.exports = {
-    datasetKey: 'cpp',
-    addPlaceholder: braceStub,
-    driver,
-    required: true,
-    solutionExtension: 'cpp',
-    image: 'gcc:14',
-    runner: ['python3', '/runners/runner.py', 'CPP', '5'],
-    shards: 1
-};
+const TYPES = { long: 'long long', ListNode: 'ListNode*', TreeNode: 'TreeNode*' };
+const typeOf = type => Array.isArray(type) ? `vector<${typeOf(type[0])}>` : TYPES[type] ?? type;
+
+function stub({ name, params, returns }) {
+    const list = params.map(({ name, type }) => `${typeOf(type)}${Array.isArray(type) ? '&' : ''} ${name}`);
+    return `class Solution {\npublic:\n    ${typeOf(returns)} ${name}(${list.join(', ')}) {\n        ${PLACEHOLDER}\n    }\n};`;
+}
+
+module.exports = { driver, stub, typeOf };

@@ -1,4 +1,4 @@
-const { lines, uses } = require('./common');
+const { emptyNode, lines, uses } = require('./common');
 
 function driver(signature, sortOutput) {
     const list = uses(signature, 'ListNode');
@@ -79,27 +79,24 @@ def _write(value):
         while nodes[-1] is None:
             nodes.pop()
         return "[" + ",".join(str(node.val) if node else "null" for node in nodes) + "]"`,
-            `    return "null" if value is None else str(value)
+            `    return "${emptyNode(signature)}" if value is None else str(value)
 
 if __name__ == "__main__":
     _args = [_read(kind) for kind in ${JSON.stringify(params.map(param => param.type))}]
     _answer = Solution().${name}(*_args)`,
             sortOutput && '    _answer = sorted(_answer)  # any order is accepted',
             ['string', 'char'].includes(returns) ? '    print(_answer)'
-                : ['ListNode', 'TreeNode'].includes(returns) ? '    print("[]" if _answer is None else _write(_answer))'
-                    : '    print(_write(_answer))'
+                : '    print(_write(_answer))'
         )
     };
 }
 
-module.exports = {
-    datasetKey: 'python3',
-    addPlaceholder: stub => `${stub}\n        # Write your code here\n        pass`,
-    driver,
-    required: true,
-    solutionExtension: 'py',
-    prepareSolution: code => `from string import ascii_lowercase, ascii_uppercase\n${code}`,
-    image: 'python:3.12-slim',
-    runner: ['python3', '/runners/runner.py', 'PYTHON', '2'],
-    shards: 1
-};
+const TYPES = { long: 'int', double: 'float', char: 'str', string: 'str', ListNode: 'Optional[ListNode]', TreeNode: 'Optional[TreeNode]' };
+const typeOf = type => Array.isArray(type) ? `List[${typeOf(type[0])}]` : TYPES[type] ?? type;
+
+function stub({ name, params, returns }) {
+    const list = params.map(({ name, type }) => `${name}: ${typeOf(type)}`);
+    return `class Solution:\n    def ${name}(self, ${list.join(', ')}) -> ${typeOf(returns)}:\n        # Write your code here\n        pass`;
+}
+
+module.exports = { driver, stub };

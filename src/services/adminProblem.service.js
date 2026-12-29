@@ -1,12 +1,12 @@
 const { randomUUID } = require('crypto');
 const { isDeepStrictEqual } = require('util');
 
-const { MAX_TESTS, MAX_TESTS_BYTES, PROBLEM_STATUSES } = require('codedex-shared/contracts');
+const { LANGUAGE_INFO, MAX_TESTS, MAX_TESTS_BYTES, PROBLEM_STATUSES } = require('codedex-shared/contracts');
 const { addDriverCode, BadRequestError, checkPermissions, ConflictError, currentRequestId, ForbiddenError, hasPermission } = require('codedex-shared/server');
 
 const parsePagination = require('../utils/pagination');
 const parseFilter = require('../utils/problemFilter');
-const { checkMayEdit, findMissing, toContent, toTests } = require('../utils/problemState');
+const { checkMayEdit, findMissing, toContent, toTests, withSignature } = require('../utils/problemState');
 const slugify = require('../utils/slugify');
 
 const PREVIEW_LENGTH = 300;
@@ -101,7 +101,7 @@ class AdminProblemService {
             authorId: problem.authorId,
             version: latest.number,
             publishedVersion: problem.publishedVersion,
-            content: latest.content,
+            content: withSignature(latest.content),
             tests: { count, samples, bytes },
             validation: latest.validation && toValidation(latest.validation),
             missing: findMissing(latest, languages)
@@ -111,10 +111,11 @@ class AdminProblemService {
     async save(user, id, { baseVersion, content }) {
         const { problem, latest } = await this.#open(user, id, baseVersion);
         if(content.slug !== latest.content.slug) await this.versionRepository.checkSlugIsFree(content.slug, problem._id);
-        const changed = Object.keys(content).filter(name => !isDeepStrictEqual(content[name], latest.content[name]));
+        const old = withSignature(latest.content);
+        const changed = Object.keys(content).filter(name => !isDeepStrictEqual(content[name], old[name]));
         if(changed.length > 0) {
             const pick = from => Object.fromEntries(changed.map(name => [name, describe(from[name])]));
-            await this.#change(user, problem, latest, 'save', { content, before: pick(latest.content), after: pick(content) });
+            await this.#change(user, problem, latest, 'save', { content, before: pick(old), after: pick(content) });
         }
         return this.get(user, id);
     }
@@ -281,7 +282,7 @@ class AdminProblemService {
 
     #toProgram({ content }, language) {
         const solution = content.solutions.find(solution => solution.language === language);
-        if(!solution) throw new BadRequestError(`There is no reference solution in ${language}`);
+        if(!solution) throw new BadRequestError(`There is no reference solution in ${LANGUAGE_INFO[language].name}`);
         return addDriverCode(content, language, solution.code);
     }
 
@@ -382,6 +383,7 @@ function at(tests, index) {
 
 /** Long texts don't belong in the audit log. The versions have them. */
 const describe = value => {
+    if(value === undefined) return null;
     const text = typeof value === 'string' ? value : JSON.stringify(value);
     return text.length > PREVIEW_LENGTH ? clip(text) : value;
 };
