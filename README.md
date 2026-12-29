@@ -118,7 +118,28 @@ With an access token, each problem also has the user's `progress`. It comes from
 
 `GET /api/v1/problems/:id` takes an id or a slug, such as `two-sum`. It returns everything about one problem, except its hidden tests. `hasCompanies` says whether companies ask it, and with `premium:use`, `GET /api/v1/problems/:id/companies` says which. Those of the sample problems are made up.
 
+`GET /api/v1/problems/:id/similar` returns up to five problems like it, see below.
+
 `POST /internal/problems/pick` chooses random problems for the interviews of the submission service. Solved ones are only taken if there are too few others. `GET /internal/problems/:id/public` is what the AI service gets for users: only what everyone can see. For setters, `GET /internal/problems/:id/source` has the newest version with a reference solution and the start of ten tests, and the AI service checks whose problem it is.
+
+## Similar problems
+
+`src/utils/similarity.js` compares vectors: lists of numbers that are close to each other if two texts are. The AI service makes one from the title and statement of every published problem, and this service keeps them in `embeddings`. So a page never waits for the AI service.
+
+- `GET /internal/embeddings/missing?model=` has the next 20 published problems without a vector of this model, or with a new text. Drafts and problems that are reserved for a contest are never among them. The AI service asks for them again and again, and sends the vectors to `POST /internal/embeddings`. If anything fails, they are simply still missing.
+- A problem is similar if its text is closer than that of most others, by one standard deviation. The same tags add up to 0.05, to prefer problems that are solved the same way.
+- Without a vector, for example without a key for the AI, problems with the same tags are similar.
+
+These numbers come from a trial on December 30, 2026, with `gemini-embedding-2`, 280 problems and pairs of them that clearly belong together, such as Number of Islands and Max Area of Island. How often one of a pair had the other among its five:
+
+| By | Found |
+|---|---|
+| Tags alone | 40 of 64 |
+| Texts alone | 62 of 64 |
+| Texts and up to 0.05 for tags | 64 of 64 |
+| Texts and up to 0.3 for tags | 58 of 64 |
+
+The bonus was chosen with the same pairs, so expect a little less for others. In a small collection, the best match can still be far away: with the 17 sample problems, some have only one or two that make sense.
 
 ## Practicing
 

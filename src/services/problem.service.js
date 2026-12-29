@@ -59,8 +59,8 @@ class ProblemService {
     }
 
     /** Problems that users can read, by their id. */
-    async getSummaries(ids) {
-        const problems = await this.problemRepository.getSummaries(ids, READABLE);
+    async getSummaries(ids, filter = READABLE) {
+        const problems = await this.problemRepository.getSummaries(ids, filter);
         return new Map(problems.map(problem => [String(problem._id), problem]));
     }
 

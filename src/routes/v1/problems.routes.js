@@ -17,6 +17,8 @@ problemRouter.get('/solved-counts/:userId', problemController.getSolvedCounts);
 
 problemRouter.get('/:id/companies', allow('premium:use'), problemController.getCompaniesOf);
 
+problemRouter.get('/:id/similar', allowGuests, problemController.getSimilar);
+
 problemRouter.get('/:id', problemController.getProblem);
 
 problemRouter.get('/', allowGuests, problemController.getProblems);

@@ -5,5 +5,6 @@ module.exports = {
     ModerationService: require('./moderation.service'),
     MyProblemService: require('./myProblem.service'),
     ProblemListService: require('./problemList.service'),
-    ProblemService: require('./problem.service')
+    ProblemService: require('./problem.service'),
+    SimilarProblemService: require('./similarProblem.service')
 };
