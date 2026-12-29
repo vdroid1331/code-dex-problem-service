@@ -1,6 +1,6 @@
 const {
-    changeStatusSchema, createProblemSchema, generateCodeSchema, generateOutputsSchema, moveTestSchema, restoreVersionSchema,
-    saveProblemSchema, saveTestSchema, validationResultSchema
+    changeStatusSchema, createProblemSchema, generateCodeSchema, generateOutputsSchema, generateTestsSchema, moveTestSchema,
+    restoreVersionSchema, saveProblemSchema, saveTestSchema, validationResultSchema
 } = require('codedex-shared/contracts');
 const { BadRequestError, createAuditor, createSettingsReader, parseBody } = require('codedex-shared/server');
 
@@ -65,7 +65,9 @@ module.exports = {
 
     check: answer(async req => ({ data: await service.check(userOf(req), req.params.id, parseBody(changeStatusSchema.pick({ baseVersion: true }), req.body)) }), 202),
     generateOutputs: answer(async req => ({ data: await service.generateOutputs(userOf(req), req.params.id, parseBody(generateOutputsSchema, req.body)) }), 202),
+    generateTests: answer(async req => ({ data: await service.generateTests(userOf(req), req.params.id, parseBody(generateTestsSchema, req.body)) }), 202),
 
+    getSource: answer(async req => ({ data: await service.getSource(req.params.id) })),
     getValidationData: answer(async req => ({
         data: await service.getValidationData(req.params.id, toNumber('The version', req.params.version), String(req.query.language))
     })),

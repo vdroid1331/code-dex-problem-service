@@ -15,6 +15,8 @@ internalRouter.get('/problems/:id/contest', problemController.getContestProblem)
 internalRouter.post('/problems/publish-reserved', express.json(), problemController.publishReserved);
 internalRouter.post('/problems/pick', express.json({ limit: '1mb' }), problemController.pick);
 internalRouter.get('/problems/:id/judging', problemController.getJudgingData);
+// For the AI service, which checks who may see it
+internalRouter.get('/problems/:id/source', adminProblemController.getSource);
 
 // How the evaluator runs reference solutions. It can send back 10 MB of outputs, which are longer as JSON
 internalRouter.get('/problems/:id/versions/:version/validation', adminProblemController.getValidationData);

@@ -33,6 +33,7 @@ router.delete('/:id/tests/:index', controller.deleteTest);
 
 router.post('/:id/check', controller.check);
 router.post('/:id/outputs', controller.generateOutputs);
+router.post('/:id/tests/generate', controller.generateTests);
 
 router.get('/:id/versions', controller.listVersions);
 router.get('/:id/versions/:version', controller.getVersion);
