@@ -5,9 +5,9 @@ const path = require('path');
 const TurndownService = require('turndown');
 
 const { meetsConstraints } = require('./constraints');
+const { parseSignature } = require('../../src/drivers/signature');
 const languages = require('./languages');
 const { parseLiteral, parseArguments, hasType, toStdin, toStdout } = require('./literals');
-const { parseSignature } = require('./signature');
 
 const MAX_HIDDEN_TESTS = 25;
 const MIN_HIDDEN_TESTS = 5;

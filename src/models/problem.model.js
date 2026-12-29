@@ -1,4 +1,4 @@
-const { checkerSchema, DIFFICULTIES, LANGUAGES, limitsSchema, PROBLEM_STATUSES } = require('codedex-shared/contracts');
+const { checkerSchema, DIFFICULTIES, LANGUAGES, limitsSchema, PROBLEM_STATUSES, signatureSchema } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 // Mongoose's own `required` refuses empty text, which is a valid input or answer
@@ -61,6 +61,12 @@ const problemSchema = new mongoose.Schema({
     limits: {
         type: mongoose.Schema.Types.Mixed,
         validate: matches(limitsSchema)
+    },
+    // Of the method that users write, as { name, params, returns, sortAnswer }. src/drivers makes the
+    // code below from it. Problems with code that was written by hand have none
+    signature: {
+        type: mongoose.Schema.Types.Mixed,
+        validate: matches(signatureSchema)
     },
     codeStubs: [
         {

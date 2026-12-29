@@ -2,9 +2,10 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { contestProblemInfoSchema, DEFAULT_SETTINGS, validationDataSchema } = require('codedex-shared/contracts');
+const { contestProblemInfoSchema, DEFAULT_SETTINGS, LANGUAGES, validationDataSchema } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
+const { generateCode } = require('../drivers');
 const { Problem, ProblemVersion, TestSet } = require('../models');
 const { ProblemRepository, ProblemVersionRepository } = require('../repositories');
 const AdminProblemService = require('./adminProblem.service');
@@ -55,9 +56,25 @@ test('the admin panel for problems', { skip: !url && 'set TEST_DB_URL' }, async 
     }
     const versionOf = ({ version }) => ({ baseVersion: version });
 
+    await t.test('signatures are saved, and found in the code of older problems', async () => {
+        const signature = { name: 'twoSum', params: [{ name: 'nums', type: 'int[]' }, { name: 'target', type: 'int' }], returns: 'int[]', sortAnswer: true };
+        const codeStubs = generateCode(signature);
+        assert.deepStrictEqual(codeStubs.map(({ language }) => language), LANGUAGES);
+        const { id, content } = await service.create(SETTER, { title: 'Signed' });
+
+        let problem = await service.save(SETTER, id, { baseVersion: 1, content: { ...content, codeStubs } });
+        assert.deepStrictEqual([problem.version, problem.content.signature], [2, signature]);
+        problem = await service.save(SETTER, id, { baseVersion: 2, content: problem.content });
+        assert.strictEqual(problem.version, 2); // nothing was changed
+
+        problem = await service.save(SETTER, id, { baseVersion: 2, content: { ...problem.content, signature: { ...signature, name: 'other' } } });
+        assert.deepStrictEqual([problem.version, problem.content.signature.name], [3, 'other']);
+        assert.strictEqual((await prepare()).content.signature, undefined); // its code was written by hand
+    });
+
     await t.test('from a draft to a published problem, with everything recorded', async () => {
         let problem = await prepare();
-        assert.deepStrictEqual(problem.missing, ['Check the reference solutions: PYTHON not accepted yet']);
+        assert.deepStrictEqual(problem.missing, ['Check the reference solutions: Python not accepted yet']);
         await assert.rejects(publicService.getProblem('two-things'), { statusCode: 404 });
         await assert.rejects(service.changeStatus(ADMIN, problem.id, { ...versionOf(problem), status: 'published' }), { statusCode: 409 });
 

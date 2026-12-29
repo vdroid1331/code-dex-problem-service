@@ -1,9 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
+const { parseSignature } = require('../../src/drivers/signature');
 const { meetsConstraints } = require('./constraints');
 const { parseLiteral, parseArguments, hasType, toStdin, toStdout } = require('./literals');
-const { parseSignature } = require('./signature');
 const { check } = require('./verify');
 
 test('reads arguments in JSON and Python style', () => {

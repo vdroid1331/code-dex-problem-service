@@ -1,5 +1,5 @@
 // Types are 'int', 'long', 'double', 'bool', 'char', 'string', 'ListNode',
-// 'TreeNode', or [type] for a list.
+// 'TreeNode', or [type] for a list. In codedex-shared, a list is 'int[]' instead of ['int'].
 
 const CPP_TYPES = { int: 'int', 'long long': 'long', double: 'double', bool: 'bool', char: 'char', string: 'string', 'ListNode*': 'ListNode', 'TreeNode*': 'TreeNode' };
 const JAVA_TYPES = {
@@ -48,4 +48,7 @@ function parseSignature(cppStub, javaStub) {
     return { ...cpp, javaParams: java.params.map(param => param.source) };
 }
 
-module.exports = { parseSignature };
+const fromTypeName = name => name.endsWith('[]') ? [fromTypeName(name.slice(0, -2))] : name;
+const toTypeName = type => Array.isArray(type) ? `${toTypeName(type[0])}[]` : type;
+
+module.exports = { fromTypeName, parseSignature, toTypeName };

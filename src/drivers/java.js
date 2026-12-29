@@ -1,4 +1,4 @@
-const { lines, uses, braceStub } = require('./common');
+const { emptyNode, lines, PLACEHOLDER, uses } = require('./common');
 
 const JAVA_PARSE = {
     int: text => `Integer.parseInt(${text}.trim())`,
@@ -35,7 +35,9 @@ function javaReader(type, source, methods) {
 function driver(signature, sortOutput) {
     const list = uses(signature, 'ListNode');
     const tree = uses(signature, 'TreeNode');
-    const { name, params, javaParams, returns } = signature;
+    const { name, params, returns } = signature;
+    // The dataset has lists where we would use arrays
+    const javaParams = signature.javaParams ?? params.map(({ type }) => typeOf(type));
     const methods = new Map();
     const args = params.map((param, i) => `        ${javaParams[i]} arg${i} = ${javaReader(param.type, javaParams[i], methods)};`);
     return {
@@ -141,7 +143,7 @@ class TreeNode {
             }
             out.append(']');`,
             `        } else {
-            out.append(value);
+            out.append(value == null ? "${emptyNode(signature)}" : value);
         }
     }
 
@@ -151,11 +153,7 @@ class TreeNode {
             `        var answer = new Solution().${name}(${params.map((_, i) => `arg${i}`).join(', ')});`,
             sortOutput && '        answer = sorted(answer);  // any order is accepted',
             ['string', 'char'].includes(returns) ? '        System.out.println(answer);'
-                : ['ListNode', 'TreeNode'].includes(returns) ? `        StringBuilder out = new StringBuilder();
-        if (answer == null) out.append("[]");
-        else write(out, answer);
-        System.out.println(out);`
-                    : `        StringBuilder out = new StringBuilder();
+                : `        StringBuilder out = new StringBuilder();
         write(out, answer);
         System.out.println(out);`,
             '    }',
@@ -173,27 +171,12 @@ class TreeNode {
     };
 }
 
-// LeetCode has this class built in
-const PAIR = `class Pair<K, V> {
-    private final K key;
-    private final V value;
-    Pair(K key, V value) { this.key = key; this.value = value; }
-    K getKey() { return key; }
-    V getValue() { return value; }
-    @Override public int hashCode() { return Objects.hash(key, value); }
-    @Override public boolean equals(Object other) {
-        return other instanceof Pair<?, ?> pair && Objects.equals(key, pair.key) && Objects.equals(value, pair.value);
-    }
-}`;
+const TYPES = { bool: 'boolean', string: 'String' };
+const typeOf = type => Array.isArray(type) ? `${typeOf(type[0])}[]` : TYPES[type] ?? type;
 
-module.exports = {
-    datasetKey: 'java',
-    addPlaceholder: braceStub,
-    driver,
-    required: true,
-    solutionExtension: 'java',
-    prepareSolution: code => /\bnew Pair</.test(code) && !/\b(class|record) Pair\b/.test(code) ? `${PAIR}\n${code}` : code,
-    image: 'eclipse-temurin:21-jdk',
-    runner: ['java', '-Xmx1g', '-XX:+UseSerialGC', '/runners/Runner.java'],
-    shards: 2
-};
+function stub({ name, params, returns }) {
+    const list = params.map(({ name, type }) => `${typeOf(type)} ${name}`);
+    return `class Solution {\n    public ${typeOf(returns)} ${name}(${list.join(', ')}) {\n        ${PLACEHOLDER}\n    }\n}`;
+}
+
+module.exports = { driver, stub };

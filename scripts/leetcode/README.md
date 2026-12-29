@@ -48,7 +48,7 @@ with several right answers, because the checker compares text.
 ## Input and output
 
 - One argument after another, one value per line.
-- A list is its size, then its items: on one line for numbers and characters, one per line for strings and lists.
+- A list is its size, then its items: on one line for numbers and characters, one per line for strings, lists and trees.
 - A tree is a list in level order, with `null` for missing children.
 - Answers are printed like `[1,2]`, `["a","b"]`, `true` or plain text.
 - When any order is accepted, the driver sorts the answer.
@@ -57,10 +57,8 @@ with several right answers, because the checker compares text.
 
 The dataset also has stubs for `javascript`, `typescript`, `csharp`, `golang`, `kotlin`, `rust` and others.
 
-1. Add `languages/<name>.js`, which writes the driver, and list it in `languages/index.js`. That file describes the fields.
-   Start with `required: false`, so problems without a solution in that language are kept.
-2. Let `verify.js` run it: add it to `runners/runner.py` or add a runner. If walkccc has no
+1. Write its driver in `src/drivers`. The README of the evaluator has the steps for the rest of CodeDex.
+2. Add it to `languages.js`, which describes the fields. Start with `required: false`, so problems without a solution in that language are kept.
+3. Let `verify.js` run it: add it to `runners/runner.py` or add a runner. If walkccc has no
    solutions for it, [doocs/leetcode](https://github.com/doocs/leetcode) covers more languages; `loadSolutions` finds the files.
-3. Convert again. The seeder skips existing problems, so stubs of problems already in the database have to be updated separately.
-4. In the rest of CodeDex: `LANGUAGES` in codedex-shared, an executor and image in the
-   evaluator (`ExecutorFactory.ts`, `constants.ts`), and `Languages.ts` in the frontend.
+4. Convert again. The seeder skips existing problems. To those, languages can be added one by one in the admin panel.

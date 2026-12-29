@@ -1,5 +1,5 @@
 const {
-    changeStatusSchema, createProblemSchema, generateOutputsSchema, moveTestSchema, restoreVersionSchema,
+    changeStatusSchema, createProblemSchema, generateCodeSchema, generateOutputsSchema, moveTestSchema, restoreVersionSchema,
     saveProblemSchema, saveTestSchema, validationResultSchema
 } = require('codedex-shared/contracts');
 const { BadRequestError, createAuditor, createSettingsReader, parseBody } = require('codedex-shared/server');
@@ -8,6 +8,7 @@ const { redis } = require('../config/auth');
 const logger = require('../config/logger');
 const { AUTH_SERVICE_URL, INTERNAL_API_KEY } = require('../config/server.config');
 const addValidationJobs = require('../queues/validationQueue');
+const { generateCode } = require('../drivers');
 const { ProblemRepository, ProblemVersionRepository } = require('../repositories');
 const { AdminProblemService } = require('../services');
 const { answer, userOf } = require('../utils/answer');
@@ -34,6 +35,8 @@ module.exports = {
         return { data: problems, pagination };
     }),
     create: answer(async req => ({ data: await service.create(userOf(req), parseBody(createProblemSchema, req.body)) }), 201),
+    /** Only answers, and saves nothing. */
+    generateCode: answer(req => ({ data: generateCode(parseBody(generateCodeSchema, req.body).signature) })),
     get: answer(async req => ({ data: await service.get(userOf(req), req.params.id) })),
     save: answer(async req => ({ data: await service.save(userOf(req), req.params.id, parseBody(saveProblemSchema, req.body)) })),
     changeStatus: answer(async req => ({ data: await service.changeStatus(userOf(req), req.params.id, parseBody(changeStatusSchema, req.body)) })),
