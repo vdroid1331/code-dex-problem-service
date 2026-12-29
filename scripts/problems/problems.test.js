@@ -5,14 +5,24 @@ const { METHOD_LANGUAGES, TABLE_LANGUAGES } = require('codedex-shared/contracts'
 
 const Problem = require('../../src/models/problem.model');
 const problems = require('.');
+const studyPlans = require('./studyPlan');
 
 test('every seeded problem is valid and complete', async () => {
-    assert.strictEqual(problems.length, 17);
+    assert.strictEqual(problems.length, 38);
     for(const { problem, solutions } of problems) {
         await new Problem(problem).validate();
         const languages = problem.tags.includes('Database') ? [...TABLE_LANGUAGES] : METHOD_LANGUAGES;
         assert.deepStrictEqual(problem.codeStubs.map(stub => stub.language), languages);
         assert.deepStrictEqual(Object.keys(solutions), languages);
         assert.ok(problem.testCases.some(({ isSample }) => isSample) && problem.testCases.some(({ isSample }) => !isSample));
+    }
+});
+
+test('the study plans only name problems that exist, each once', () => {
+    const known = new Set(problems.map(({ problem }) => problem.slug));
+    for(const { sections } of studyPlans) {
+        const slugs = Object.values(sections).flat();
+        assert.deepStrictEqual(slugs.filter(slug => !known.has(slug)), []);
+        assert.strictEqual(new Set(slugs).size, slugs.length);
     }
 });

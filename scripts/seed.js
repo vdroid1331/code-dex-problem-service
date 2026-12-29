@@ -1,4 +1,4 @@
-// Adds the problems and the study plan in scripts/problems to the database in ATLAS_DB_URL.
+// Adds the problems and the study plans in scripts/problems to the database in ATLAS_DB_URL.
 // Usage: npm run seed [-- --only-new]
 // Problems that are already there are updated. With --only-new, only if they lack a language or their companies.
 const mongoose = require('mongoose');
@@ -7,7 +7,7 @@ const { ATLAS_DB_URL } = require('../src/config/server.config');
 const { Problem, ProblemList, ProblemVersion } = require('../src/models');
 const sanitizeMarkdownContent = require('../src/utils/markdownSanitizer');
 const problems = require('./problems');
-const studyPlan = require('./problems/studyPlan');
+const studyPlans = require('./problems/studyPlan');
 
 async function seed() {
     const onlyNew = process.argv.includes('--only-new');
@@ -37,13 +37,12 @@ async function seed() {
         );
         console.log(`Seeded "${title}" with id ${saved.id}`);
     }
-    await seedStudyPlan();
+    for(const plan of studyPlans) await seedStudyPlan(plan);
     await mongoose.disconnect();
 }
 
 /** Only once, because admins can change it. */
-async function seedStudyPlan() {
-    const { sections, ...list } = studyPlan;
+async function seedStudyPlan({ sections, ...list }) {
     if(await ProblemList.exists({ title: list.title, ownerId: { $exists: false } })) return;
     const seeded = await Problem.find({ slug: { $in: Object.values(sections).flat() } }).select('slug');
     const items = Object.entries(sections).flatMap(([section, slugs]) => slugs.flatMap(slug => {

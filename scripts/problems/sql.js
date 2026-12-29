@@ -4,19 +4,16 @@
 const { TABLE_STUBS } = require('codedex-shared/contracts');
 
 const slugify = require('../../src/utils/slugify');
+const { insertMany, rows } = require('./sqlHelpers');
+const sqlPlan = require('./sqlPlan');
 
 const SAMPLES = 2;
-const rows = (...lines) => lines.join('\n');
 
 const SHOP = `CREATE TABLE customers (id int PRIMARY KEY, name text NOT NULL);
 CREATE TABLE orders (id int PRIMARY KEY, customer_id int NOT NULL REFERENCES customers, amount int NOT NULL);`;
 const STAFF = 'CREATE TABLE employees (id int PRIMARY KEY, name text NOT NULL, team text NOT NULL, salary int NOT NULL);';
 const BANK = 'CREATE TABLE transactions (id int PRIMARY KEY, account text NOT NULL, day date NOT NULL, amount int NOT NULL);';
 const LOGINS = 'CREATE TABLE logins (user_name text NOT NULL, day date NOT NULL);';
-
-/** Inserts rows that are made from each number i up to `count`. */
-const insertMany = (table, count, columns, condition = '') =>
-    `INSERT INTO ${table} WITH RECURSIVE numbers (i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM numbers WHERE i < ${count}) SELECT ${columns} FROM numbers${condition};`;
 
 /** 20 users, who each miss a day after as many days as their number. */
 const manyLogins = Array.from({ length: 20 }, (_, i) => i + 1).flatMap(user => Array.from({ length: 100 }, (_, day) => day + 1)
@@ -234,7 +231,7 @@ GROUP BY user_name;`,
     }
 ];
 
-module.exports = definitions.map(({ tests, tables, query, mysql = query => query, pandas, ...problem }) => ({
+module.exports = [...definitions, ...sqlPlan].map(({ tests, tables, query, mysql = query => query, pandas, ...problem }) => ({
     problem: {
         ...problem,
         slug: slugify(problem.title),

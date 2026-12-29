@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 17 problems in `scripts/problems`, and a study plan with all of them. `seed:check` submits their reference solutions in
+`seed` adds the 38 problems in `scripts/problems`, 25 of them about databases, and two study plans. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
