@@ -6,11 +6,14 @@ const TurndownService = require('turndown');
 
 const { meetsConstraints } = require('./constraints');
 const { parseSignature } = require('../../src/drivers/signature');
+const checkers = require('./checkers');
 const languages = require('./languages');
+const { keepsPromises } = require('./promises');
 const { parseLiteral, parseArguments, hasType, toStdin, toStdout } = require('./literals');
 
-const MAX_HIDDEN_TESTS = 25;
-const MIN_HIDDEN_TESTS = 5;
+// verify.js drops some of them and keeps 25
+const MAX_CANDIDATES = 40;
+const MIN_HIDDEN_TESTS = 3;
 
 // The checker compares text, so problems with several right answers can't be judged
 const MANY_ANSWERS = /any of them|any valid|any one of|any such|any solution|any answer|any correct|any possible|return any\b|custom judge/i;
@@ -42,17 +45,20 @@ function parseOutput(text, type) {
     return value === null && ['ListNode', 'TreeNode'].includes(type) ? [] : value;
 }
 
-function toTestCase({ input, output }, signature, constraints, sortOutput) {
+function toTestCase({ input, output }, signature, isAllowed, sortOutput) {
     try {
         const args = parseArguments(input);
         const { params, returns } = signature;
         if(args.length !== params.length) return null;
         if(!args.every(([name, value], i) => name === params[i].name && hasType(value, params[i].type))) return null;
-        if(!meetsConstraints(constraints, Object.fromEntries(args))) return null;
+        if(!isAllowed(Object.fromEntries(args))) return null;
         const answer = parseOutput(output.trim(), returns);
         if(!hasType(answer, returns)) return null;
         if(sortOutput) answer.sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
-        return { input: args.map(([, value], i) => toStdin(value, params[i].type)).join('\n'), output: toStdout(answer) };
+        const inputs = args.map(([, value], i) => toStdin(value, params[i].type));
+        // echoes: what verify.js checks the drivers with
+        const echoes = [...args.map(([, value], i) => [params[i].type, inputs[i], toStdout(value)]), [returns, toStdin(answer, returns), toStdout(answer)]];
+        return { input: inputs.join('\n'), output: toStdout(answer), echoes };
     } catch {
         return null; // not a value, such as "Error: ..."
     }
@@ -64,11 +70,11 @@ function examples(html) {
 }
 
 /** Half are the longest inputs, the rest are spread over all sizes. */
-function pickTests(tests) {
-    if(tests.length <= MAX_HIDDEN_TESTS) return tests;
+function pickTests(tests, most) {
+    if(tests.length <= most) return tests;
     const bySize = tests.toSorted((a, b) => b.input.length - a.input.length);
-    const longest = bySize.splice(0, Math.floor(MAX_HIDDEN_TESTS / 2));
-    const count = MAX_HIDDEN_TESTS - longest.length;
+    const longest = bySize.splice(0, Math.floor(most / 2));
+    const count = most - longest.length;
     const spread = Array.from({ length: count }, (_, i) => bySize[Math.floor(i * bySize.length / count)]);
     return [...spread.reverse(), ...longest.reverse()];
 }
@@ -84,9 +90,15 @@ function convert(details, tests) {
     if(sortOutput && !(ANY_ORDER.test(statement) && ['int', 'long', 'string'].includes(signature.returns[0]))) throw new Error('Several right answers');
 
     const constraints = [...details.content.split('Constraints:').at(-1).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, html]) => decode(withPowers(html)).trim());
-    const toCase = test => toTestCase(test, signature, constraints, sortOutput);
-    const samples = examples(details.content).map(toCase);
+    const types = Object.fromEntries(signature.params.map(({ name, type }) => [name, type]));
+    const allows = (rules, args) => meetsConstraints(rules, args, types, statement);
+
+    // The examples are right, so a rule that they break was misunderstood
+    const sampleArgs = [];
+    const samples = examples(details.content).map(test => toTestCase(test, signature, args => sampleArgs.push(args), sortOutput));
     if(samples.length === 0 || samples.includes(null)) throw new Error('Unreadable examples');
+    const rules = constraints.filter(rule => sampleArgs.every(args => allows([rule], args)));
+    const toCase = test => toTestCase(test, signature, args => allows(rules, args) && keepsPromises(details.title_slug, args), sortOutput);
 
     const seen = new Set(samples.map(test => test.input));
     const hidden = tests.map(toCase).filter(test => test && !seen.has(test.input) && seen.add(test.input));
@@ -99,11 +111,13 @@ function convert(details, tests) {
         difficulty: details.difficulty.toLowerCase(),
         tags: details.topic_tags,
         description: toMarkdown(details.content),
-        testCases: [...samples.map(test => ({ ...test, isSample: true })), ...pickTests(hidden).map(test => ({ ...test, isSample: false }))],
-        codeStubs: Object.entries(languages).filter(([, { datasetKey }]) => stub(datasetKey)).map(([language, { datasetKey, addPlaceholder, driver }]) => ({
+        testCases: [...samples.map(test => ({ ...test, isSample: true })), ...pickTests(hidden, MAX_CANDIDATES).map(test => ({ ...test, isSample: false }))],
+        ...(checkers[details.title_slug] && { checker: checkers[details.title_slug] }),
+        signature: { ...signature, sortAnswer: sortOutput },
+        codeStubs: Object.entries(languages).map(([language, { datasetKey, addPlaceholder, driver, stub: makeStub }]) => ({
             language,
             ...driver(signature, sortOutput),
-            userSnippet: addPlaceholder(stub(datasetKey).replace(/\r/g, '').trimEnd())
+            userSnippet: datasetKey ? addPlaceholder(stub(datasetKey).replace(/\r/g, '').trimEnd()) : makeStub(signature)
         }))
     };
 }
@@ -129,3 +143,5 @@ function main([folder, outputFile]) {
 }
 
 if(require.main === module) main(process.argv.slice(2));
+
+module.exports = { pickTests };

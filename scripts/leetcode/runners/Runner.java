@@ -6,9 +6,15 @@ import java.util.*;
 import java.util.concurrent.*;
 import javax.tools.*;
 
-/** Same job and result lines as runner.py. Compiles and runs in one JVM, which is much faster. */
+/**
+ * Same job and result lines as runner.py. Compiles and runs in one JVM, which is much faster.
+ * Programs that are too slow can't be stopped, so it ends after some of them. verify.js starts it
+ * again for the jobs that are left.
+ */
 public class Runner {
     static final long TIMEOUT_SECONDS = 4;
+    static final int MAX_STUCK = 4;
+    static int stuck = 0;
     static final JavaCompiler COMPILER = ToolProvider.getSystemJavaCompiler();
     static final StandardJavaFileManager FILES = COMPILER.getStandardFileManager(null, null, null);
 
@@ -22,11 +28,12 @@ public class Runner {
             Map<String, byte[]> classes = new HashMap<>();
             String error = compile(decode(fields[1]), classes);
             for (int i = 2; i < fields.length; i++) {
-                String result = error != null ? error : run(classes, decode(fields[i]));
+                String result = error != null ? error : stuck >= MAX_STUCK ? "!timeout" : run(classes, decode(fields[i]));
                 results.append('\t').append(Base64.getEncoder().encodeToString(result.getBytes(StandardCharsets.UTF_8)));
             }
             out.println(results);
             out.flush();
+            if (stuck >= MAX_STUCK) break;
         }
         System.exit(0);
     }
@@ -84,6 +91,7 @@ public class Runner {
         try {
             return task.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         } catch (TimeoutException error) {
+            stuck++;
             return "!timeout";
         } catch (Exception error) {
             return "!" + error;

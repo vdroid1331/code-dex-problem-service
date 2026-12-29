@@ -1,4 +1,4 @@
-"""Runs C++ or Python programs on their tests. Used by verify.js inside a container.
+"""Runs C, C++, Go or Python programs on their tests. Used by verify.js inside a container.
 
 Job lines on stdin:     name, code, input, input...   (tab separated, all but the name in base64)
 Result lines on stdout: name, result, result...       ("=" and the output in base64, or "!" and an error)
@@ -10,22 +10,41 @@ LANGUAGE, WORKERS = sys.argv[1], int(sys.argv[2])
 TIMEOUT = 4
 
 
-def run_cpp(code, inputs):
+GO = "/usr/local/go"
+# The evaluator uses C++17, but some reference solutions need a newer version
+BUILDS = {
+    "CPP": ("main.cpp", [f"g++ -std={version} -w -I/tmp/headers/{version} -o main main.cpp" for version in ("c++17", "c++23")]),
+    "C": ("main.c", ["gcc -std=gnu17 -w -o main main.c -lm"]),
+    "GO": ("main.go", [f"{GO}/bin/compile -p main -importcfg {GO}/importcfg -pack -o main.a main.go && {GO}/bin/link -importcfg {GO}/importcfg -s -w -o main main.a"]),
+}
+
+
+def prepare():
+    """Compiles the header that every C++ program starts with, which takes longer than the rest of it."""
+    for version in ("c++17", "c++23") if LANGUAGE == "CPP" else ():
+        folder = f"/tmp/headers/{version}/bits"
+        os.makedirs(folder)
+        with open(f"{folder}/stdc++.h", "w") as file:
+            file.write("#include_next <bits/stdc++.h>\n")
+        subprocess.run(["g++", f"-std={version}", "-w", "-x", "c++-header", f"{folder}/stdc++.h", "-o", f"{folder}/stdc++.h.gch"], check=True)
+
+
+def run_compiled(code, inputs):
     folder = tempfile.mkdtemp(dir="/tmp")
     try:
-        with open(f"{folder}/main.cpp", "w") as file:
+        name, commands = BUILDS[LANGUAGE]
+        with open(f"{folder}/{name}", "w") as file:
             file.write(code)
-        # The evaluator uses C++17, but some reference solutions need a newer version
-        for version in ("c++17", "c++23"):
-            built = subprocess.run(["g++", f"-std={version}", "-w", "-o", "main", "main.cpp"], cwd=folder, capture_output=True, text=True)
+        for command in commands:
+            built = subprocess.run(["sh", "-c", command], cwd=folder, capture_output=True, text=True)
             if built.returncode == 0:
                 break
         else:
-            return ["!compile " + built.stderr[:300]] * len(inputs)
+            return ["!compile " + (built.stderr or built.stdout)[:300]] * len(inputs)
         results = []
         for text in inputs:
             try:
-                done = subprocess.run([f"{folder}/main"], input=text, capture_output=True, text=True, timeout=TIMEOUT)
+                done = subprocess.run([f"{folder}/main"], input=text, capture_output=True, text=True, timeout=TIMEOUT, errors="replace")
                 results.append("=" + done.stdout if done.returncode == 0 else f"!exit {done.returncode}")
             except subprocess.TimeoutExpired:
                 results.append("!timeout")
@@ -69,13 +88,14 @@ def run_forked(program, text):
 def run(line):
     name, *fields = line.rstrip("\n").split("\t")
     code, *inputs = [base64.b64decode(field).decode() for field in fields]
-    results = (run_cpp if LANGUAGE == "CPP" else run_python)(code, inputs)
+    results = (run_python if LANGUAGE == "PYTHON" else run_compiled)(code, inputs)
     return "\t".join([name] + [base64.b64encode(result.encode()).decode() for result in results])
 
 
 if __name__ == "__main__":
     if LANGUAGE == "PYTHON":
         import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, typing
+    prepare()
     with Pool(WORKERS) as pool:
         for result in pool.imap_unordered(run, sys.stdin):
             print(result, flush=True)
