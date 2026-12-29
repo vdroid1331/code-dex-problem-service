@@ -1,4 +1,4 @@
-const { publishReservedSchema } = require('codedex-shared/contracts');
+const { pickProblemsSchema, publishReservedSchema } = require('codedex-shared/contracts');
 const { parseBody } = require('codedex-shared/server');
 
 const { fetchProgress } = require('../apis/submissionApi');
@@ -98,6 +98,9 @@ async function getTags(req, res, next) {
     }
 }
 
+const getCompanies = answer(async () => ({ data: await problemService.getCompanies() }));
+const getCompaniesOf = answer(async req => ({ data: await problemService.getCompaniesOf(req.user, req.params.id) }));
+const pick = answer(async req => ({ data: await problemService.pick(parseBody(pickProblemsSchema, req.body)) }));
 const getContestProblem = answer(async req => ({ data: await problemService.getContestProblem(req.params.id) }));
 const publishReserved = answer(req => {
     const { ids } = parseBody(publishReservedSchema, req.body);
@@ -105,6 +108,9 @@ const publishReserved = answer(req => {
 });
 
 module.exports = {
+    getCompanies,
+    getCompaniesOf,
+    pick,
     getContestProblem,
     publishReserved,
     getProblem,

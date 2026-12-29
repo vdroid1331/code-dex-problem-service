@@ -1,6 +1,6 @@
 // Adds the problems and the study plan in scripts/problems to the database in ATLAS_DB_URL.
 // Usage: npm run seed [-- --only-new]
-// Problems that are already there are updated. With --only-new, only if they lack a language.
+// Problems that are already there are updated. With --only-new, only if they lack a language or their companies.
 const mongoose = require('mongoose');
 
 const { ATLAS_DB_URL } = require('../src/config/server.config');
@@ -14,9 +14,10 @@ async function seed() {
     await mongoose.connect(ATLAS_DB_URL);
     for(const { problem, solutions } of problems) {
         const { title } = problem;
-        const existing = await Problem.findOne({ title }).select('latestVersion status codeStubs.language');
+        const existing = await Problem.findOne({ title }).select('latestVersion status companies codeStubs.language');
         const lacksLanguage = problem.codeStubs.some(({ language }) => !existing?.codeStubs.some(stub => stub.language === language));
-        if(onlyNew && existing && (existing.status !== 'published' || !lacksLanguage)) continue;
+        const lacksCompanies = problem.companies.length > 0 && !existing?.companies.length;
+        if(onlyNew && existing && (existing.status !== 'published' || !(lacksLanguage || lacksCompanies))) continue;
         if(existing?.latestVersion > 1) {
             if(!onlyNew) console.log(`Left "${title}" alone, because it was changed in the admin panel`);
             continue;

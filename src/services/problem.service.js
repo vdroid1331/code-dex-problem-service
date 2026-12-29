@@ -1,7 +1,8 @@
 const { createHash } = require("crypto");
 
 const { DIFFICULTIES } = require("codedex-shared/contracts");
-const { NotFoundError, UnauthorizedError } = require("codedex-shared/server");
+const { ForbiddenError, hasPermission, NotFoundError, UnauthorizedError } = require("codedex-shared/server");
+const { Types } = require("mongoose");
 
 const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
@@ -25,6 +26,7 @@ class ProblemService {
         const { progress: wanted, bookmarked, ...filter } = parseFilter(query);
         if(wanted && !user) throw new UnauthorizedError('Please log in to filter by your progress');
         if(bookmarked && !user) throw new UnauthorizedError('Please log in to see your bookmarks');
+        if(filter.companies) checkPremium(user);
 
         const progress = user && await this.#getProgress(user.id, Boolean(wanted));
         if(wanted === 'todo') filter.$nor = [{ _id: { $in: [...progress.solved, ...progress.attempted] } }];
@@ -76,6 +78,35 @@ class ProblemService {
         return this.problemRepository.getTags();
     }
 
+    /** Everyone can see which companies there are. Which problems they ask is only for premium. */
+    async getCompanies() {
+        return this.problemRepository.getCompanies();
+    }
+
+    async getCompaniesOf(user, problemId) {
+        checkPremium(user);
+        const problem = await this.problemRepository.getProblem(problemId);
+        if(!isReadable(problem)) throw new NotFoundError('Problem', problemId);
+        return problem.companies;
+    }
+
+    /** For an interview, the easiest first. There can be fewer than `count`. Only for other services. */
+    async pick({ kind, count, difficulty, company, solved, exclude }) {
+        const toIds = ids => ids.filter(id => OBJECT_ID.test(id)).map(id => new Types.ObjectId(id)); // aggregate doesn't do that
+        const filter = {
+            'codeStubs.language': kind === 'sql' ? 'SQL' : { $exists: true, $ne: 'SQL' },
+            ...(difficulty && { difficulty }), ...(company && { companies: company })
+        };
+        const [known, never] = [toIds(solved), toIds(exclude)];
+        const picked = await this.problemRepository.pick({ ...filter, _id: { $nin: [...known, ...never] } }, count);
+        if(picked.length < count) {
+            picked.push(...await this.problemRepository.pick({ ...filter, _id: { $in: known, $nin: never } }, count - picked.length));
+        }
+        return picked
+            .sort((a, b) => DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty))
+            .map(({ _id, title, slug, difficulty }) => ({ problemId: String(_id), title, slug, difficulty }));
+    }
+
     /** Takes an id too: problems without a slug have nothing else, and older links use it. */
     async getProblem(idOrSlug) {
         const problem = OBJECT_ID.test(idOrSlug)
@@ -111,6 +142,7 @@ class ProblemService {
         // Both would help too much
         delete shown.editorial;
         delete shown.tags;
+        delete shown.hasCompanies;
         return { info: { title, slug, difficulty, authorId, isReserved: status === 'reserved' }, problem: shown };
     }
 
@@ -123,6 +155,11 @@ class ProblemService {
     async getJudgingData(problemId) {
         return toJudgingData(await this.problemRepository.getProblem(problemId));
     }
+}
+
+function checkPremium(user) {
+    if(!user) throw new UnauthorizedError('Please log in');
+    if(!hasPermission(user, 'premium:use')) throw new ForbiddenError('Companies are part of premium');
 }
 
 function mark(problems, { solved, attempted }) {
@@ -141,11 +178,12 @@ function toJudgingData(problem) {
 
 /** Everything users may see. Hidden tests, solutions and the checker would give the answer away. */
 function toPublic(problem) {
-    const { _id, title, slug, difficulty, tags, description, editorial, codeStubs, testCases, status } = problem.toObject();
+    const { _id, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status } = problem.toObject();
     return {
         _id, title, slug, difficulty, tags, editorial, codeStubs,
         description: useLocalImages(description),
         testCases: testCases.filter(testCase => testCase.isSample),
+        ...(companies.length > 0 && { hasCompanies: true }),
         ...(status === 'archived' && { isArchived: true })
     };
 }

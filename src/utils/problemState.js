@@ -18,12 +18,13 @@ function checkMayEdit(user) {
 
 /** What the panel edits, from a problem that was added by a script. */
 function toContent(problem) {
-    const { _id, title, slug, difficulty, tags, description, editorial, checker, limits, signature, codeStubs, solutions } = problem;
+    const { _id, title, slug, difficulty, tags, companies, description, editorial, checker, limits, signature, codeStubs, solutions } = problem;
     return {
         title,
         slug: slug ?? slugify(title) ?? `problem-${_id}`,
         difficulty,
         tags: (tags ?? []).filter(Boolean),
+        companies: companies ?? [],
         description,
         editorial: editorial ?? '',
         checker: checker ?? { type: 'exact' },
@@ -34,8 +35,9 @@ function toContent(problem) {
     };
 }
 
-/** From before signatures were saved, versions have none, but often their code tells. */
-function withSignature(content) {
+/** Versions from before companies or signatures were saved have none. The code often tells the signature. */
+function withSignature(older) {
+    const content = { companies: [], ...older };
     const signature = content.signature ?? findSignature(content.codeStubs);
     return signature ? { ...content, signature } : content;
 }

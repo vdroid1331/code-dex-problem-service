@@ -6,6 +6,7 @@ module.exports = {
         'Arrays and hashing': ['pair-with-target-sum', 'numbers-in-both-lists', 'average-of-every-window', 'maximum-subarray'],
         'Strings and stacks': ['balanced-brackets', 'longest-stretch-without-repeats', 'rearrange-without-twins'],
         'Lists, trees and grids': ['turn-a-linked-list-around', 'tree-floor-by-floor', 'count-the-islands'],
-        'Sorting and dynamic programming': ['combine-booked-times', 'ways-up-the-stairs', 'fewest-edits-between-words']
+        'Sorting and dynamic programming': ['combine-booked-times', 'ways-up-the-stairs', 'fewest-edits-between-words'],
+        'Databases': ['customers-who-never-ordered', 'best-paid-of-every-team', 'balance-after-every-transaction', 'longest-login-streaks']
     }
 };

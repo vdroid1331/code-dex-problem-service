@@ -71,7 +71,7 @@ class AdminProblemService {
     async create(user, { title }) {
         checkPermissions(user, 'problem:create');
         const content = {
-            title, slug: await this.#freeSlug(title), difficulty: 'easy', tags: [], description: START_STATEMENT, editorial: '',
+            title, slug: await this.#freeSlug(title), difficulty: 'easy', tags: [], companies: [], description: START_STATEMENT, editorial: '',
             checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: []
         };
         const id = this.versionRepository.newId();
@@ -362,10 +362,10 @@ class AdminProblemService {
             // Still counts if only the text has changed
             validation: latest.validation?.kind === 'check' ? { judgingHash: latest.judgingHash, value: latest.validation } : undefined
         });
-        const { title, slug, difficulty, tags, description } = content;
+        const { title, slug, difficulty, tags, companies, description } = content;
         // Nobody but its authors can see a problem before it is published, so the list can show the newest state
         const isHidden = ['draft', 'review'].includes(problem.status);
-        await this.versionRepository.updateProblem(problem._id, { latestVersion: number, ...(isHidden && { title, slug, difficulty, tags, description }) });
+        await this.versionRepository.updateProblem(problem._id, { latestVersion: number, ...(isHidden && { title, slug, difficulty, tags, companies, description }) });
     }
 }
 

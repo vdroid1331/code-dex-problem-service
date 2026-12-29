@@ -20,11 +20,13 @@ const problemSchema = new mongoose.Schema({
     // The title as it would look in a URL. Problems from before this field have none.
     slug: {
         type: String,
-        match: /^(?!(tags|ping)$)[a-z0-9]+(-[a-z0-9]+)*$/ // /problems/tags and /ping are routes
+        match: /^(?!(companies|ping|tags)$)[a-z0-9]+(-[a-z0-9]+)*$/ // those are routes
     },
     // The user who added it. Sample and imported problems have none
     authorId: String,
     tags: [String],
+    // Who asks it in interviews
+    companies: [String],
     description: {
         type: String,
         required: [true, 'Description cannot be empty']
@@ -107,6 +109,7 @@ problemSchema.index({ slug: 1 }, { unique: true, sparse: true });
 problemSchema.index({ status: 1, updatedAt: -1 });
 problemSchema.index({ authorId: 1, updatedAt: -1 });
 problemSchema.index({ tags: 1 });
+problemSchema.index({ companies: 1 });
 problemSchema.index({ difficulty: 1 });
 
 const Problem = mongoose.model('Problem', problemSchema);

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { contestProblemInfoSchema, DEFAULT_SETTINGS, LANGUAGES, validationDataSchema } = require('codedex-shared/contracts');
+const { contestProblemInfoSchema, DEFAULT_SETTINGS, METHOD_LANGUAGES, validationDataSchema } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 const { generateCode } = require('../drivers');
@@ -59,7 +59,7 @@ test('the admin panel for problems', { skip: !url && 'set TEST_DB_URL' }, async 
     await t.test('signatures are saved, and found in the code of older problems', async () => {
         const signature = { name: 'twoSum', params: [{ name: 'nums', type: 'int[]' }, { name: 'target', type: 'int' }], returns: 'int[]', sortAnswer: true };
         const codeStubs = generateCode(signature);
-        assert.deepStrictEqual(codeStubs.map(({ language }) => language), LANGUAGES);
+        assert.deepStrictEqual(codeStubs.map(({ language }) => language), METHOD_LANGUAGES);
         const { id, content } = await service.create(SETTER, { title: 'Signed' });
 
         let problem = await service.save(SETTER, id, { baseVersion: 1, content: { ...content, codeStubs } });
