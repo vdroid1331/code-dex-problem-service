@@ -11,7 +11,7 @@ You need Node.js 24 and MongoDB. For the admin panel and notifications, also Red
     npm run seed
     npm run dev
 
-Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator sign short-lived tokens with the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm run lint` checks the code, and `GET /health` tells whether MongoDB can be reached. `npm test` skips the tests that need MongoDB unless it gets a database **that it may empty**:
+Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator sign short-lived tokens with the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm run lint` checks the code, and `GET /health` tells whether MongoDB can be reached. `npm test` needs Python 3 for the code that makes tests, and skips the tests that need MongoDB unless it gets a database **that it may empty**:
 
     TEST_DB_URL=mongodb://127.0.0.1:27017/codedex_problems_test npm test
 
@@ -90,6 +90,11 @@ else is below `/api/v1/admin/problems` and needs an access token in `Authorizati
   participants. When the contest ends, it is published. What was public once can't be reserved.
 - **Tests:** one by one, or as a ZIP with `1.in` and `1.out` (or `1.ans`), `2.in` and so on. "sample" in a name makes a test
   visible to users. All tests of a problem can have 10 MB. `POST /:id/outputs` fills in the outputs with a reference solution.
+- **Tests from code:** `POST /:id/tests/generate` takes up to 20 pieces of Python code, which the AI or a person wrote. The
+  evaluator runs each one to get an input, then a reference solution to get its output. What works is added in one new
+  version. The validation says why the others weren't. With a signature, the code calls `test(...)` with the arguments of the
+  method, and `src/drivers/generator.js` checks their types and writes them in the format above. Otherwise it prints the input.
+- **Drafts:** `POST /` can take a `draft` with a statement, a signature and a solution in Python. It is a problem like any other.
 - Every change is written to the audit log of the auth service first, and doesn't happen if that fails.
 
 ## Listing problems
@@ -113,7 +118,7 @@ With an access token, each problem also has the user's `progress`. It comes from
 
 `GET /api/v1/problems/:id` takes an id or a slug, such as `two-sum`. It returns everything about one problem, except its hidden tests. `hasCompanies` says whether companies ask it, and with `premium:use`, `GET /api/v1/problems/:id/companies` says which. Those of the sample problems are made up.
 
-`POST /internal/problems/pick` chooses random problems for the interviews of the submission service. Solved ones are only taken if there are too few others. `GET /internal/problems/:id/public` is what the AI service gets: only what every user can see.
+`POST /internal/problems/pick` chooses random problems for the interviews of the submission service. Solved ones are only taken if there are too few others. `GET /internal/problems/:id/public` is what the AI service gets for users: only what everyone can see. For setters, `GET /internal/problems/:id/source` has the newest version with a reference solution and the start of ten tests, and the AI service checks whose problem it is.
 
 ## Practicing
 

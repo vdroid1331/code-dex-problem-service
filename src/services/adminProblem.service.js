@@ -6,6 +6,7 @@ const { addDriverCode, BadRequestError, checkPermissions, ConflictError, current
 
 const parsePagination = require('../utils/pagination');
 const parseFilter = require('../utils/problemFilter');
+const { generateCode, toGeneratorProgram } = require('../drivers');
 const { checkMayEdit, findMissing, toContent, toTests, withSignature } = require('../utils/problemState');
 const slugify = require('../utils/slugify');
 
@@ -23,6 +24,9 @@ const START_STATEMENT = `Describe the problem here.
 
 - 
 `;
+
+/** How many tests the AI service gets to see. */
+const SOURCE_TESTS = 10;
 
 /**
  * Problems as their authors see them. Every change makes a new version. Users see the published
@@ -68,11 +72,11 @@ class AdminProblemService {
         };
     }
 
-    async create(user, { title }) {
+    async create(user, { title, draft }) {
         checkPermissions(user, 'problem:create');
         const content = {
             title, slug: await this.#freeSlug(title), difficulty: 'easy', tags: [], companies: [], description: START_STATEMENT, editorial: '',
-            checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: []
+            checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: [], ...(draft && fromDraft(draft))
         };
         const id = this.versionRepository.newId();
         await this.audit({ actorId: user.id, action: 'problem.create', target: `problem:${id}`, after: { title, slug: content.slug }, ip: user.ip });
@@ -270,10 +274,23 @@ class AdminProblemService {
         return this.get(user, id);
     }
 
-    async #startValidation(user, problem, version, kind, languages) {
+    /** Runs code that makes inputs, then a reference solution on them. The problem gets what both have made as new tests. */
+    async generateTests(user, id, { baseVersion, language, generators }) {
+        const { problem, latest } = await this.#open(user, id, baseVersion);
+        if(latest.testStats.count + generators.length > MAX_TESTS) throw new BadRequestError(`There can be at most ${MAX_TESTS} tests`);
+        this.#toProgram(latest, language); // or refuse now
+        await this.audit({
+            actorId: user.id, action: 'problem.generate-tests', target: `problem:${id}`, ip: user.ip,
+            after: { language, version: latest.number, tests: generators.map(({ purpose }) => purpose) }
+        });
+        await this.#startValidation(user, problem, latest, 'tests', [language], { generators });
+        return this.get(user, id);
+    }
+
+    async #startValidation(user, problem, version, kind, languages, details = {}) {
         const id = randomUUID();
         await this.versionRepository.startValidation(version._id, {
-            id, kind, actorId: user.id, startedAt: new Date().toISOString(), results: languages.map(language => ({ language }))
+            id, kind, actorId: user.id, startedAt: new Date().toISOString(), results: languages.map(language => ({ language })), ...details
         });
         await this.addValidationJobs(languages.map(language => ({
             validationId: id, problemId: problem.id, version: version.number, language, kind, requestId: currentRequestId()
@@ -289,16 +306,35 @@ class AdminProblemService {
     /** For the evaluator. Includes the hidden tests. */
     async getValidationData(problemId, number, language) {
         const version = await this.versionRepository.getVersion(problemId, number);
-        const { checker, limits } = version.content;
-        return { ...this.#toProgram(version, language), testCases: await this.versionRepository.getTests(version.testsHash), checker, limits };
+        const { checker, limits, signature } = withSignature(version.content);
+        const program = { ...this.#toProgram(version, language), checker, limits };
+        const generators = version.validation?.generators;
+        if(!generators) return { ...program, testCases: await this.versionRepository.getTests(version.testsHash) };
+        return { ...program, testCases: [], generator: { code: toGeneratorProgram(signature, generators.map(({ code }) => code)), count: generators.length } };
+    }
+
+    /** For the AI service: what a model needs to know about the newest version. Nobody has to have published it. */
+    async getSource(id) {
+        const problem = await this.problemRepository.getProblem(id);
+        const latest = await this.versionRepository.getLatest(problem._id) ?? await this.#adopt(problem);
+        const { title, difficulty, description, signature, codeStubs, solutions } = withSignature(latest.content);
+        // Python is the easiest to read, and any other one works, too
+        const usable = solutions.filter(({ language }) => codeStubs.some(stub => stub.language === language));
+        const solution = usable.find(({ language }) => language === 'PYTHON') ?? usable[0];
+        const tests = await this.versionRepository.getTests(latest.testsHash);
+        return {
+            title, difficulty, description, signature, solution, authorId: problem.authorId,
+            testCases: tests.slice(0, SOURCE_TESTS).map(({ input, output }) => ({ input: clip(input), output: clip(output) }))
+        };
     }
 
     /** From the evaluator, which may send the same result twice. */
-    async saveValidationResult(problemId, number, { validationId, kind, outputs, ...result }) {
+    async saveValidationResult(problemId, number, { validationId, kind, outputs, tests: made, ...result }) {
         let { message, verdict } = result;
         const version = await this.versionRepository.getVersion(problemId, number);
         if(version.validation?.id !== validationId) return; // a newer one was started
 
+        if(kind === 'tests' && made) return this.#addGenerated(problemId, version, made, result);
         if(kind === 'outputs' && verdict === 'AC') {
             const tests = await this.versionRepository.getTests(version.testsHash);
             const latest = await this.versionRepository.getLatest(problemId);
@@ -317,6 +353,34 @@ class AdminProblemService {
             }
         }
         await this.versionRepository.saveValidationResult(problemId, validationId, { ...result, verdict, message });
+    }
+
+    /** Adds the tests that worked, and says what happened to the others. */
+    async #addGenerated(problemId, version, made, result) {
+        const { generators, ...validation } = version.validation;
+        if(validation.results.some(({ verdict }) => verdict)) return;
+        const latest = await this.versionRepository.getLatest(problemId);
+        const old = await this.versionRepository.getTests(version.testsHash);
+        const known = new Set(old.map(({ input }) => input.trimEnd()));
+        const added = [], notes = [];
+        for(const [i, { purpose, isSample }] of generators.entries()) {
+            const { input, output, error = 'The judge did not run it' } = made[i] ?? {};
+            if(input !== undefined && !known.has(input.trimEnd())) {
+                known.add(input.trimEnd());
+                added.push({ input, output, isSample });
+            } else notes.push(`${purpose}: ${input === undefined ? error : 'There is already a test with this input'}`);
+        }
+        const tests = [...old, ...added];
+        const problem = latest.number === version.number ? findSizeProblem(tests) : 'The problem was changed in the meantime, so no tests were added. Try again.';
+        const count = problem ? 0 : added.length;
+        const outcome = {
+            ...result, verdict: count > 0 ? 'AC' : 'RE', passed: count, total: generators.length, message: (problem ? [problem] : notes).join('\n\n')
+        };
+        if(count > 0) {
+            const value = { ...validation, results: [outcome] };
+            await this.#addVersion({ _id: problemId }, latest, { actorId: validation.actorId, action: 'generate-tests', tests, validation: { value } });
+        }
+        await this.versionRepository.saveValidationResult(problemId, validation.id, outcome);
     }
 
     /** Finds a problem that this user may edit, with its newest version. */
@@ -354,13 +418,13 @@ class AdminProblemService {
         await this.#addVersion(problem, latest, { actorId: user.id, action, content, tests });
     }
 
-    async #addVersion(problem, latest, { actorId, action, content = latest.content, tests }) {
+    async #addVersion(problem, latest, { actorId, action, content = latest.content, tests, validation }) {
         const number = latest.number + 1;
         await this.versionRepository.addVersion({
             problemId: problem._id, number, actorId, action, content,
             tests: tests ?? await this.versionRepository.getTests(latest.testsHash),
             // Still counts if only the text has changed
-            validation: latest.validation?.kind === 'check' ? { judgingHash: latest.judgingHash, value: latest.validation } : undefined
+            validation: validation ?? (latest.validation?.kind === 'check' ? { judgingHash: latest.judgingHash, value: latest.validation } : undefined)
         });
         const { title, slug, difficulty, tags, companies, description } = content;
         // Nobody but its authors can see a problem before it is published, so the list can show the newest state
@@ -369,10 +433,25 @@ class AdminProblemService {
     }
 }
 
-function checkSize(tests) {
-    if(tests.length > MAX_TESTS) throw new BadRequestError(`There can be at most ${MAX_TESTS} tests`);
+function findSizeProblem(tests) {
+    if(tests.length > MAX_TESTS) return `There can be at most ${MAX_TESTS} tests`;
     const bytes = tests.reduce((sum, { input, output }) => sum + Buffer.byteLength(input) + Buffer.byteLength(output), 0);
-    if(bytes > MAX_TESTS_BYTES) throw new BadRequestError(`The tests are larger than ${MAX_TESTS_BYTES / 1024 / 1024} MB`);
+    return bytes > MAX_TESTS_BYTES ? `The tests are larger than ${MAX_TESTS_BYTES / 1024 / 1024} MB` : null;
+}
+
+function checkSize(tests) {
+    const problem = findSizeProblem(tests);
+    if(problem) throw new BadRequestError(problem);
+}
+
+/** With the code around the solution in Python. The other languages need a solution first. */
+function fromDraft({ solution, ...content }) {
+    return {
+        ...content,
+        ...(content.signature.returns.startsWith('double') && { checker: { type: 'float', tolerance: 1e-5 } }),
+        codeStubs: generateCode(content.signature).filter(({ language }) => language === 'PYTHON'),
+        solutions: [{ language: 'PYTHON', code: solution }]
+    };
 }
 
 function at(tests, index) {

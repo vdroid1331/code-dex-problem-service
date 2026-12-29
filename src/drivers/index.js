@@ -7,6 +7,7 @@
 //         formats, signature.js the types
 const { METHOD_LANGUAGES, signatureSchema } = require('codedex-shared/contracts');
 
+const { toGeneratorProgram } = require('./generator');
 const { JAVASCRIPT, TYPESCRIPT } = require('./javascript');
 const { fromTypeName, parseSignature, toTypeName } = require('./signature');
 
@@ -40,4 +41,4 @@ function findSignature(codeStubs = []) {
     }
 }
 
-module.exports = { SQL_STUB, drivers, findSignature, generateCode };
+module.exports = { SQL_STUB, drivers, findSignature, generateCode, toGeneratorProgram };

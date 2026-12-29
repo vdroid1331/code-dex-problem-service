@@ -39,7 +39,10 @@ class ProblemVersionRepository {
         }
     }
 
-    /** Throws a ConflictError if this problem already has a version with this number. */
+    /**
+     * Throws a ConflictError if this problem already has a version with this number.
+     * A validation with a judgingHash is only kept if that is still the same.
+     */
     async addVersion({ problemId, number, actorId, action, content, tests, validation }) {
         const testsHash = await this.#saveTests(tests);
         const judgingHash = hash([testsHash, content.checker, content.limits, content.solutions,
@@ -52,7 +55,7 @@ class ProblemVersionRepository {
         try {
             return await ProblemVersion.create({
                 problemId, number, actorId, action, content, testsHash, testStats, judgingHash,
-                validation: validation?.judgingHash === judgingHash ? validation.value : undefined
+                validation: [undefined, judgingHash].includes(validation?.judgingHash) ? validation?.value : undefined
             });
         } catch(error) {
             if(error.code === DUPLICATE_KEY) throw new ConflictError('Somebody else changed this problem in the meantime. Load it again to go on.');

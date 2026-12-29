@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { contestProblemInfoSchema, DEFAULT_SETTINGS, METHOD_LANGUAGES, validationDataSchema } = require('codedex-shared/contracts');
+const { contestProblemInfoSchema, DEFAULT_SETTINGS, METHOD_LANGUAGES, problemSourceSchema, validationDataSchema } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 const { generateCode } = require('../drivers');
@@ -174,6 +174,48 @@ test('the admin panel for problems', { skip: !url && 'set TEST_DB_URL' }, async 
         await finish(problem, 'AC', { outputs: ['44'] });
         assert.strictEqual((await service.getTest(SETTER, problem.id, 0)).output, '42');
         assert.strictEqual((await ProblemVersion.findOne({ problemId: problem.id, number: 4 })).validation.results[0].verdict, 'IE');
+    });
+
+    await t.test('new tests come from generators and a solution, and say what went wrong', async () => {
+        const problem = await prepare();
+        const generators = ['Same', 'Large', 'Broken'].map(purpose => ({ purpose, code: 'print(1)', isSample: false }));
+        const request = { ...versionOf(problem), language: 'PYTHON', generators };
+        await assert.rejects(service.generateTests(SETTER, problem.id, { ...request, language: 'CPP' }), { statusCode: 400 });
+        assert.strictEqual((await service.generateTests(SETTER, problem.id, request)).validation.generators, undefined);
+        assert.deepStrictEqual(entries.at(-1).after.tests, ['Same', 'Large', 'Broken']);
+
+        const data = validationDataSchema.parse(await service.getValidationData(problem.id, problem.version, 'PYTHON'));
+        assert.deepStrictEqual([data.generator.count, data.testCases], [3, []]);
+        const [job] = jobs;
+        const tests = [{ input: '1\n', output: 'x' }, { input: '9', output: '18' }, { error: 'ValueError: no' }];
+        const { version, validation, missing } = await finish(problem, 'AC', { tests });
+        const [{ verdict, passed, total, message }] = validation.results;
+        assert.deepStrictEqual([version, verdict, passed, total], [4, 'AC', 1, 3]);
+        assert.strictEqual(message, 'Same: There is already a test with this input\n\nBroken: ValueError: no');
+        assert.deepStrictEqual(await service.getTest(SETTER, problem.id, 1), { input: '9', output: '18', isSample: false });
+        assert.strictEqual(missing.length, 1, 'the solutions still have to be checked');
+        jobs.push(job);
+        assert.strictEqual((await finish(problem, 'AC', { tests })).version, 4, 'the same result again');
+
+        await service.generateTests(SETTER, problem.id, { ...request, baseVersion: 4 });
+        const failed = await finish(problem, 'RE', { tests: [{ error: 'a' }, { error: 'b' }, { error: 'c' }] });
+        assert.deepStrictEqual([failed.version, failed.validation.results[0].verdict], [4, 'RE']);
+
+        await service.generateTests(SETTER, problem.id, { ...request, baseVersion: 4 });
+        await service.save(SETTER, problem.id, { baseVersion: 4, content: { ...failed.content, title: 'Other' } });
+        const changed = await finish(problem, 'AC', { tests: [{ input: '5', output: '5' }] });
+        assert.deepStrictEqual([changed.version, changed.tests.count], [5, 2]);
+    });
+
+    await t.test('a draft is a problem like any other: a secret, and not ready', async () => {
+        const signature = { name: 'half', params: [{ name: 'n', type: 'int' }], returns: 'double', sortAnswer: false };
+        const draft = { difficulty: 'medium', tags: ['Math'], description: 'Halve it.', editorial: 'Divide.', signature, solution: 'class Solution: half = lambda self, n: n / 2' };
+        const problem = await service.create(SETTER, { title: 'Half', draft });
+        assert.deepStrictEqual([problem.status, problem.content.checker.type, problem.content.codeStubs.map(({ language }) => language)], ['draft', 'float', ['PYTHON']]);
+        assert.deepStrictEqual(problem.missing, ['Add tests']);
+        await assert.rejects(publicService.getProblem('half'), { statusCode: 404 });
+        const source = problemSourceSchema.parse(await service.getSource(problem.id));
+        assert.deepStrictEqual([source.authorId, source.signature, source.solution.language, source.testCases], ['setter', signature, 'PYTHON', []]);
     });
 
     await t.test('two people cannot overwrite each other', async () => {
