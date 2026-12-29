@@ -4,7 +4,7 @@ Stores the problems, with their starter code, driver code and test cases, and wh
 
 ## Run it
 
-You need Node.js 24 and MongoDB. For the admin panel, also Redis, the other services and the [auth service](https://github.com/vdroid1331/codedex-auth-service).
+You need Node.js 24 and MongoDB. For the admin panel and notifications, also Redis, the other services and the [auth service](https://github.com/vdroid1331/codedex-auth-service).
 
     npm install
     cp .env.example .env
@@ -145,6 +145,7 @@ Below `/api/v1`. Everyone can read, and users who are logged in can write:
 - **Votes** have an id made of the user and the target, so two clicks at once can't count twice.
 - **Reports** about the same thing are one case. It keeps the text as it was reported, so changing or deleting it later hides nothing from the moderators.
 - **Hidden** posts answer 404 to everyone but their author and moderators. Every decision is written to the audit log first, and nobody decides about what they wrote themselves.
+- **Notifications:** authors are told about comments, replies and what moderators do, through `NotificationQueue`. If that fails, everything else still works.
 - A user can write 10 posts and 60 comments in an hour.
 
 Images in a `description` that are saved in `data/images` have addresses like `/images/two-sum-1.png`,

@@ -18,12 +18,13 @@ const CAT = { id: 'cat', username: 'cat', permissions: [] };
 const MODERATOR = { id: 'mod', username: 'mod', permissions: ['discussion:moderate'] };
 
 test('discussions and moderation', { skip: !url && 'set TEST_DB_URL' }, async t => {
-    let ids, entries, auditFails;
+    let ids, entries, auditFails, told;
+    const notify = (userId, { kind, action, by }) => told.push([userId, kind, action ?? by].join(' '));
     const fetchProgress = async userId => ({ solved: userId === 'ann' ? [ids[0]] : [], attempted: [] });
     const discussionRepository = new DiscussionRepository();
-    const service = new DiscussionService({ discussionRepository, fetchProgress, problemService: new ProblemService(new ProblemRepository(), fetchProgress) });
+    const service = new DiscussionService({ discussionRepository, fetchProgress, notify, problemService: new ProblemService(new ProblemRepository(), fetchProgress) });
     const moderation = new ModerationService({
-        moderationRepository: new ModerationRepository(), discussionRepository, discussionService: service,
+        moderationRepository: new ModerationRepository(), discussionRepository, discussionService: service, notify,
         audit: async ({ actorId, action }) => {
             if(auditFails) throw new Error('no audit log');
             entries.push(`${actorId} ${action}`);
@@ -40,7 +41,7 @@ test('discussions and moderation', { skip: !url && 'set TEST_DB_URL' }, async t 
         await Promise.all([Comment, Post, Problem, ReportCase, Vote, Warning].map(model => model.init().then(() => model.syncIndexes())));
         const problem = (title, status) => ({ title, slug: title.toLowerCase(), description: 'd', difficulty: 'easy', status, testCases: [], codeStubs: [] });
         ids = (await Problem.create([problem('One', 'published'), problem('Two', 'published'), problem('Draft', 'draft')])).map(({ id }) => id);
-        [entries, auditFails] = [[], false];
+        [entries, auditFails, told] = [[], false, []];
     });
     t.after(async () => {
         await mongoose.connection.dropDatabase();
@@ -187,5 +188,35 @@ test('discussions and moderation', { skip: !url && 'set TEST_DB_URL' }, async t 
         await moderation.report(ANN, 'comment', own.id, { reason: 'other', text: '' });
         await assert.rejects(moderation.decide(MODERATOR, own.id, { decision: 'dismiss', warning: '' }), { statusCode: 403 });
         await assert.rejects(moderation.setHidden(ANN, 'comment', own.id, { isHidden: true }), { statusCode: 403 });
+    });
+
+    await t.test('users are told about answers, and what moderators do', async () => {
+        const post = await write(ANN);
+        const first = await comment(BOB, post, 'One');
+        await comment(ANN, post, 'My own');
+        await comment(CAT, post, 'A reply', first.id);
+        await comment(BOB, post, 'To myself', first.id);
+        assert.deepStrictEqual(told, ['ann comment bob', 'bob reply cat']);
+
+        told = [];
+        await moderation.setHidden(MODERATOR, 'comment', first.id, { isHidden: true });
+        await moderation.setHidden(MODERATOR, 'comment', first.id, { isHidden: true });
+        await moderation.setHidden(MODERATOR, 'comment', first.id, { isHidden: false });
+        assert.deepStrictEqual(told, ['bob moderation hidden', 'bob moderation shown']);
+
+        told = [];
+        await moderation.report(CAT, 'post', post.id, { reason: 'spam', text: '' });
+        await moderation.decide(MODERATOR, post.id, { decision: 'dismiss', warning: '' });
+        await moderation.report(BOB, 'post', post.id, { reason: 'spam', text: '' });
+        await moderation.decide(MODERATOR, post.id, { decision: 'dismiss', warning: 'Be kind' });
+        await moderation.report(CAT, 'comment', first.id, { reason: 'spam', text: '' });
+        await moderation.decide(MODERATOR, first.id, { decision: 'hide', warning: 'Stop' });
+        assert.deepStrictEqual(told, ['ann moderation warned', 'bob moderation hidden']);
+
+        told = [];
+        const second = await comment(CAT, post, 'Two');
+        await moderation.setHidden(MODERATOR, 'post', post.id, { isHidden: true });
+        await comment(MODERATOR, post, 'Only ann can read this', second.id);
+        assert.deepStrictEqual(told, ['ann comment cat', 'ann moderation hidden']);
     });
 });
