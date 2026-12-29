@@ -1,7 +1,11 @@
+const { publishReservedSchema } = require('codedex-shared/contracts');
+const { parseBody } = require('codedex-shared/server');
+
 const { fetchProgress } = require('../apis/submissionApi');
 const { ProblemService } = require('../services');
 const { MyProblemRepository, ProblemRepository } = require('../repositories');
 const { StatusCodes } = require('http-status-codes');
+const { answer } = require('../utils/answer');
 
 const problemService = new ProblemService(new ProblemRepository(), fetchProgress, userId => new MyProblemRepository().getBookmarks(userId));
 
@@ -94,7 +98,15 @@ async function getTags(req, res, next) {
     }
 }
 
+const getContestProblem = answer(async req => ({ data: await problemService.getContestProblem(req.params.id) }));
+const publishReserved = answer(req => {
+    const { ids } = parseBody(publishReservedSchema, req.body);
+    return problemService.publishReserved(ids);
+});
+
 module.exports = {
+    getContestProblem,
+    publishReserved,
     getProblem,
     getProblemForSubmission,
     getJudgingData,

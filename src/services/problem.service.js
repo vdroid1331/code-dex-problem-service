@@ -6,7 +6,7 @@ const { NotFoundError, UnauthorizedError } = require("codedex-shared/server");
 const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
 const parseFilter = require("../utils/problemFilter");
-const { isReadable, LISTED, READABLE } = require("../utils/problemState");
+const { isReadable, isUsable, LISTED, READABLE } = require("../utils/problemState");
 
 // Mongoose's isValidObjectId also accepts any 12 characters, such as "valid-number"
 const OBJECT_ID = /^[0-9a-f]{24}$/i;
@@ -88,10 +88,11 @@ class ProblemService {
     /** What the submission service needs to queue code. Only for other services, never for users. */
     async getProblemForSubmission(problemId) {
         const problem = await this.problemRepository.getProblem(problemId);
-        if(!isReadable(problem)) throw new NotFoundError('Problem', problemId);
+        if(!isUsable(problem)) throw new NotFoundError('Problem', problemId);
         const { version, testCases, checker, limits } = toJudgingData(problem);
         return {
             isArchived: problem.status === 'archived',
+            isReserved: problem.status === 'reserved',
             codeStubs: problem.toObject().codeStubs,
             sampleTests: testCases.filter(testCase => testCase.isSample),
             testCount: testCases.length,
@@ -99,6 +100,23 @@ class ProblemService {
             checker,
             limits
         };
+    }
+
+    /** For a contest: what users see, and what only its organizers may know. */
+    async getContestProblem(problemId) {
+        const problem = await this.problemRepository.getProblem(problemId);
+        if(!isUsable(problem)) throw new NotFoundError('Problem', problemId);
+        const { title, slug, difficulty, authorId, status } = problem;
+        const shown = toPublic(problem);
+        // Both would help too much
+        delete shown.editorial;
+        delete shown.tags;
+        return { info: { title, slug, difficulty, authorId, isReserved: status === 'reserved' }, problem: shown };
+    }
+
+    /** After a contest. */
+    async publishReserved(ids) {
+        await this.problemRepository.publishReserved(ids);
     }
 
     /** Includes the hidden test cases. Only for the evaluator, which keeps them until the version changes. */

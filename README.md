@@ -51,7 +51,7 @@ else is below `/api/v1/admin/problems` and needs an access token in `Authorizati
 | `problem:create` | New problems. The user becomes the author |
 | `problem:update:own` | Changing them, and asking for a review |
 | `problem:update:any` | The same for problems of others |
-| `problem:publish` | Publishing a version |
+| `problem:publish` | Publishing a version, or reserving it for a contest |
 | `problem:archive` | Archiving. Nothing is ever deleted, because submissions refer to problems |
 
 ## Changing problems
@@ -62,6 +62,8 @@ else is below `/api/v1/admin/problems` and needs an access token in `Authorizati
   answer is 409, so nobody overwrites the work of others.
 - **Checks:** `POST /:id/check` lets the evaluator run the reference solutions. A version can only be published once they
   were accepted in every language. Changing only the text keeps that result.
+- **Reserved:** ready for a contest, but a secret: it answers 404 to users, and only the submission service can show it to
+  participants. When the contest ends, it is published. What was public once can't be reserved.
 - **Tests:** one by one, or as a ZIP with `1.in` and `1.out` (or `1.ans`), `2.in` and so on. "sample" in a name makes a test
   visible to users. All tests of a problem can have 10 MB. `POST /:id/outputs` fills in the outputs with a reference solution.
 - Every change is written to the audit log of the auth service first, and doesn't happen if that fails.
