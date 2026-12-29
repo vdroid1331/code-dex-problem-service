@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { DEFAULT_SETTINGS, validationDataSchema } = require('codedex-shared/contracts');
+const { contestProblemInfoSchema, DEFAULT_SETTINGS, validationDataSchema } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 const { Problem, ProblemVersion, TestSet } = require('../models');
@@ -78,6 +78,35 @@ test('the admin panel for problems', { skip: !url && 'set TEST_DB_URL' }, async 
         assert.deepStrictEqual(entries.map(({ actorId, action }) => `${actorId} ${action}`),
             ['setter problem.create', 'setter problem.save', 'setter problem.add-test', 'setter problem.request-review', 'admin problem.publish']);
         assert.ok(entries.every(({ target }) => target === `problem:${problem.id}`));
+    });
+
+    await t.test('a reserved problem is only there for contests, until it is published', async () => {
+        const reserve = async problem => {
+            await service.check(ADMIN, problem.id, versionOf(problem));
+            const checked = await finish(problem);
+            return service.changeStatus(ADMIN, problem.id, { ...versionOf(checked), status: 'reserved' });
+        };
+        const problem = await reserve(await prepare(SETTER));
+        await assert.rejects(service.changeStatus(SETTER, problem.id, { ...versionOf(problem), status: 'reserved' }), { statusCode: 403 });
+        await assert.rejects(publicService.getProblem('two-things'), { statusCode: 404 });
+        assert.strictEqual((await publicService.getProblems({ ids: problem.id })).pagination.total, 0);
+        assert.strictEqual((await publicService.getProblemForSubmission(problem.id)).isReserved, true);
+        const { info, problem: shown } = await publicService.getContestProblem(problem.id);
+        assert.deepStrictEqual(contestProblemInfoSchema.parse(info), { title: 'Two Things', slug: 'two-things', difficulty: 'easy', authorId: 'setter', isReserved: true });
+        assert.ok(shown.description && !('editorial' in shown) && !('tags' in shown) && !('solutions' in shown));
+
+        // Back to a draft, nothing of it was ever public
+        const draft = await service.changeStatus(ADMIN, problem.id, { ...versionOf(problem), status: 'draft' });
+        assert.strictEqual(draft.publishedVersion, undefined);
+        await assert.rejects(publicService.getContestProblem(problem.id), { statusCode: 404 });
+        await service.changeStatus(ADMIN, problem.id, { ...versionOf(problem), status: 'archived' });
+        await assert.rejects(publicService.getProblem('two-things'), { statusCode: 404 });
+
+        const other = await reserve(await prepare(ADMIN, 'Other'));
+        await publicService.publishReserved([other.id, problem.id]);
+        assert.strictEqual((await publicService.getProblem('other')).title, 'Other');
+        await assert.rejects(publicService.getProblem('two-things'), { statusCode: 404 });
+        await assert.rejects(service.changeStatus(ADMIN, other.id, { ...versionOf(other), status: 'reserved' }), { statusCode: 409 });
     });
 
     await t.test('changes to a published problem stay hidden until they are published', async () => {

@@ -42,6 +42,10 @@ class ProblemRepository {
         return problem;
     } 
 
+    async publishReserved(ids) {
+        await Problem.updateMany({ _id: { $in: ids }, status: 'reserved' }, { status: 'published' });
+    }
+
     async getProblemBySlug(slug) {
         const problem = await Problem.findOne({ slug });
         if(!problem) {

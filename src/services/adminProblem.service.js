@@ -50,7 +50,7 @@ class AdminProblemService {
         const { page, limit } = parsePagination(query);
         const filter = parseFilter({ search: query.search, difficulty: query.difficulty, tag: query.tag });
         if(query.status === 'changed') {
-            filter.status = 'published';
+            filter.status = { $in: ['reserved', 'published'] };
             filter.$expr = { $gt: ['$latestVersion', '$publishedVersion'] };
         } else if(query.status) {
             if(!PROBLEM_STATUSES.includes(query.status)) throw new BadRequestError('There is no such status');
@@ -62,7 +62,7 @@ class AdminProblemService {
         return {
             problems: problems.map(({ _id, title, slug, difficulty, status, authorId, latestVersion, publishedVersion, updatedAt }) => ({
                 id: String(_id), title, slug, difficulty, status, authorId, updatedAt,
-                hasChanges: status === 'published' && latestVersion > publishedVersion
+                hasChanges: ['reserved', 'published'].includes(status) && latestVersion > publishedVersion
             })),
             pagination: toPagination(page, limit, total)
         };
@@ -210,33 +210,36 @@ class AdminProblemService {
     async changeStatus(user, id, { baseVersion, status }) {
         const { problem, latest } = await this.#open(user, id, baseVersion);
         const from = problem.status;
-        if(status === 'published') checkPermissions(user, 'problem:publish');
+        if(status === 'published' || status === 'reserved') checkPermissions(user, 'problem:publish');
         if(status === 'archived') checkPermissions(user, 'problem:archive');
         const isKnown = {
-            draft: from === 'review' || (from === 'archived' && !problem.publishedVersion),
+            draft: from === 'review' || from === 'reserved' || (from === 'archived' && !problem.publishedVersion),
             review: from === 'draft',
-            published: true, // also again, for a newer version
+            // These two also again, for a newer version. What was public can't become a secret
+            reserved: ['draft', 'review', 'reserved'].includes(from),
+            published: true,
             archived: from !== 'archived'
         }[status];
         if(!isKnown) throw new ConflictError(`A problem can't go from ${from} to ${status}`);
 
-        if(status === 'review' || status === 'published') {
+        if(['review', 'reserved', 'published'].includes(status)) {
             const missing = findMissing(latest, (await this.readSettings()).languages);
             if(missing.length > 0) throw new ConflictError(`This problem isn't ready: ${missing.join('. ')}`, { missing });
         }
 
-        const action = { draft: 'problem.reopen', review: 'problem.request-review', published: 'problem.publish', archived: 'problem.archive' }[status];
+        const action = { draft: 'problem.reopen', review: 'problem.request-review', reserved: 'problem.reserve', published: 'problem.publish', archived: 'problem.archive' }[status];
         await this.audit({
             actorId: user.id, action, target: `problem:${id}`, ip: user.ip,
-            before: { status: from, version: problem.publishedVersion }, after: { status, version: status === 'published' ? latest.number : problem.publishedVersion }
+            before: { status: from, version: problem.publishedVersion }, after: { status, version: ['reserved', 'published'].includes(status) ? latest.number : problem.publishedVersion }
         });
-        if(status === 'published') {
+        if(status === 'reserved' || status === 'published') {
             const { content, testsHash, number } = latest;
             const testCases = await this.versionRepository.getTests(testsHash);
             // One write, so users never see half of a new version
             await this.versionRepository.updateProblem(problem._id, { ...content, testCases, status, publishedVersion: number });
         } else {
-            await this.versionRepository.updateProblem(problem._id, { status });
+            // Nobody has seen a reserved one, so it has no public version
+            await this.versionRepository.updateProblem(problem._id, { status, ...(from === 'reserved' && { $unset: { publishedVersion: 1 } }) });
         }
         return this.get(user, id);
     }
