@@ -61,9 +61,11 @@ problem, where it can still be changed by hand. For older problems, the signatur
 
 ## SQL problems
 
-They have no signature and no driver code. The input of a test is SQL that makes the tables, and the output is what the query finds, as CSV with the names of the columns and `NULL` for nothing. A solution is a query for PostgreSQL. Each test gets a new database.
+They have no signature and no driver code. The input of a test is SQL that makes the tables, and the output is what a solution finds, as CSV with the names of the columns and `NULL` for nothing. Each test gets a new database.
 
-A query must say in which order its rows come, unless the problem has the `unordered` checker.
+A solution is a query for PostgreSQL or MySQL, or a Pandas function `solve` that takes the tables by their names. For Pandas, the tables are made in SQLite. So if a problem has all three, its inputs can only use SQL that all of them know: `concat` and `WITH RECURSIVE` work, but `||`, `generate_series` and calculating with dates don't. The README of the evaluator says how values are written.
+
+The order of the rows counts, unless the problem has the `unordered` checker.
 
 ## Permissions
 

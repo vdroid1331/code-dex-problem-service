@@ -51,7 +51,7 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
         const stub = language => [{ language }];
         await Problem.updateMany({}, { testCases: [test], codeStubs: stub('C'), companies: ['Acme'] });
         await Problem.updateOne({ _id: ids[1] }, { companies: ['Acme', 'Hooli'], difficulty: 'hard' });
-        await Problem.updateOne({ _id: ids[2] }, { codeStubs: stub('SQL') });
+        await Problem.updateOne({ _id: ids[2] }, { codeStubs: stub('MYSQL') });
 
         assert.deepStrictEqual(await problemService.getCompanies(), [{ name: 'Acme', count: 3 }, { name: 'Hooli', count: 1 }]);
         await assert.rejects(problemService.getProblems({ company: 'Hooli' }), { statusCode: 401 });

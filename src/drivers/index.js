@@ -13,9 +13,6 @@ const { fromTypeName, parseSignature, toTypeName } = require('./signature');
 
 const drivers = { CPP: require('./cpp'), JAVA: require('./java'), PYTHON: require('./python'), JAVASCRIPT, TYPESCRIPT, C: require('./c'), GO: require('./go') };
 
-/** What users start with in SQL. There is no code around a query. */
-const SQL_STUB = '-- Write your query here\n';
-
 /** For every language that has methods. The signature is one of codedex-shared. */
 function generateCode({ name, params, returns, sortAnswer }) {
     const signature = { name, returns: fromTypeName(returns), params: params.map(({ name, type }) => ({ name, type: fromTypeName(type) })) };
@@ -41,4 +38,4 @@ function findSignature(codeStubs = []) {
     }
 }
 
-module.exports = { SQL_STUB, drivers, findSignature, generateCode, toGeneratorProgram };
+module.exports = { drivers, findSignature, generateCode, toGeneratorProgram };
