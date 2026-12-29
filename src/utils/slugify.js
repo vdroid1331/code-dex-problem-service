@@ -1,4 +1,4 @@
-const ROUTES = ['tags', 'ping']; // taken in problems.routes.js
+const ROUTES = ['companies', 'ping', 'tags']; // taken in problems.routes.js
 
 /**
  * "Pow(x, n)" -> "pow-x-n". Undefined if nothing usable is left, such as for a title

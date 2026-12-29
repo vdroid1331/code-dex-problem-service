@@ -13,10 +13,12 @@ const slugify = require('../../src/utils/slugify');
 const languages = require('../leetcode/languages');
 const { toStdin, toStdout } = require('../leetcode/literals');
 const c = require('./c');
+const companies = require('./companies');
 const definitions = require('./definitions');
 const go = require('./go');
 const javascript = require('./javascript');
 const maximumSubarray = require('./maximumSubarray');
+const sql = require('./sql');
 
 const SAMPLES = 2;
 
@@ -80,4 +82,7 @@ function build({ title, tags, difficulty, description, editorial, checker, limit
 const { solutions, ...problem } = maximumSubarray;
 const stubOf = language => problem.codeStubs.find(stub => stub.language === language).userSnippet;
 
-module.exports = [addLanguages({ problem, solutions }, parseSignature(stubOf('CPP'), stubOf('JAVA'))), ...definitions.map(build)];
+const coding = [addLanguages({ problem, solutions }, parseSignature(stubOf('CPP'), stubOf('JAVA'))), ...definitions.map(build)];
+for(const { problem } of coding) problem.companies = companies[problem.slug] ?? [];
+
+module.exports = [...coding, ...sql];

@@ -12,6 +12,7 @@ internalRouter.use(requireServiceToken(INTERNAL_API_KEY, 'problem'));
 internalRouter.get('/problems/:id', problemController.getProblemForSubmission);
 internalRouter.get('/problems/:id/contest', problemController.getContestProblem);
 internalRouter.post('/problems/publish-reserved', express.json(), problemController.publishReserved);
+internalRouter.post('/problems/pick', express.json({ limit: '1mb' }), problemController.pick);
 internalRouter.get('/problems/:id/judging', problemController.getJudgingData);
 
 // How the evaluator runs reference solutions. It can send back 10 MB of outputs, which are longer as JSON

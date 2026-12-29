@@ -5,13 +5,14 @@ const MAX_LENGTH = 100;
 const MAX_IDS = 100;
 
 /**
- * Turns ?search=, ?difficulty=, ?tag= and ?ids= into a MongoDB filter. Empty ones are ignored.
+ * Turns ?search=, ?difficulty=, ?tag=, ?company= and ?ids= into a MongoDB filter. Empty ones are ignored.
  * `progress` and `bookmarked` depend on the user, so they are only checked here.
  */
 function parseFilter(query) {
     const search = parseText('search', query.search);
     const difficulty = parseText('difficulty', query.difficulty);
     const tag = parseText('tag', query.tag);
+    const company = parseText('company', query.company);
     if(difficulty && !DIFFICULTIES.includes(difficulty)) {
         throw new BadRequestError('Invalid structure for difficulty provided', { difficulty: `Has to be one of ${DIFFICULTIES.join(', ')}` });
     }
@@ -28,6 +29,7 @@ function parseFilter(query) {
     if(search) filter.title = { $regex: escapeRegex(search), $options: 'i' };
     if(difficulty) filter.difficulty = difficulty;
     if(tag) filter.tags = tag;
+    if(company) filter.companies = company;
     return filter;
 }
 

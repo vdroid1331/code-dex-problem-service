@@ -18,7 +18,7 @@ test('opens a problem by id or slug', async () => {
 test('users never see solutions, the checker, hidden tests or unpublished problems', async () => {
     const problem = (status, publishedVersion) => {
         const data = {
-            status, publishedVersion, title: 'T', description: '', solutions: [{ code: 'secret' }], checker: { code: 'secret' }, authorId: 'secret',
+            status, publishedVersion, title: 'T', description: '', companies: ['secret'], solutions: [{ code: 'secret' }], checker: { code: 'secret' }, authorId: 'secret',
             testCases: [{ input: '1', output: '2', isSample: true }, { input: 'secret', output: 'secret' }]
         };
         return { ...data, toObject: () => data };

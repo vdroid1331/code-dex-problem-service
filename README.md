@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 13 problems in `scripts/problems`, and a study plan with all of them. `seed:check` submits their reference solutions in
+`seed` adds the 17 problems in `scripts/problems`, and a study plan with all of them. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -59,6 +59,12 @@ In Go, all packages that solutions usually need are imported already, and `ListN
 `POST /api/v1/admin/problems/driver-code` answers with the code for a signature, and saves nothing. The admin panel puts it into the
 problem, where it can still be changed by hand. For older problems, the signature is read from their code if that was generated.
 
+## SQL problems
+
+They have no signature and no driver code. The input of a test is SQL that makes the tables, and the output is what the query finds, as CSV with the names of the columns and `NULL` for nothing. A solution is a query for PostgreSQL. Each test gets a new database.
+
+A query must say in which order its rows come, unless the problem has the `unordered` checker.
+
 ## Permissions
 
 Everyone can read published problems. Archived ones can still be opened, but aren't listed and take no code. Everything
@@ -96,6 +102,7 @@ These narrow the list, and can be combined:
 - `search`: part of the title, in any case
 - `difficulty`: `easy`, `medium` or `hard`
 - `tag`: one of the tags from `GET /api/v1/problems/tags`
+- `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`
 - `ids`: up to 100 ids, separated by commas
 - `progress`: `solved`, `attempted` or `todo`. Needs an access token
 - `bookmarked`: `true` for the user's bookmarks. Needs an access token
@@ -104,7 +111,9 @@ With an access token, each problem also has the user's `progress`. It comes from
 
 `GET /api/v1/problems/solved-counts/:userId` returns how many problems of each difficulty there are, and how many the user has solved.
 
-`GET /api/v1/problems/:id` takes an id or a slug, such as `two-sum`. It returns everything about one problem, except its hidden tests.
+`GET /api/v1/problems/:id` takes an id or a slug, such as `two-sum`. It returns everything about one problem, except its hidden tests. `hasCompanies` says whether companies ask it, and with `premium:use`, `GET /api/v1/problems/:id/companies` says which. Those of the sample problems are made up.
+
+`POST /internal/problems/pick` chooses random problems for the interviews of the submission service. Solved ones are only taken if there are too few others.
 
 ## Practicing
 

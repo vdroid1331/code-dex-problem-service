@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { execFileSync } = require('node:child_process');
 
-const { LANGUAGES } = require('codedex-shared/contracts');
+const { METHOD_LANGUAGES } = require('codedex-shared/contracts');
 
 const { toStdin } = require('../../scripts/leetcode/literals');
 const { findSignature, generateCode } = require('.');
@@ -32,7 +32,7 @@ test('the code around a solution reads and prints every kind of value', () => {
 test('signatures are found in generated code, but not in other code', () => {
     const signature = signatureOf('string[][]');
     const code = generateCode(signature);
-    assert.deepStrictEqual(code.map(({ language }) => language), LANGUAGES);
+    assert.deepStrictEqual(code.map(({ language }) => language), METHOD_LANGUAGES);
     assert.deepStrictEqual(findSignature(code), signature);
     assert.deepStrictEqual(findSignature(generateCode(signatureOf('int[]', true))), signatureOf('int[]', true));
     assert.strictEqual(findSignature(code.map(stub => ({ ...stub, endSnippet: 'int main() {}' }))), undefined);

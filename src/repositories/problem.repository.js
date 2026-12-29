@@ -12,6 +12,22 @@ class ProblemRepository {
         return tags.filter(Boolean).sort((a, b) => a.localeCompare(b));
     }
 
+    /** [{ name, count }], those with the most problems first. */
+    async getCompanies() {
+        const counts = await Problem.aggregate([
+            { $match: LISTED }, { $unwind: '$companies' }, { $group: { _id: '$companies', count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }
+        ]);
+        return counts.map(({ _id, count }) => ({ name: _id, count }));
+    }
+
+    /** Listed problems that match, picked at random. */
+    async pick(filter, count) {
+        return Problem.aggregate([
+            { $match: { $and: [LISTED, { 'testCases.0': { $exists: true } }, filter] } }, { $sample: { size: count } },
+            { $project: { title: 1, slug: 1, difficulty: 1 } }
+        ]);
+    }
+
     /** Only what a list shows. Statements, stubs and tests come with getProblem. */
     async getProblems(filter, { skip, limit }) {
         const [problems, total] = await Promise.all([

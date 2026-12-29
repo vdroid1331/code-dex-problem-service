@@ -1,6 +1,6 @@
 const express = require('express');
 
-const { allowGuests } = require('../../config/auth');
+const { allow, allowGuests } = require('../../config/auth');
 const { problemController } = require('../../controllers');
 
 const problemRouter = express.Router();
@@ -11,7 +11,11 @@ problemRouter.get('/ping', problemController.pingProblemController);
 // Before /:id, or it would be taken for an id
 problemRouter.get('/tags', problemController.getTags);
 
+problemRouter.get('/companies', problemController.getCompanies);
+
 problemRouter.get('/solved-counts/:userId', problemController.getSolvedCounts);
+
+problemRouter.get('/:id/companies', allow('premium:use'), problemController.getCompaniesOf);
 
 problemRouter.get('/:id', problemController.getProblem);
 

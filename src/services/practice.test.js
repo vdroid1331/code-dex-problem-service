@@ -45,6 +45,30 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
         await mongoose.disconnect();
     });
 
+    await t.test('companies are for premium, and interviews get new problems first', async () => {
+        const PREMIUM = { ...ANN, permissions: ['premium:use'] };
+        const test = { input: '', output: '', isSample: true };
+        const stub = language => [{ language }];
+        await Problem.updateMany({}, { testCases: [test], codeStubs: stub('C'), companies: ['Acme'] });
+        await Problem.updateOne({ _id: ids[1] }, { companies: ['Acme', 'Hooli'], difficulty: 'hard' });
+        await Problem.updateOne({ _id: ids[2] }, { codeStubs: stub('SQL') });
+
+        assert.deepStrictEqual(await problemService.getCompanies(), [{ name: 'Acme', count: 3 }, { name: 'Hooli', count: 1 }]);
+        await assert.rejects(problemService.getProblems({ company: 'Hooli' }), { statusCode: 401 });
+        await assert.rejects(problemService.getProblems({ company: 'Hooli' }, ANN), { statusCode: 403 });
+        assert.deepStrictEqual((await problemService.getProblems({ company: 'Hooli' }, PREMIUM)).problems.map(({ title }) => title), ['Two']);
+        assert.deepStrictEqual([...await problemService.getCompaniesOf(PREMIUM, ids[1])], ['Acme', 'Hooli']);
+        await assert.rejects(problemService.getCompaniesOf(ANN, ids[1]), { statusCode: 403 });
+        await assert.rejects(problemService.getCompaniesOf(PREMIUM, ids[3]), { statusCode: 404 });
+
+        const pick = async options => (await problemService.pick({ kind: 'coding', count: 1, solved: [], exclude: [], ...options })).map(({ title }) => title);
+        assert.deepStrictEqual(await pick({ solved: [ids[0]] }), ['Two']);
+        assert.deepStrictEqual(await pick({ solved: [ids[0]], count: 4 }), ['One', 'Two'], 'the solved one too, and the easiest first');
+        assert.deepStrictEqual(await pick({ solved: [ids[0]], exclude: [ids[0]], count: 4 }), ['Two']);
+        assert.deepStrictEqual(await pick({ kind: 'sql', count: 4 }), ['Three']);
+        assert.deepStrictEqual(await pick({ difficulty: 'easy', company: 'Hooli' }), []);
+    });
+
     await t.test('everyone gets the same daily problem, and none comes back too early', async () => {
         const day = (n, user) => daily.getToday(user, Date.UTC(2026, 11, n, 23, 59));
         const first = await Promise.all(Array.from({ length: 10 }, () => day(1)));

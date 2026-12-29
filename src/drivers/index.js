@@ -5,17 +5,20 @@
 // driver  (signature, sortOutput) => { startSnippet, endSnippet }. startSnippet has what a solution
 //         can use, endSnippet reads the arguments and prints the answer. README.md describes both
 //         formats, signature.js the types
-const { LANGUAGES, signatureSchema } = require('codedex-shared/contracts');
+const { METHOD_LANGUAGES, signatureSchema } = require('codedex-shared/contracts');
 
 const { JAVASCRIPT, TYPESCRIPT } = require('./javascript');
 const { fromTypeName, parseSignature, toTypeName } = require('./signature');
 
 const drivers = { CPP: require('./cpp'), JAVA: require('./java'), PYTHON: require('./python'), JAVASCRIPT, TYPESCRIPT, C: require('./c'), GO: require('./go') };
 
-/** For every language. The signature is one of codedex-shared. */
+/** What users start with in SQL. There is no code around a query. */
+const SQL_STUB = '-- Write your query here\n';
+
+/** For every language that has methods. The signature is one of codedex-shared. */
 function generateCode({ name, params, returns, sortAnswer }) {
     const signature = { name, returns: fromTypeName(returns), params: params.map(({ name, type }) => ({ name, type: fromTypeName(type) })) };
-    return LANGUAGES.map(language => {
+    return METHOD_LANGUAGES.map(language => {
         const { stub, driver } = drivers[language];
         const { startSnippet, endSnippet } = driver(signature, sortAnswer);
         return { language, startSnippet, userSnippet: stub(signature), endSnippet };
@@ -37,4 +40,4 @@ function findSignature(codeStubs = []) {
     }
 }
 
-module.exports = { drivers, findSignature, generateCode };
+module.exports = { SQL_STUB, drivers, findSignature, generateCode };
