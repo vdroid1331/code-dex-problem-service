@@ -1,5 +1,7 @@
 module.exports = {
     DailyProblemRepository: require('./dailyProblem.repository'),
+    DiscussionRepository: require('./discussion.repository'),
+    ModerationRepository: require('./moderation.repository'),
     MyProblemRepository: require('./myProblem.repository'),
     ProblemListRepository: require('./problemList.repository'),
     ProblemRepository: require('./problem.repository'),
