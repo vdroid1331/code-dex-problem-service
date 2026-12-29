@@ -51,6 +51,9 @@ A solution is only a method. Around it goes code that reads the arguments, calls
 Types are `int`, `long`, `double`, `bool`, `char`, `string`, `ListNode` and `TreeNode`, lists of them, and lists of lists of all but
 the last two. `scripts/leetcode/README.md` describes how they are written in tests. In JavaScript and TypeScript, a `long` is a `bigint`.
 
+C has no lists, so there it is as on LeetCode: `int[]` becomes `int* nums, int numsSize`, and `int[][]` becomes `int** grid, int gridSize,
+int* gridColSize`. A solution writes the size of the list it returns to `*returnSize`, and those of inner lists to `*returnColumnSizes`.
+
 `POST /api/v1/admin/problems/driver-code` answers with the code for a signature, and saves nothing. The admin panel puts it into the
 problem, where it can still be changed by hand. For older problems, the signature is read from their code if that was generated.
 
