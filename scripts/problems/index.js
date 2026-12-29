@@ -5,7 +5,7 @@
 // checker    how answers are compared, if not as text
 // limits     { timeMs, memoryMb }, if not the usual ones
 // tests      [arguments, answer]. The first SAMPLES are shown to users
-// solutions  correct programs. `npm run seed:check` runs them, they are not in the database
+// solutions  correct programs. `npm run seed:check` submits them, and the admin panel runs them
 const languages = require('../leetcode/languages');
 const { toStdin, toStdout } = require('../leetcode/literals');
 const { parseSignature } = require('../leetcode/signature');

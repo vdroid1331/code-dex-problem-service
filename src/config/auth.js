@@ -16,4 +16,4 @@ const allow = (...permissions) => requirePermissions(authenticate, ...permission
 /** Middleware for what guests can see too: sets `req.user` if there is a token, which then has to be valid. */
 const allowGuests = (req, res, next) => req.headers.authorization ? allow()(req, res, next) : next();
 
-module.exports = { allow, allowGuests };
+module.exports = { allow, allowGuests, redis };

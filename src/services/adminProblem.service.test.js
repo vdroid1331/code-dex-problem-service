@@ -1,0 +1,179 @@
+// Needs a MongoDB that may be emptied: see README.md
+const test = require('node:test');
+const assert = require('node:assert');
+
+const { DEFAULT_SETTINGS, validationDataSchema } = require('codedex-shared/contracts');
+const mongoose = require('mongoose');
+
+const { Problem, ProblemVersion, TestSet } = require('../models');
+const { ProblemRepository, ProblemVersionRepository } = require('../repositories');
+const AdminProblemService = require('./adminProblem.service');
+const ProblemService = require('./problem.service');
+
+const url = process.env.TEST_DB_URL;
+
+const SETTER = { id: 'setter', permissions: ['problem:create', 'problem:update:own'] };
+const ADMIN = { id: 'admin', permissions: [...SETTER.permissions, 'problem:update:any', 'problem:publish', 'problem:archive'] };
+const TEST = { input: '1', output: '2', isSample: true };
+
+test('the admin panel for problems', { skip: !url && 'set TEST_DB_URL' }, async t => {
+    let jobs, entries, languages, auditFails;
+    const service = new AdminProblemService({
+        problemRepository: new ProblemRepository(),
+        versionRepository: new ProblemVersionRepository(),
+        audit: async entry => {
+            if(auditFails) throw new Error('no audit log');
+            entries.push(entry);
+        },
+        addValidationJobs: async added => void jobs.push(...added),
+        readSettings: async () => ({ ...DEFAULT_SETTINGS, languages })
+    });
+    const publicService = new ProblemService(new ProblemRepository());
+
+    t.before(() => mongoose.connect(url));
+    t.beforeEach(async () => {
+        await mongoose.connection.dropDatabase();
+        await Promise.all([Problem, ProblemVersion, TestSet].map(model => model.init().then(() => model.syncIndexes())));
+        [jobs, entries, languages, auditFails] = [[], [], ['CPP', 'PYTHON'], false];
+    });
+    t.after(async () => {
+        await mongoose.connection.dropDatabase();
+        await mongoose.disconnect();
+    });
+
+    const python = { language: 'PYTHON', startSnippet: 'import sys', userSnippet: 'pass', endSnippet: 'print(solve())' };
+    /** A draft with everything it needs, except that nobody checked it. */
+    async function prepare(user = SETTER, title = 'Two Things') {
+        const { id, content } = await service.create(user, { title });
+        const saved = await service.save(user, id, { baseVersion: 1, content: { ...content, codeStubs: [python], solutions: [{ language: 'PYTHON', code: 'solve = int' }] } });
+        return service.addTest(user, id, { baseVersion: saved.version, test: TEST });
+    }
+    async function finish(problem, verdict = 'AC', extra = {}) {
+        const job = jobs.pop();
+        await service.saveValidationResult(problem.id, job.version, { ...job, verdict, passed: 1, total: 1, timeMs: 5, message: '', ...extra });
+        return service.get(ADMIN, problem.id);
+    }
+    const versionOf = ({ version }) => ({ baseVersion: version });
+
+    await t.test('from a draft to a published problem, with everything recorded', async () => {
+        let problem = await prepare();
+        assert.deepStrictEqual(problem.missing, ['Check the reference solutions: PYTHON not accepted yet']);
+        await assert.rejects(publicService.getProblem('two-things'), { statusCode: 404 });
+        await assert.rejects(service.changeStatus(ADMIN, problem.id, { ...versionOf(problem), status: 'published' }), { statusCode: 409 });
+
+        await service.check(SETTER, problem.id, versionOf(problem));
+        assert.deepStrictEqual(jobs.map(({ language, version, kind }) => [language, version, kind]), [['PYTHON', 3, 'check']]);
+        const data = validationDataSchema.parse(await service.getValidationData(problem.id, 3, 'PYTHON'));
+        assert.deepStrictEqual([data.code, data.testCases], ['import sys\n\nsolve = int\n\nprint(solve())', [TEST]]);
+        problem = await finish(problem);
+        assert.deepStrictEqual(problem.missing, []);
+
+        problem = await service.changeStatus(SETTER, problem.id, { ...versionOf(problem), status: 'review' });
+        await assert.rejects(service.changeStatus(SETTER, problem.id, { ...versionOf(problem), status: 'published' }), { statusCode: 403 });
+        problem = await service.changeStatus(ADMIN, problem.id, { ...versionOf(problem), status: 'published' });
+        assert.strictEqual(problem.publishedVersion, 3);
+        const published = await publicService.getProblem('two-things');
+        assert.deepStrictEqual([published.title, published.testCases.length], ['Two Things', 1]);
+
+        assert.deepStrictEqual(entries.map(({ actorId, action }) => `${actorId} ${action}`),
+            ['setter problem.create', 'setter problem.save', 'setter problem.add-test', 'setter problem.request-review', 'admin problem.publish']);
+        assert.ok(entries.every(({ target }) => target === `problem:${problem.id}`));
+    });
+
+    await t.test('changes to a published problem stay hidden until they are published', async () => {
+        let problem = await prepare(ADMIN);
+        await service.check(ADMIN, problem.id, versionOf(problem));
+        problem = await finish(problem);
+        problem = await service.changeStatus(ADMIN, problem.id, { ...versionOf(problem), status: 'published' });
+
+        problem = await service.save(ADMIN, problem.id, { ...versionOf(problem), content: { ...problem.content, title: 'New title' } });
+        assert.strictEqual((await publicService.getProblem('two-things')).title, 'Two Things');
+        assert.deepStrictEqual(problem.missing, [], 'the judge has nothing new to check');
+        assert.strictEqual((await service.list(ADMIN, { status: 'changed' })).problems[0].hasChanges, true);
+
+        const changed = await service.addTest(ADMIN, problem.id, { ...versionOf(problem), test: { ...TEST, input: '5' } });
+        assert.strictEqual(changed.missing.length, 1, 'new tests have to be checked');
+        assert.strictEqual((await publicService.getJudgingData(problem.id)).testCases.length, 1);
+
+        const restored = await service.restore(ADMIN, problem.id, { ...versionOf(changed), version: 3 });
+        assert.deepStrictEqual([restored.version, restored.content.title, restored.tests.count], [6, 'Two Things', 1]);
+        assert.deepStrictEqual((await service.listVersions(ADMIN, problem.id, { limit: '2', page: '2' })).versions.map(({ version }) => version), [4, 3]);
+
+        await service.changeStatus(ADMIN, problem.id, { ...versionOf(restored), status: 'archived' });
+        assert.strictEqual((await publicService.getProblems({})).pagination.total, 0);
+        assert.strictEqual((await publicService.getProblems({ ids: problem.id })).pagination.total, 1);
+        assert.strictEqual((await publicService.getProblem('two-things')).isArchived, true);
+    });
+
+    await t.test('a failed solution blocks publishing, a language that is turned off does not', async () => {
+        const problem = await prepare(ADMIN);
+        await service.check(ADMIN, problem.id, versionOf(problem));
+        assert.strictEqual((await finish(problem, 'WA')).missing.length, 1);
+        languages = ['CPP'];
+        assert.deepStrictEqual((await service.get(ADMIN, problem.id)).missing, ['Add the code for at least one language that is turned on']);
+        await assert.rejects(service.check(ADMIN, problem.id, versionOf(problem)), { statusCode: 400 });
+    });
+
+    await t.test('expected outputs come from a solution, unless the problem has changed', async () => {
+        const problem = await prepare();
+        await service.generateOutputs(SETTER, problem.id, { ...versionOf(problem), language: 'PYTHON' });
+        const job = jobs[0];
+        const generated = await finish(problem, 'AC', { outputs: ['42'] });
+        assert.deepStrictEqual([generated.version, (await service.getTest(SETTER, problem.id, 0)).output], [4, '42']);
+        jobs.push(job);
+        assert.strictEqual((await finish(problem, 'AC', { outputs: ['43'] })).version, 4, 'the same result again');
+
+        await service.generateOutputs(SETTER, problem.id, { ...versionOf(generated), language: 'PYTHON' });
+        await service.save(SETTER, problem.id, { ...versionOf(generated), content: { ...generated.content, title: 'Other' } });
+        await finish(problem, 'AC', { outputs: ['44'] });
+        assert.strictEqual((await service.getTest(SETTER, problem.id, 0)).output, '42');
+        assert.strictEqual((await ProblemVersion.findOne({ problemId: problem.id, number: 4 })).validation.results[0].verdict, 'IE');
+    });
+
+    await t.test('two people cannot overwrite each other', async () => {
+        const { id, content } = await service.create(ADMIN, { title: 'A' });
+        const save = title => service.save(ADMIN, id, { baseVersion: 1, content: { ...content, title } });
+        const results = await Promise.allSettled([save('B'), save('C')]);
+        assert.deepStrictEqual(results.map(({ status }) => status).sort(), ['fulfilled', 'rejected']);
+        assert.strictEqual(results.find(({ reason }) => reason).reason.statusCode, 409);
+        assert.strictEqual((await service.get(ADMIN, id)).version, 2);
+    });
+
+    await t.test('setters only see and change their own problems', async () => {
+        const { id } = await service.create(ADMIN, { title: 'A' });
+        const other = await service.create(SETTER, { title: 'A' });
+        assert.strictEqual(other.content.slug, 'a-2');
+        assert.deepStrictEqual((await service.list(SETTER, {})).problems.map(problem => problem.id), [other.id]);
+        assert.strictEqual((await service.list(ADMIN, {})).pagination.total, 2);
+        for(const attempt of [() => service.get(SETTER, id), () => service.listTests(SETTER, id, {}), () => service.getVersion(SETTER, id, 1), () => service.list({ id: 'x', permissions: [] }, {})]) {
+            await assert.rejects(attempt, { statusCode: 403 });
+        }
+        await assert.rejects(service.create({ id: 'x', permissions: [] }, { title: 'A' }), { statusCode: 403 });
+        await assert.rejects(service.save(SETTER, other.id, { baseVersion: 1, content: { ...other.content, slug: 'a' } }), { statusCode: 400 });
+    });
+
+    await t.test('tests can be moved, replaced and deleted', async () => {
+        let problem = await service.create(ADMIN, { title: 'A' });
+        const tests = ['a', 'b', 'c'].map(input => ({ input, output: '', isSample: false }));
+        problem = await service.importTests(ADMIN, problem.id, { ...versionOf(problem), tests, replace: true });
+        problem = await service.moveTest(ADMIN, problem.id, 2, { ...versionOf(problem), to: 0 });
+        problem = await service.deleteTest(ADMIN, problem.id, 1, versionOf(problem));
+        problem = await service.changeTest(ADMIN, problem.id, 1, { ...versionOf(problem), test: { ...TEST, input: 'x'.repeat(1000) } });
+        const list = await service.listTests(ADMIN, problem.id, { limit: '1', page: '2' });
+        assert.deepStrictEqual([list.pagination.total, list.tests[0].index, list.tests[0].inputLength, list.tests[0].input.length], [2, 1, 1000, 301]);
+        await assert.rejects(service.deleteTest(ADMIN, problem.id, 9, versionOf(problem)), { statusCode: 400 });
+        const huge = { ...TEST, input: 'x'.repeat(11 * 1024 * 1024) };
+        await assert.rejects(service.addTest(ADMIN, problem.id, { ...versionOf(problem), test: huge }), { statusCode: 400 });
+    });
+
+    await t.test('a problem from a script can be edited, and nothing happens without the audit log', async () => {
+        const { _id } = await Problem.create({ title: 'Old', description: 'text', status: 'published', testCases: [TEST] });
+        const problem = await service.get(ADMIN, _id);
+        assert.deepStrictEqual([problem.version, problem.publishedVersion, problem.content.slug, problem.tests.count], [1, 1, 'old', 1]);
+        auditFails = true;
+        await assert.rejects(service.save(ADMIN, _id, { baseVersion: 1, content: { ...problem.content, title: 'New' } }));
+        assert.strictEqual((await service.get(ADMIN, _id)).version, 1);
+        await assert.rejects(service.changeStatus(ADMIN, _id, { baseVersion: 1, status: 'archived' }));
+        assert.strictEqual((await Problem.findById(_id)).status, 'published');
+    });
+});

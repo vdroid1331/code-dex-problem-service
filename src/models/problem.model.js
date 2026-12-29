@@ -1,4 +1,4 @@
-const { checkerSchema, DIFFICULTIES, LANGUAGES, limitsSchema } = require('codedex-shared/contracts');
+const { checkerSchema, DIFFICULTIES, LANGUAGES, limitsSchema, PROBLEM_STATUSES } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 // Mongoose's own `required` refuses empty text, which is a valid input or answer
@@ -82,10 +82,24 @@ const problemSchema = new mongoose.Schema({
     ],
     editorial: {
         type: String
-    }
-});
+    },
+    // Reference solutions. Never for users
+    solutions: [{ _id: false, language: { type: String, enum: LANGUAGES, required: true }, code: { type: String, required: true } }],
+    status: {
+        type: String,
+        enum: PROBLEM_STATUSES,
+        default: 'draft'
+    },
+    // Numbers of versions, see problemVersion.model.js. Problems that were added by a script get
+    // them when they are first opened in the panel. The fields above are those of the published
+    // version, or for a draft, some of the latest
+    latestVersion: Number,
+    publishedVersion: Number
+}, { timestamps: true });
 
 problemSchema.index({ slug: 1 }, { unique: true, sparse: true });
+problemSchema.index({ status: 1, updatedAt: -1 });
+problemSchema.index({ authorId: 1, updatedAt: -1 });
 problemSchema.index({ tags: 1 });
 problemSchema.index({ difficulty: 1 });
 

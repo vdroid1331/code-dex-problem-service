@@ -24,7 +24,7 @@ async function seed() {
         .filter(problem => !options.difficulty || problem.difficulty === options.difficulty)
         .slice(0, limit)
         // The LeetCode number is dropped here: the model doesn't have it
-        .map(problem => new Problem({ ...problem, description: sanitizeMarkdownContent(problem.description) }));
+        .map(problem => new Problem({ ...problem, status: 'published', description: sanitizeMarkdownContent(problem.description) }));
     for(const problem of problems) await problem.validate();
 
     const { host, pathname } = new URL(ATLAS_DB_URL);

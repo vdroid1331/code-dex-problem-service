@@ -1,43 +1,13 @@
-const { BadRequestError, NotFoundError } = require('codedex-shared/server');
+const { NotFoundError } = require('codedex-shared/server');
 const { isValidObjectId, Types } = require('mongoose');
 
 const { Problem } = require('../models');
-
-const DUPLICATE_KEY = 11000; // MongoDB's code for breaking a unique index
+const { LISTED } = require('../utils/problemState');
 
 class ProblemRepository {
 
-    async createProblem(problemData) {
-        try {
-
-            const problem = await Problem.create({
-                title: problemData.title,
-                authorId: problemData.authorId,
-                slug: problemData.slug,
-                tags: problemData.tags,
-                description: problemData.description,
-                difficulty: problemData.difficulty,
-                editorial: problemData.editorial,
-                codeStubs: problemData.codeStubs,
-                checker: problemData.checker,
-                limits: problemData.limits,
-                testCases: (problemData.testCases) ? problemData.testCases : []
-            });
-
-            return problem;
-        } catch(error) {
-            if(error.code === DUPLICATE_KEY) {
-                throw new BadRequestError('Invalid structure for slug provided', { slug: `Another problem already has the slug ${problemData.slug}` });
-            }
-            if(error.name === 'ValidationError') {
-                throw new BadRequestError(error.message);
-            }
-            throw error;
-        }
-    }
-
     async getTags() {
-        const tags = await Problem.distinct('tags');
+        const tags = await Problem.distinct('tags', LISTED);
         // Problems from before tags existed add a null
         return tags.filter(Boolean).sort((a, b) => a.localeCompare(b));
     }
@@ -54,7 +24,7 @@ class ProblemRepository {
     /** For example { easy: 3, hard: 1 }. Of all problems, or of those with these ids. */
     async countByDifficulty(ids) {
         // Unlike find, aggregate doesn't turn text into ids
-        const match = ids ? [{ $match: { _id: { $in: ids.filter(id => isValidObjectId(id)).map(id => new Types.ObjectId(id)) } } }] : [];
+        const match = ids ? [{ $match: { ...LISTED, _id: { $in: ids.filter(id => isValidObjectId(id)).map(id => new Types.ObjectId(id)) } } }] : [{ $match: LISTED }];
         const counts = await Problem.aggregate([...match, { $group: { _id: '$difficulty', count: { $sum: 1 } } }]);
         return Object.fromEntries(counts.map(({ _id, count }) => [_id, count]));
     }
@@ -74,15 +44,6 @@ class ProblemRepository {
         }
         return problem;
     }
-
-    async deleteProblem(id) {
-        const deletedProblem = isValidObjectId(id) ? await Problem.findByIdAndDelete(id) : null;
-        if(!deletedProblem) {
-            throw new NotFoundError("Problem", id);
-        }
-        return deletedProblem;
-    }
-
 }
 
 module.exports = ProblemRepository;
