@@ -8,6 +8,10 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0
+        ports: ["27017:27017"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -17,4 +21,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+        env:
+          TEST_DB_URL: mongodb://127.0.0.1:27017/codedex_problems_test
       - run: docker build .

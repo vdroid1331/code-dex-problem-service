@@ -3,7 +3,7 @@ const express = require('express');
 const { requireServiceToken } = require('codedex-shared/server');
 
 const { INTERNAL_API_KEY } = require('../config/server.config');
-const { problemController } = require('../controllers');
+const { adminProblemController, problemController } = require('../controllers');
 
 const internalRouter = express.Router();
 
@@ -11,5 +11,9 @@ internalRouter.use(requireServiceToken(INTERNAL_API_KEY, 'problem'));
 
 internalRouter.get('/problems/:id', problemController.getProblemForSubmission);
 internalRouter.get('/problems/:id/judging', problemController.getJudgingData);
+
+// How the evaluator runs reference solutions. It can send back 10 MB of outputs, which are longer as JSON
+internalRouter.get('/problems/:id/versions/:version/validation', adminProblemController.getValidationData);
+internalRouter.post('/problems/:id/versions/:version/validation', express.json({ limit: '64mb' }), adminProblemController.saveValidationResult);
 
 module.exports = internalRouter;

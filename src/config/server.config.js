@@ -10,5 +10,7 @@ module.exports = loadEnv({
     REDIS_PORT: envTypes.port(6379),
     AUTH_SERVICE_URL: envTypes.url().default('http://localhost:3004'),
     SUBMISSION_SERVICE_URL: envTypes.url().default('http://localhost:3001'),
-    INTERNAL_API_KEY: envTypes.internalKey()
+    INTERNAL_API_KEY: envTypes.internalKey(),
+    /** Behind the gateway, the address of a user is in a header */
+    TRUST_PROXY: envTypes.text().default('false').transform(value => value === 'true')
 });

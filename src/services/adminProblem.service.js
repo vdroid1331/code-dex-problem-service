@@ -1,0 +1,389 @@
+const { randomUUID } = require('crypto');
+const { isDeepStrictEqual } = require('util');
+
+const { MAX_TESTS, MAX_TESTS_BYTES, PROBLEM_STATUSES } = require('codedex-shared/contracts');
+const { addDriverCode, BadRequestError, checkPermissions, ConflictError, currentRequestId, ForbiddenError, hasPermission } = require('codedex-shared/server');
+
+const parsePagination = require('../utils/pagination');
+const parseFilter = require('../utils/problemFilter');
+const { checkMayEdit, findMissing, toContent, toTests } = require('../utils/problemState');
+const slugify = require('../utils/slugify');
+
+const PREVIEW_LENGTH = 300;
+const clip = text => text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}…` : text;
+
+const START_STATEMENT = `Describe the problem here.
+
+### Example 1
+
+- Input: \`\`
+- Output: \`\`
+
+### Constraints
+
+- 
+`;
+
+/**
+ * Problems as their authors see them. Every change makes a new version. Users see the published
+ * one, so nothing they solve changes until a version was checked and published.
+ */
+class AdminProblemService {
+
+    /**
+     * @param problemRepository reads the problem itself
+     * @param versionRepository
+     * @param audit writes to the audit log, or throws
+     * @param addValidationJobs puts jobs into ValidationQueue
+     * @param readSettings tells which languages are turned on
+     */
+    constructor({ problemRepository, versionRepository, audit, addValidationJobs, readSettings }) {
+        this.problemRepository = problemRepository;
+        this.versionRepository = versionRepository;
+        this.audit = audit;
+        this.addValidationJobs = addValidationJobs;
+        this.readSettings = readSettings;
+    }
+
+    async list(user, query) {
+        checkMayEdit(user);
+        const { page, limit } = parsePagination(query);
+        const filter = parseFilter({ search: query.search, difficulty: query.difficulty, tag: query.tag });
+        if(query.status === 'changed') {
+            filter.status = 'published';
+            filter.$expr = { $gt: ['$latestVersion', '$publishedVersion'] };
+        } else if(query.status) {
+            if(!PROBLEM_STATUSES.includes(query.status)) throw new BadRequestError('There is no such status');
+            filter.status = query.status;
+        }
+        if(!hasPermission(user, 'problem:update:any') || query.own === 'true') filter.authorId = user.id;
+
+        const { problems, total } = await this.versionRepository.listProblems(filter, { skip: (page - 1) * limit, limit });
+        return {
+            problems: problems.map(({ _id, title, slug, difficulty, status, authorId, latestVersion, publishedVersion, updatedAt }) => ({
+                id: String(_id), title, slug, difficulty, status, authorId, updatedAt,
+                hasChanges: status === 'published' && latestVersion > publishedVersion
+            })),
+            pagination: toPagination(page, limit, total)
+        };
+    }
+
+    async create(user, { title }) {
+        checkPermissions(user, 'problem:create');
+        const content = {
+            title, slug: await this.#freeSlug(title), difficulty: 'easy', tags: [], description: START_STATEMENT, editorial: '',
+            checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: []
+        };
+        const id = this.versionRepository.newId();
+        await this.audit({ actorId: user.id, action: 'problem.create', target: `problem:${id}`, after: { title, slug: content.slug }, ip: user.ip });
+        const problem = await this.versionRepository.createProblem(id, content, user.id);
+        await this.versionRepository.addVersion({ problemId: problem._id, number: 1, actorId: user.id, action: 'create', content, tests: [] });
+        await this.versionRepository.updateProblem(problem._id, { latestVersion: 1 });
+        return this.get(user, problem.id);
+    }
+
+    async #freeSlug(title) {
+        const base = slugify(title) ?? 'problem';
+        for(const slug of [base, ...Array.from({ length: 20 }, (_, i) => `${base}-${i + 2}`)]) {
+            const isFree = await this.versionRepository.checkSlugIsFree(slug).then(() => true, () => false);
+            if(isFree) return slug;
+        }
+        return `${base}-${randomUUID().slice(0, 8)}`;
+    }
+
+    async get(user, id) {
+        const { problem, latest } = await this.#open(user, id);
+        const { languages } = await this.readSettings();
+        const { count, samples, bytes } = latest.testStats;
+        return {
+            id: problem.id,
+            status: problem.status,
+            authorId: problem.authorId,
+            version: latest.number,
+            publishedVersion: problem.publishedVersion,
+            content: latest.content,
+            tests: { count, samples, bytes },
+            validation: latest.validation && toValidation(latest.validation),
+            missing: findMissing(latest, languages)
+        };
+    }
+
+    async save(user, id, { baseVersion, content }) {
+        const { problem, latest } = await this.#open(user, id, baseVersion);
+        if(content.slug !== latest.content.slug) await this.versionRepository.checkSlugIsFree(content.slug, problem._id);
+        const changed = Object.keys(content).filter(name => !isDeepStrictEqual(content[name], latest.content[name]));
+        if(changed.length > 0) {
+            const pick = from => Object.fromEntries(changed.map(name => [name, describe(from[name])]));
+            await this.#change(user, problem, latest, 'save', { content, before: pick(latest.content), after: pick(content) });
+        }
+        return this.get(user, id);
+    }
+
+    async listTests(user, id, query) {
+        const { page, limit } = parsePagination(query);
+        const { latest } = await this.#open(user, id);
+        const tests = await this.versionRepository.getTests(latest.testsHash);
+        const skip = (page - 1) * limit;
+        return {
+            tests: tests.slice(skip, skip + limit).map(({ input, output, isSample }, i) => ({
+                index: skip + i, input: clip(input), output: clip(output), inputLength: input.length, outputLength: output.length, isSample
+            })),
+            pagination: toPagination(page, limit, tests.length)
+        };
+    }
+
+    async getTest(user, id, index) {
+        const { latest } = await this.#open(user, id);
+        const tests = await this.versionRepository.getTests(latest.testsHash);
+        return at(tests, index);
+    }
+
+    addTest(user, id, { baseVersion, test }) {
+        return this.#changeTests(user, id, baseVersion, 'add-test', tests => ({ tests: [...tests, test], details: { test: tests.length + 1 } }));
+    }
+
+    changeTest(user, id, index, { baseVersion, test }) {
+        return this.#changeTests(user, id, baseVersion, 'change-test', tests => {
+            at(tests, index);
+            return { tests: tests.with(index, test), details: { test: index + 1 } };
+        });
+    }
+
+    deleteTest(user, id, index, { baseVersion }) {
+        return this.#changeTests(user, id, baseVersion, 'delete-test', tests => {
+            at(tests, index);
+            return { tests: tests.toSpliced(index, 1), details: { test: index + 1 } };
+        });
+    }
+
+    moveTest(user, id, index, { baseVersion, to }) {
+        return this.#changeTests(user, id, baseVersion, 'move-test', tests => {
+            const test = at(tests, index);
+            at(tests, to);
+            return { tests: tests.toSpliced(index, 1).toSpliced(to, 0, test), details: { test: index + 1, to: to + 1 } };
+        });
+    }
+
+    importTests(user, id, { baseVersion, tests: added, replace }) {
+        return this.#changeTests(user, id, baseVersion, 'import-tests', tests => ({
+            tests: replace ? added : [...tests, ...added], details: { tests: added.length, replace }
+        }));
+    }
+
+    async #changeTests(user, id, baseVersion, action, change) {
+        const { problem, latest } = await this.#open(user, id, baseVersion);
+        const { tests, details } = change(await this.versionRepository.getTests(latest.testsHash));
+        checkSize(tests);
+        await this.#change(user, problem, latest, action, { tests, before: { tests: latest.testStats.count }, after: { tests: tests.length, ...details } });
+        return this.get(user, id);
+    }
+
+    async listVersions(user, id, query) {
+        const { page, limit } = parsePagination(query);
+        const { problem } = await this.#open(user, id);
+        const { versions, total } = await this.versionRepository.listVersions(problem._id, { skip: (page - 1) * limit, limit });
+        return {
+            versions: versions.map(({ number, actorId, action, createdAt }) => ({
+                version: number, actorId, action, createdAt, isPublished: number === problem.publishedVersion
+            })),
+            pagination: toPagination(page, limit, total)
+        };
+    }
+
+    async getVersion(user, id, number) {
+        const { problem } = await this.#open(user, id);
+        const { content, testStats, testsHash } = await this.versionRepository.getVersion(problem._id, number);
+        return { version: number, content, tests: { ...testStats, hash: testsHash } };
+    }
+
+    /** Makes a new version that is the same as an old one, so nothing is lost. */
+    async restore(user, id, { baseVersion, version }) {
+        const { problem, latest } = await this.#open(user, id, baseVersion);
+        const old = await this.versionRepository.getVersion(problem._id, version);
+        if(old.content.slug !== latest.content.slug) await this.versionRepository.checkSlugIsFree(old.content.slug, problem._id);
+        await this.#change(user, problem, latest, 'restore', {
+            content: old.content, tests: await this.versionRepository.getTests(old.testsHash), before: { version: latest.number }, after: { version }
+        });
+        return this.get(user, id);
+    }
+
+    async changeStatus(user, id, { baseVersion, status }) {
+        const { problem, latest } = await this.#open(user, id, baseVersion);
+        const from = problem.status;
+        if(status === 'published') checkPermissions(user, 'problem:publish');
+        if(status === 'archived') checkPermissions(user, 'problem:archive');
+        const isKnown = {
+            draft: from === 'review' || (from === 'archived' && !problem.publishedVersion),
+            review: from === 'draft',
+            published: true, // also again, for a newer version
+            archived: from !== 'archived'
+        }[status];
+        if(!isKnown) throw new ConflictError(`A problem can't go from ${from} to ${status}`);
+
+        if(status === 'review' || status === 'published') {
+            const missing = findMissing(latest, (await this.readSettings()).languages);
+            if(missing.length > 0) throw new ConflictError(`This problem isn't ready: ${missing.join('. ')}`, { missing });
+        }
+
+        const action = { draft: 'problem.reopen', review: 'problem.request-review', published: 'problem.publish', archived: 'problem.archive' }[status];
+        await this.audit({
+            actorId: user.id, action, target: `problem:${id}`, ip: user.ip,
+            before: { status: from, version: problem.publishedVersion }, after: { status, version: status === 'published' ? latest.number : problem.publishedVersion }
+        });
+        if(status === 'published') {
+            const { content, testsHash, number } = latest;
+            const testCases = await this.versionRepository.getTests(testsHash);
+            // One write, so users never see half of a new version
+            await this.versionRepository.updateProblem(problem._id, { ...content, testCases, status, publishedVersion: number });
+        } else {
+            await this.versionRepository.updateProblem(problem._id, { status });
+        }
+        return this.get(user, id);
+    }
+
+    /** Runs the reference solutions on all tests, in every language that users can choose. */
+    async check(user, id, { baseVersion }) {
+        const { problem, latest } = await this.#open(user, id, baseVersion);
+        const enabled = (await this.readSettings()).languages;
+        const has = (items, language) => items.some(item => item.language === language);
+        const { codeStubs, solutions } = latest.content;
+        const languages = enabled.filter(language => has(codeStubs, language) && has(solutions, language));
+        if(languages.length === 0) throw new BadRequestError('Add a reference solution first');
+        if(latest.testStats.count === 0) throw new BadRequestError('Add tests first');
+        await this.#startValidation(user, problem, latest, 'check', languages);
+        return this.get(user, id);
+    }
+
+    /** Runs one reference solution, and takes what it prints as the expected outputs. */
+    async generateOutputs(user, id, { baseVersion, language }) {
+        const { problem, latest } = await this.#open(user, id, baseVersion);
+        if(latest.testStats.count === 0) throw new BadRequestError('Add tests first');
+        this.#toProgram(latest, language); // or refuse now
+        await this.audit({
+            actorId: user.id, action: 'problem.generate-outputs', target: `problem:${id}`, ip: user.ip, after: { language, version: latest.number }
+        });
+        await this.#startValidation(user, problem, latest, 'outputs', [language]);
+        return this.get(user, id);
+    }
+
+    async #startValidation(user, problem, version, kind, languages) {
+        const id = randomUUID();
+        await this.versionRepository.startValidation(version._id, {
+            id, kind, actorId: user.id, startedAt: new Date().toISOString(), results: languages.map(language => ({ language }))
+        });
+        await this.addValidationJobs(languages.map(language => ({
+            validationId: id, problemId: problem.id, version: version.number, language, kind, requestId: currentRequestId()
+        })));
+    }
+
+    #toProgram({ content }, language) {
+        const solution = content.solutions.find(solution => solution.language === language);
+        if(!solution) throw new BadRequestError(`There is no reference solution in ${language}`);
+        return addDriverCode(content, language, solution.code);
+    }
+
+    /** For the evaluator. Includes the hidden tests. */
+    async getValidationData(problemId, number, language) {
+        const version = await this.versionRepository.getVersion(problemId, number);
+        const { checker, limits } = version.content;
+        return { ...this.#toProgram(version, language), testCases: await this.versionRepository.getTests(version.testsHash), checker, limits };
+    }
+
+    /** From the evaluator, which may send the same result twice. */
+    async saveValidationResult(problemId, number, { validationId, kind, outputs, ...result }) {
+        let { message, verdict } = result;
+        const version = await this.versionRepository.getVersion(problemId, number);
+        if(version.validation?.id !== validationId) return; // a newer one was started
+
+        if(kind === 'outputs' && verdict === 'AC') {
+            const tests = await this.versionRepository.getTests(version.testsHash);
+            const latest = await this.versionRepository.getLatest(problemId);
+            const isDone = version.validation.results.some(({ verdict }) => verdict);
+            if(isDone) return;
+            if(latest.number !== number || outputs?.length !== tests.length) {
+                verdict = 'IE';
+                message = 'The problem was changed in the meantime, so its outputs were left alone. Try again.';
+            } else {
+                const generated = tests.map((test, i) => ({ ...test, output: outputs[i] }));
+                checkSize(generated);
+                // The version first: the panel stops asking once there is a result
+                await this.#addVersion({ _id: problemId }, latest, { actorId: version.validation.actorId, action: 'generate-outputs', tests: generated });
+                await this.versionRepository.saveValidationResult(problemId, validationId, { ...result, verdict, message });
+                return;
+            }
+        }
+        await this.versionRepository.saveValidationResult(problemId, validationId, { ...result, verdict, message });
+    }
+
+    /** Finds a problem that this user may edit, with its newest version. */
+    async #open(user, id, baseVersion) {
+        checkMayEdit(user);
+        const problem = await this.problemRepository.getProblem(id);
+        if(!hasPermission(user, 'problem:update:any') && (!problem.authorId || problem.authorId !== user.id)) {
+            throw new ForbiddenError('You can only change your own problems');
+        }
+        const latest = await this.versionRepository.getLatest(problem._id) ?? await this.#adopt(problem);
+        if(baseVersion !== undefined && baseVersion !== latest.number) {
+            throw new ConflictError('Somebody else changed this problem in the meantime. Load it again to go on.', { version: latest.number });
+        }
+        return { problem, latest };
+    }
+
+    /** The first version of a problem that was added by a script. */
+    async #adopt(problem) {
+        const isPublished = problem.status !== 'draft';
+        const plain = problem.toObject();
+        try {
+            await this.versionRepository.addVersion({
+                problemId: problem._id, number: 1, actorId: 'import', action: 'import', content: toContent(plain), tests: toTests(plain)
+            });
+        } catch(error) {
+            if(!(error instanceof ConflictError)) throw error; // otherwise another request was faster
+        }
+        await this.versionRepository.updateProblem(problem._id, { latestVersion: 1, ...(isPublished && { publishedVersion: 1 }) });
+        if(isPublished) problem.publishedVersion = 1;
+        return this.versionRepository.getLatest(problem._id);
+    }
+
+    async #change(user, problem, latest, action, { content, tests, before, after }) {
+        await this.audit({ actorId: user.id, action: `problem.${action}`, target: `problem:${problem.id}`, before, after, ip: user.ip });
+        await this.#addVersion(problem, latest, { actorId: user.id, action, content, tests });
+    }
+
+    async #addVersion(problem, latest, { actorId, action, content = latest.content, tests }) {
+        const number = latest.number + 1;
+        await this.versionRepository.addVersion({
+            problemId: problem._id, number, actorId, action, content,
+            tests: tests ?? await this.versionRepository.getTests(latest.testsHash),
+            // Still counts if only the text has changed
+            validation: latest.validation?.kind === 'check' ? { judgingHash: latest.judgingHash, value: latest.validation } : undefined
+        });
+        const { title, slug, difficulty, tags, description } = content;
+        // Nobody but its authors can see a problem before it is published, so the list can show the newest state
+        const isHidden = ['draft', 'review'].includes(problem.status);
+        await this.versionRepository.updateProblem(problem._id, { latestVersion: number, ...(isHidden && { title, slug, difficulty, tags, description }) });
+    }
+}
+
+function checkSize(tests) {
+    if(tests.length > MAX_TESTS) throw new BadRequestError(`There can be at most ${MAX_TESTS} tests`);
+    const bytes = tests.reduce((sum, { input, output }) => sum + Buffer.byteLength(input) + Buffer.byteLength(output), 0);
+    if(bytes > MAX_TESTS_BYTES) throw new BadRequestError(`The tests are larger than ${MAX_TESTS_BYTES / 1024 / 1024} MB`);
+}
+
+function at(tests, index) {
+    const test = tests[index];
+    if(!test) throw new BadRequestError('There is no such test');
+    return test;
+}
+
+/** Long texts don't belong in the audit log. The versions have them. */
+const describe = value => {
+    const text = typeof value === 'string' ? value : JSON.stringify(value);
+    return text.length > PREVIEW_LENGTH ? clip(text) : value;
+};
+
+const toValidation = ({ id, kind, startedAt, results }) => ({ id, kind, startedAt, results });
+const toPagination = (page, limit, total) => ({ page, limit, total, totalPages: Math.ceil(total / limit) });
+
+module.exports = AdminProblemService;

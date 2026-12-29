@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
+const { LISTED, READABLE } = require('../utils/problemState');
 const ProblemService = require('./problem.service');
 
 const PROGRESS = { solved: ['a'], attempted: ['b'] };
@@ -29,7 +30,10 @@ test('filters by progress together with other ids', async () => {
     const id = '0'.repeat(24);
     await service.getProblems({ progress: 'solved', ids: id }, { id: 'u' });
     await service.getProblems({ progress: 'todo' }, { id: 'u' });
-    assert.deepStrictEqual(filters, [{ _id: { $in: [id] }, $and: [{ _id: { $in: ['a'] } }] }, { $nor: [{ _id: { $in: ['a', 'b'] } }] }]);
+    assert.deepStrictEqual(filters, [
+        { $and: [READABLE, { _id: { $in: [id] }, $and: [{ _id: { $in: ['a'] } }] }] },
+        { $and: [LISTED, { $nor: [{ _id: { $in: ['a', 'b'] } }] }] }
+    ]);
     await assert.rejects(service.getProblems({ progress: 'todo' }), { statusCode: 401 });
 });
 

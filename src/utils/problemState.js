@@ -1,0 +1,50 @@
+const { ForbiddenError, hasPermission } = require('codedex-shared/server');
+
+const slugify = require('./slugify');
+
+/** Who can read a problem: everyone, once it was published. Archived ones stay, because submissions refer to them. */
+const LISTED = { status: 'published' };
+const READABLE = { $or: [LISTED, { status: 'archived', publishedVersion: { $exists: true } }] };
+const isReadable = ({ status, publishedVersion }) => status === 'published' || (status === 'archived' && publishedVersion !== undefined);
+
+/** At least their own problems. */
+function checkMayEdit(user) {
+    if(!hasPermission(user, 'problem:update:own') && !hasPermission(user, 'problem:update:any')) throw new ForbiddenError();
+}
+
+/** What the panel edits, from a problem that was added by a script. */
+function toContent(problem) {
+    const { _id, title, slug, difficulty, tags, description, editorial, checker, limits, codeStubs, solutions } = problem;
+    return {
+        title,
+        slug: slug ?? slugify(title) ?? `problem-${_id}`,
+        difficulty,
+        tags: (tags ?? []).filter(Boolean),
+        description,
+        editorial: editorial ?? '',
+        checker: checker ?? { type: 'exact' },
+        limits: limits ?? {},
+        codeStubs: (codeStubs ?? []).map(({ language, startSnippet = '', userSnippet = '', endSnippet = '' }) => ({ language, startSnippet, userSnippet, endSnippet })),
+        solutions: (solutions ?? []).map(({ language, code }) => ({ language, code }))
+    };
+}
+
+const toTests = problem => problem.testCases.map(({ input, output, isSample }) => ({ input, output, isSample: Boolean(isSample) }));
+
+/** What has to be done before a version can be published, in words for its author. */
+function findMissing({ content, testStats, validation }, enabledLanguages) {
+    const missing = [];
+    if(testStats.count === 0) missing.push('Add tests');
+    else if(testStats.samples === 0) missing.push('Mark at least one test as a sample');
+    const languages = content.codeStubs.map(({ language }) => language).filter(language => enabledLanguages.includes(language));
+    if(languages.length === 0) missing.push('Add the code for at least one language that is turned on');
+    const solved = languages.filter(language => content.solutions.some(solution => solution.language === language));
+    for(const language of languages) if(!solved.includes(language)) missing.push(`Add a reference solution in ${language}`);
+
+    const isAccepted = language => validation?.kind === 'check' && validation.results.some(result => result.language === language && result.verdict === 'AC');
+    const unchecked = solved.filter(language => !isAccepted(language));
+    if(testStats.count > 0 && unchecked.length > 0) missing.push(`Check the reference solutions: ${unchecked.join(', ')} not accepted yet`);
+    return missing;
+}
+
+module.exports = { checkMayEdit, findMissing, isReadable, LISTED, READABLE, toContent, toTests };

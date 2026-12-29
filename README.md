@@ -4,14 +4,16 @@ Stores the problems, with their starter code, driver code and test cases (Expres
 
 ## Run it
 
-You need Node.js 24 and MongoDB. To add or delete problems, also Redis and the [auth service](https://github.com/vdroid1331/codedex-auth-service).
+You need Node.js 24 and MongoDB. For the admin panel, also Redis, the other services and the [auth service](https://github.com/vdroid1331/codedex-auth-service).
 
     npm install
     cp .env.example .env
     npm run seed
     npm run dev
 
-Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator sign short-lived tokens with the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm test` and `npm run lint` check the code, and `GET /health` tells whether MongoDB can be reached.
+Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator sign short-lived tokens with the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm run lint` checks the code, and `GET /health` tells whether MongoDB can be reached. `npm test` skips the tests of the admin panel unless it gets a database **that it may empty**:
+
+    TEST_DB_URL=mongodb://127.0.0.1:27017/codedex_problems_test npm test
 
 ## Sample problems
 
@@ -41,13 +43,28 @@ evaluator keeps the tests until then.
 
 ## Permissions
 
-Everyone can read problems. The rest needs an access token in `Authorization: Bearer …`:
+Everyone can read published problems. Archived ones can still be opened, but aren't listed and take no code. Everything
+else is below `/api/v1/admin/problems` and needs an access token in `Authorization: Bearer …`:
 
-| Route | Permission |
+| Permission | Allows |
 |---|---|
-| `POST /api/v1/problems` | `problem:create`. The user becomes the author |
-| `PUT /api/v1/problems/:id` | `problem:update:any`, or `problem:update:own` for the author. Not implemented yet |
-| `DELETE /api/v1/problems/:id` | `problem:archive` |
+| `problem:create` | New problems. The user becomes the author |
+| `problem:update:own` | Changing them, and asking for a review |
+| `problem:update:any` | The same for problems of others |
+| `problem:publish` | Publishing a version |
+| `problem:archive` | Archiving. Nothing is ever deleted, because submissions refer to problems |
+
+## Changing problems
+
+- **Versions:** each change makes a new version, and old ones never change. Users see the published one until another is
+  published. Restoring an old version makes a new one with its contents.
+- **Changes at the same time:** a change names the version it started from in `baseVersion`. If there is a newer one, the
+  answer is 409, so nobody overwrites the work of others.
+- **Checks:** `POST /:id/check` lets the evaluator run the reference solutions. A version can only be published once they
+  were accepted in every language. Changing only the text keeps that result.
+- **Tests:** one by one, or as a ZIP with `1.in` and `1.out` (or `1.ans`), `2.in` and so on. "sample" in a name makes a test
+  visible to users. All tests of a problem can have 10 MB. `POST /:id/outputs` fills in the outputs with a reference solution.
+- Every change is written to the audit log of the auth service first, and doesn't happen if that fails.
 
 ## Listing problems
 

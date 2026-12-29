@@ -1,5 +1,3 @@
-const { NotImplementedError } = require('codedex-shared/server');
-
 const { fetchProgress } = require('../apis/submissionApi');
 const { ProblemService } = require('../services');
 const { ProblemRepository } = require('../repositories');
@@ -9,20 +7,6 @@ const problemService = new ProblemService(new ProblemRepository(), fetchProgress
 
 function pingProblemController(req, res) {
     return res.json({message: 'Problem controller is up'});
-}
-
-async function addProblem(req, res, next) {
-    try {
-        const newproblem = await problemService.createProblem(req.body, req.user.id);
-        return res.status(StatusCodes.CREATED).json({
-            success: true,
-            message: 'Successfully created a new problem',
-            error: {},
-            data: newproblem
-        })
-    } catch(error) {
-        next(error);
-    }
 }
 
 async function getProblem(req, res, next) {
@@ -110,40 +94,13 @@ async function getTags(req, res, next) {
     }
 }
 
-async function deleteProblem(req, res, next) {
-    try {
-        const deletedProblem = await problemService.deleteProblem(req.params.id);
-        return res.status(StatusCodes.OK).json({
-            success: true,
-            message: 'Successfully deleted the problem',
-            error: {},
-            data: deletedProblem
-        });
-    } catch(error) {
-        next(error);
-    }
-}
-
-async function updateProblem(req, res, next) {
-    try {
-        await problemService.checkCanUpdate(req.user, req.params.id);
-        // nothing implemented
-        throw new NotImplementedError('Updating a problem');
-    } catch(error) {
-        next(error);
-    }
-}
-
 module.exports = {
-    addProblem,
     getProblem,
     getProblemForSubmission,
     getJudgingData,
     getProblems,
     getTags,
     getSolvedCounts,
-    deleteProblem,
-    updateProblem,
     pingProblemController
 }
 
