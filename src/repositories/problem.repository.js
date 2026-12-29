@@ -21,6 +21,11 @@ class ProblemRepository {
         return { problems, total };
     }
 
+    /** Those of these ids that match, in no particular order. */
+    async getSummaries(ids, filter) {
+        return Problem.find({ $and: [{ _id: { $in: ids } }, filter] }).select('title slug difficulty').lean();
+    }
+
     /** For example { easy: 3, hard: 1 }. Of all problems, or of those with these ids. */
     async countByDifficulty(ids) {
         // Unlike find, aggregate doesn't turn text into ids

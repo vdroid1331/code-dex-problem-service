@@ -6,7 +6,7 @@ const MAX_IDS = 100;
 
 /**
  * Turns ?search=, ?difficulty=, ?tag= and ?ids= into a MongoDB filter. Empty ones are ignored.
- * `progress` depends on the user, so it is only checked here.
+ * `progress` and `bookmarked` depend on the user, so they are only checked here.
  */
 function parseFilter(query) {
     const search = parseText('search', query.search);
@@ -23,6 +23,7 @@ function parseFilter(query) {
 
     const filter = {};
     if(progress) filter.progress = progress;
+    if(query.bookmarked === 'true') filter.bookmarked = true;
     if(query.ids) filter._id = { $in: parseIds(query.ids) };
     if(search) filter.title = { $regex: escapeRegex(search), $options: 'i' };
     if(difficulty) filter.difficulty = difficulty;
@@ -50,3 +51,5 @@ function parseText(name, value = '') {
 const escapeRegex = (text) => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 
 module.exports = parseFilter;
+module.exports.parseText = parseText;
+module.exports.escapeRegex = escapeRegex;

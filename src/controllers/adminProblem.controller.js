@@ -10,6 +10,7 @@ const { AUTH_SERVICE_URL, INTERNAL_API_KEY } = require('../config/server.config'
 const addValidationJobs = require('../queues/validationQueue');
 const { ProblemRepository, ProblemVersionRepository } = require('../repositories');
 const { AdminProblemService } = require('../services');
+const { answer, userOf } = require('../utils/answer');
 const readTestZip = require('../utils/testZip');
 
 const service = new AdminProblemService({
@@ -19,18 +20,6 @@ const service = new AdminProblemService({
     addValidationJobs,
     readSettings: createSettingsReader(redis)
 });
-
-/** Answers with what `action` returns: the data, or { data, pagination }. */
-const answer = (action, status = 200) => async (req, res, next) => {
-    try {
-        const { data, pagination } = await action(req);
-        res.status(status).json({ success: true, message: 'Done', error: {}, data: data ?? {}, ...(pagination && { pagination }) });
-    } catch(error) {
-        next(error);
-    }
-};
-
-const userOf = req => ({ ...req.user, ip: req.ip });
 
 function toNumber(name, text) {
     if(!/^\d{1,9}$/.test(text)) throw new BadRequestError(`${name} has to be a number`);

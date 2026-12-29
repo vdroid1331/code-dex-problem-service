@@ -1,9 +1,9 @@
 const { fetchProgress } = require('../apis/submissionApi');
 const { ProblemService } = require('../services');
-const { ProblemRepository } = require('../repositories');
+const { MyProblemRepository, ProblemRepository } = require('../repositories');
 const { StatusCodes } = require('http-status-codes');
 
-const problemService = new ProblemService(new ProblemRepository(), fetchProgress);
+const problemService = new ProblemService(new ProblemRepository(), fetchProgress, userId => new MyProblemRepository().getBookmarks(userId));
 
 function pingProblemController(req, res) {
     return res.json({message: 'Problem controller is up'});

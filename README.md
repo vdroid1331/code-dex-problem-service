@@ -11,7 +11,7 @@ You need Node.js 24 and MongoDB. For the admin panel, also Redis, the other serv
     npm run seed
     npm run dev
 
-Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator sign short-lived tokens with the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm run lint` checks the code, and `GET /health` tells whether MongoDB can be reached. `npm test` skips the tests of the admin panel unless it gets a database **that it may empty**:
+Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evaluator sign short-lived tokens with the same key to read driver code and hidden tests from `/internal`, which the gateway doesn't expose. `npm run lint` checks the code, and `GET /health` tells whether MongoDB can be reached. `npm test` skips the tests that need MongoDB unless it gets a database **that it may empty**:
 
     TEST_DB_URL=mongodb://127.0.0.1:27017/codedex_problems_test npm test
 
@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 13 problems in `scripts/problems`. `seed:check` submits their reference solutions in
+`seed` adds the 13 problems in `scripts/problems`, and a study plan with all of them. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -78,12 +78,31 @@ These narrow the list, and can be combined:
 - `tag`: one of the tags from `GET /api/v1/problems/tags`
 - `ids`: up to 100 ids, separated by commas
 - `progress`: `solved`, `attempted` or `todo`. Needs an access token
+- `bookmarked`: `true` for the user's bookmarks. Needs an access token
 
 With an access token, each problem also has the user's `progress`. It comes from the submission service. Without that service the list still works, but has no `progress`.
 
 `GET /api/v1/problems/solved-counts/:userId` returns how many problems of each difficulty there are, and how many the user has solved.
 
 `GET /api/v1/problems/:id` takes an id or a slug, such as `two-sum`. It returns everything about one problem, except its hidden tests.
+
+## Practicing
+
+Below `/api/v1`. What a user keeps is only for them:
+
+| Route | What it does |
+|---|---|
+| `GET /daily` | The problem of the day, the same for everyone, from midnight to midnight UTC |
+| `GET /my-problems/:id`, `PUT /my-problems/:id/note`, `/bookmark` | The user's note and bookmark for a problem |
+| `GET /my-notes` | Problems with notes, the last changed first, in pages |
+| `GET /lists` | Lists in pages. `kind` is `curated`, `public` or `mine`, and `search` looks at titles. With `problemId`, each says whether it has that problem |
+| `POST /lists`, `GET`, `PUT`, `DELETE /lists/:id` | One list, with its problems in pages |
+| `PUT`, `DELETE /lists/:id/problems/:problemId` | Adds or removes one problem |
+| `PUT /lists/:id/curated` | Recommends a public list. Needs `problem:publish` |
+| `PUT /lists/:id/hidden` | Hides a public list. Needs `discussion:moderate` |
+
+- **Daily problem:** the first request of a day picks the one that wasn't used for the longest time. If two requests come at once, the date as a unique id lets only one of them win.
+- **Lists:** items can have a section, such as "Week 1", which makes a list a study plan. A private list answers 404 to others. If its owner changes a recommended list, it has to be recommended again. What admins and moderators do with lists is written to the audit log.
 
 Images in a `description` that are saved in `data/images` have addresses like `/images/two-sum-1.png`,
 which are on this service.

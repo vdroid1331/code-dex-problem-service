@@ -13,30 +13,29 @@ const OBJECT_ID = /^[0-9a-f]{24}$/i;
 
 class ProblemService {
 
-    constructor(problemRepository, fetchProgress) {
+    constructor(problemRepository, fetchProgress, getBookmarks) {
         this.problemRepository = problemRepository;
         this.fetchProgress = fetchProgress;
+        this.getBookmarks = getBookmarks;
     }
 
     /** For users, not guests, each problem has their progress, and they can filter by it. */
     async getProblems(query, user) {
         const { page, limit } = parsePagination(query);
-        const { progress: wanted, ...filter } = parseFilter(query);
+        const { progress: wanted, bookmarked, ...filter } = parseFilter(query);
         if(wanted && !user) throw new UnauthorizedError('Please log in to filter by your progress');
+        if(bookmarked && !user) throw new UnauthorizedError('Please log in to see your bookmarks');
 
         const progress = user && await this.#getProgress(user.id, Boolean(wanted));
         if(wanted === 'todo') filter.$nor = [{ _id: { $in: [...progress.solved, ...progress.attempted] } }];
         else if(wanted) filter.$and = [{ _id: { $in: [...progress[wanted]] } }];
 
+        if(bookmarked) filter.$or = [{ _id: { $in: await this.getBookmarks(user.id) } }];
+
         // Asked for by id, archived ones are there too: they are in lists of submissions
         const visible = { $and: [filter._id ? READABLE : LISTED, filter] };
         const { problems, total } = await this.problemRepository.getProblems(visible, { skip: (page - 1) * limit, limit });
-        if(progress) {
-            for(const problem of problems) {
-                const id = String(problem._id);
-                problem.progress = progress.solved.has(id) ? 'solved' : progress.attempted.has(id) ? 'attempted' : 'todo';
-            }
-        }
+        if(progress) mark(problems, progress);
         return { problems, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
     }
 
@@ -48,6 +47,19 @@ class ProblemService {
         } catch(error) {
             if(isNeeded) throw error;
         }
+    }
+
+    /** The same for problems from elsewhere, such as a list. Without the submission service, they have no progress. */
+    async addProgress(problems, user) {
+        const progress = user && problems.length > 0 && await this.#getProgress(user.id, false);
+        if(progress) mark(problems, progress);
+        return problems;
+    }
+
+    /** Problems that users can read, by their id. */
+    async getSummaries(ids) {
+        const problems = await this.problemRepository.getSummaries(ids, READABLE);
+        return new Map(problems.map(problem => [String(problem._id), problem]));
     }
 
     /** For each difficulty, how many problems there are and how many of them the user has solved. */
@@ -92,6 +104,13 @@ class ProblemService {
     /** Includes the hidden test cases. Only for the evaluator, which keeps them until the version changes. */
     async getJudgingData(problemId) {
         return toJudgingData(await this.problemRepository.getProblem(problemId));
+    }
+}
+
+function mark(problems, { solved, attempted }) {
+    for(const problem of problems) {
+        const id = String(problem._id);
+        problem.progress = solved.has(id) ? 'solved' : attempted.has(id) ? 'attempted' : 'todo';
     }
 }
 
