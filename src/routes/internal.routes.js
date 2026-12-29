@@ -18,6 +18,10 @@ internalRouter.get('/problems/:id/judging', problemController.getJudgingData);
 // For the AI service, which checks who may see it
 internalRouter.get('/problems/:id/source', adminProblemController.getSource);
 
+// The AI service asks for the first, and sends the second
+internalRouter.get('/embeddings/missing', problemController.getMissingEmbeddings);
+internalRouter.post('/embeddings', express.json({ limit: '4mb' }), problemController.saveEmbeddings);
+
 // How the evaluator runs reference solutions. It can send back 10 MB of outputs, which are longer as JSON
 internalRouter.get('/problems/:id/versions/:version/validation', adminProblemController.getValidationData);
 internalRouter.post('/problems/:id/versions/:version/validation', express.json({ limit: '64mb' }), adminProblemController.saveValidationResult);

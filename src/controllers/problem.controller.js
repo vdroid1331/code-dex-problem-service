@@ -1,13 +1,14 @@
-const { pickProblemsSchema, publishReservedSchema } = require('codedex-shared/contracts');
+const { pickProblemsSchema, publishReservedSchema, saveEmbeddingsSchema } = require('codedex-shared/contracts');
 const { parseBody } = require('codedex-shared/server');
 
 const { fetchProgress } = require('../apis/submissionApi');
-const { ProblemService } = require('../services');
-const { MyProblemRepository, ProblemRepository } = require('../repositories');
+const { ProblemService, SimilarProblemService } = require('../services');
+const { EmbeddingRepository, MyProblemRepository, ProblemRepository } = require('../repositories');
 const { StatusCodes } = require('http-status-codes');
 const { answer } = require('../utils/answer');
 
 const problemService = new ProblemService(new ProblemRepository(), fetchProgress, userId => new MyProblemRepository().getBookmarks(userId));
+const similarProblemService = new SimilarProblemService({ embeddingRepository: new EmbeddingRepository(), problemService });
 
 function pingProblemController(req, res) {
     return res.json({message: 'Problem controller is up'});
@@ -102,6 +103,9 @@ const getCompanies = answer(async () => ({ data: await problemService.getCompani
 const getCompaniesOf = answer(async req => ({ data: await problemService.getCompaniesOf(req.user, req.params.id) }));
 const pick = answer(async req => ({ data: await problemService.pick(parseBody(pickProblemsSchema, req.body)) }));
 const getContestProblem = answer(async req => ({ data: await problemService.getContestProblem(req.params.id) }));
+const getSimilar = answer(async req => ({ data: await similarProblemService.getSimilar(req.params.id, req.user) }));
+const getMissingEmbeddings = answer(async req => ({ data: await similarProblemService.getMissing(String(req.query.model)) }));
+const saveEmbeddings = answer(req => similarProblemService.save(parseBody(saveEmbeddingsSchema, req.body)));
 const publishReserved = answer(req => {
     const { ids } = parseBody(publishReservedSchema, req.body);
     return problemService.publishReserved(ids);
@@ -112,6 +116,9 @@ module.exports = {
     getCompaniesOf,
     pick,
     getContestProblem,
+    getSimilar,
+    getMissingEmbeddings,
+    saveEmbeddings,
     publishReserved,
     getProblem,
     getProblemForSubmission,
