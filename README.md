@@ -113,7 +113,7 @@ With an access token, each problem also has the user's `progress`. It comes from
 
 `GET /api/v1/problems/:id` takes an id or a slug, such as `two-sum`. It returns everything about one problem, except its hidden tests. `hasCompanies` says whether companies ask it, and with `premium:use`, `GET /api/v1/problems/:id/companies` says which. Those of the sample problems are made up.
 
-`POST /internal/problems/pick` chooses random problems for the interviews of the submission service. Solved ones are only taken if there are too few others.
+`POST /internal/problems/pick` chooses random problems for the interviews of the submission service. Solved ones are only taken if there are too few others. `GET /internal/problems/:id/public` is what the AI service gets: only what every user can see.
 
 ## Practicing
 
