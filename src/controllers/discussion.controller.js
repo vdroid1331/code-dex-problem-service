@@ -6,16 +6,17 @@ const { createAuditor, parseBody } = require('codedex-shared/server');
 const { fetchProgress } = require('../apis/submissionApi');
 const logger = require('../config/logger');
 const { AUTH_SERVICE_URL, INTERNAL_API_KEY } = require('../config/server.config');
+const notify = require('../queues/notificationQueue');
 const { DiscussionRepository, ModerationRepository, ProblemRepository } = require('../repositories');
 const { DiscussionService, ModerationService, ProblemService } = require('../services');
 const { answer, userOf } = require('../utils/answer');
 
 const discussionRepository = new DiscussionRepository();
 const discussions = new DiscussionService({
-    discussionRepository, fetchProgress, problemService: new ProblemService(new ProblemRepository(), fetchProgress)
+    discussionRepository, fetchProgress, notify, problemService: new ProblemService(new ProblemRepository(), fetchProgress)
 });
 const moderation = new ModerationService({
-    moderationRepository: new ModerationRepository(), discussionRepository, discussionService: discussions,
+    moderationRepository: new ModerationRepository(), discussionRepository, discussionService: discussions, notify,
     audit: createAuditor({ url: AUTH_SERVICE_URL, key: INTERNAL_API_KEY, logger })
 });
 

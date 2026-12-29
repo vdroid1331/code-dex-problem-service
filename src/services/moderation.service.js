@@ -9,11 +9,12 @@ const ABOUT_LENGTH = 100;
 /** Reports from users, and what moderators do about them. */
 class ModerationService {
 
-    constructor({ moderationRepository, discussionRepository, discussionService, audit }) {
+    constructor({ moderationRepository, discussionRepository, discussionService, audit, notify }) {
         this.moderationRepository = moderationRepository;
         this.discussionRepository = discussionRepository;
         this.discussionService = discussionService;
         this.audit = audit;
+        this.notify = notify;
     }
 
     async report(user, type, id, { reason, text }) {
@@ -37,7 +38,7 @@ class ModerationService {
         checkPermissions(user, 'discussion:moderate');
         const reported = OBJECT_ID.test(id) ? await this.moderationRepository.getCase(id) : null;
         if(!reported) throw new NotFoundError('Report', id);
-        const { type, authorId, authorName, title, body, status } = reported;
+        const { type, authorId, authorName, status } = reported;
         if(authorId === user.id) throw new ForbiddenError('Somebody else has to decide about what you wrote');
         if(status === 'closed') throw new ConflictError('Somebody has already decided about this');
 
@@ -48,7 +49,8 @@ class ModerationService {
         if(decision === 'hide') await this.discussionRepository.update(type, id, { isHidden: true }); // if it still exists
         const closed = await this.moderationRepository.closeCase(id, { decision, ...(warning && { warning }), decidedBy: user.username ?? user.id });
         if(!closed) throw new ConflictError('Somebody has already decided about this');
-        if(warning) await this.moderationRepository.addWarning({ userId: authorId, text: warning, about: (title ?? body).slice(0, ABOUT_LENGTH) });
+        if(warning) await this.moderationRepository.addWarning({ userId: authorId, text: warning, about: toAbout(reported) });
+        if(decision === 'hide' || warning) this.#tell(reported, decision === 'hide' ? 'hidden' : 'warned');
         return toCase(closed);
     }
 
@@ -62,6 +64,11 @@ class ModerationService {
             before: { isHidden: target.isHidden }, after: { isHidden, authorId: target.authorId, authorName: target.authorName }, ip: user.ip
         });
         await this.discussionRepository.update(type, id, { isHidden });
+        if(target.isHidden !== isHidden) this.#tell({ ...target, type }, isHidden ? 'hidden' : 'shown');
+    }
+
+    #tell({ _id, type, postId = _id, authorId, ...text }, action) {
+        this.notify(authorId, { kind: 'moderation', action, type, postId: String(postId), about: toAbout(text) });
     }
 
     /** Those the user has not confirmed yet, the oldest first. */
@@ -78,6 +85,8 @@ class ModerationService {
         if(!OBJECT_ID.test(id) || !await this.moderationRepository.markWarningSeen(user.id, id)) throw new NotFoundError('Warning', id);
     }
 }
+
+const toAbout = ({ title, body }) => (title ?? body).slice(0, ABOUT_LENGTH);
 
 function toCase({ _id, type, postId, authorId, authorName, title, body, status, count, reports, reportedAt, decision, warning, decidedBy, decidedAt }) {
     return {

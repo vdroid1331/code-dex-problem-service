@@ -15,10 +15,11 @@ const NAMES = { post: 'Post', comment: 'Comment' };
 /** What users write to each other: posts, comments and votes. */
 class DiscussionService {
 
-    constructor({ discussionRepository, problemService, fetchProgress }) {
+    constructor({ discussionRepository, problemService, fetchProgress, notify }) {
         this.discussionRepository = discussionRepository;
         this.problemService = problemService;
         this.fetchProgress = fetchProgress;
+        this.notify = notify;
     }
 
     async listPosts(user, query) {
@@ -84,17 +85,26 @@ class DiscussionService {
     }
 
     async createComment(user, postId, { body, parentId }) {
-        await this.read(user, 'post', postId);
-        let answered;
+        const post = await this.read(user, 'post', postId);
+        let answered, parent;
         if(parentId) {
-            const parent = await this.read(user, 'comment', parentId);
+            parent = await this.read(user, 'comment', parentId);
             if(String(parent.postId) !== postId) throw new NotFoundError('Comment', parentId);
             answered = parent.parentId ?? parent._id;
         }
         await this.#checkSpeed(user, 'comment');
         const comment = await this.discussionRepository.createComment({ postId, parentId: answered, body, authorId: user.id, authorName: nameOf(user) });
         if(!comment) throw new NotFoundError('Comment', parentId ?? postId);
+        this.#tellAbout(comment, post, parent);
         return toComment(comment, user, 0);
+    }
+
+    /** A reply is only for the one it answers. */
+    #tellAbout({ authorId, authorName }, post, parent) {
+        const recipient = (parent ?? post).authorId;
+        // Somebody else can't read what is below a hidden post
+        if(recipient === authorId || (post.isHidden && recipient !== post.authorId)) return;
+        this.notify(recipient, { kind: parent ? 'reply' : 'comment', postId: String(post._id), title: post.title, by: authorName });
     }
 
     async saveComment(user, id, { body }) {
