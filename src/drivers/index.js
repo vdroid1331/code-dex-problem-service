@@ -10,7 +10,7 @@ const { LANGUAGES, signatureSchema } = require('codedex-shared/contracts');
 const { JAVASCRIPT, TYPESCRIPT } = require('./javascript');
 const { fromTypeName, parseSignature, toTypeName } = require('./signature');
 
-const drivers = { CPP: require('./cpp'), JAVA: require('./java'), PYTHON: require('./python'), JAVASCRIPT, TYPESCRIPT, C: require('./c') };
+const drivers = { CPP: require('./cpp'), JAVA: require('./java'), PYTHON: require('./python'), JAVASCRIPT, TYPESCRIPT, C: require('./c'), GO: require('./go') };
 
 /** For every language. The signature is one of codedex-shared. */
 function generateCode({ name, params, returns, sortAnswer }) {
