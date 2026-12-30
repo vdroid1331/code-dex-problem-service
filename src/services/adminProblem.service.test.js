@@ -72,6 +72,20 @@ test('the admin panel for problems', { skip: !url && 'set TEST_DB_URL' }, async 
         assert.strictEqual((await prepare()).content.signature, undefined); // its code was written by hand
     });
 
+    await t.test('every problem gets a number of its own, also older ones', async () => {
+        const versionRepository = new ProblemVersionRepository();
+        const add = fields => Problem.create({ title: 'Old', description: 'Old', ...fields });
+        const [lower, sample, old] = [await add({ number: 4150 }), await add({}), await add({ authorId: SETTER.id })];
+        await Promise.all(['One', 'Two', 'Three'].map(title => service.create(SETTER, { title })));
+        await versionRepository.addMissingNumbers();
+        await versionRepository.addMissingNumbers();
+
+        const numbers = await Problem.distinct('number');
+        assert.deepStrictEqual(numbers, [4150, 20001, 20002, 20003, 20004]);
+        assert.strictEqual((await Problem.findById(old.id)).number, 20004);
+        assert.deepStrictEqual([(await Problem.findById(lower.id)).number, (await Problem.findById(sample.id)).number], [4150, undefined]); // `npm run seed` has its number
+    });
+
     await t.test('from a draft to a published problem, with everything recorded', async () => {
         let problem = await prepare();
         assert.deepStrictEqual(problem.missing, ['Check the reference solutions: Python not accepted yet']);

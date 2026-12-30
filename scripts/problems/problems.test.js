@@ -18,6 +18,12 @@ test('every seeded problem is valid and complete', async () => {
     }
 });
 
+test('every seeded problem has a number of its own', () => {
+    const numbers = problems.map(({ problem }) => problem.number);
+    assert.ok(numbers.every(number => number === 53 || (number > 10000 && number < 20001)));
+    assert.strictEqual(new Set(numbers).size, problems.length);
+});
+
 test('the study plans only name problems that exist, each once', () => {
     const known = new Set(problems.map(({ problem }) => problem.slug));
     for(const { sections } of studyPlans) {

@@ -28,7 +28,7 @@ class ProblemRepository {
         ]);
     }
 
-    /** By number, after those without one. Only what a list shows. Statements, stubs and tests come with getProblem. */
+    /** By number. Only what a list shows. Statements, stubs and tests come with getProblem. */
     async getProblems(filter, { skip, limit }) {
         const [problems, total] = await Promise.all([
             Problem.find(filter).select('number title slug difficulty').sort({ number: 1, _id: 1 }).skip(skip).limit(limit).lean(),

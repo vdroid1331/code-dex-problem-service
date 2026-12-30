@@ -18,6 +18,7 @@ const definitions = require('./definitions');
 const go = require('./go');
 const javascript = require('./javascript');
 const maximumSubarray = require('./maximumSubarray');
+const numbers = require('./numbers');
 const sql = require('./sql');
 
 const SAMPLES = 2;
@@ -85,4 +86,7 @@ const stubOf = language => problem.codeStubs.find(stub => stub.language === lang
 const coding = [addLanguages({ problem, solutions }, parseSignature(stubOf('CPP'), stubOf('JAVA'))), ...definitions.map(build)];
 for(const { problem } of coding) problem.companies = companies[problem.slug] ?? [];
 
-module.exports = [...coding, ...sql];
+const all = [...coding, ...sql];
+for(const { problem } of all) problem.number = numbers[problem.slug];
+
+module.exports = all;

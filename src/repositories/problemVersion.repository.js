@@ -7,9 +7,23 @@ const { Problem, ProblemVersion, TestSet } = require('../models');
 
 const DUPLICATE_KEY = 11000; // MongoDB's code for breaking a unique index
 
+/** Of problems from the admin panel. LeetCode's and those of our samples are lower. */
+const FIRST_NUMBER = 20001;
+
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 
 const slugTaken = slug => new BadRequestError(`Another problem already has the slug ${slug}`, { field: 'slug' });
+
+/** Calls `save` with the next free number, and again if somebody else took it in the meantime. */
+async function withNextNumber(save, attempts = 5) {
+    const last = await Problem.findOne({ number: { $gte: FIRST_NUMBER } }).sort({ number: -1 }).select('number').lean();
+    try {
+        return await save(last ? last.number + 1 : FIRST_NUMBER);
+    } catch(error) {
+        if(error.code !== DUPLICATE_KEY || !error.keyPattern?.number || attempts === 1) throw error;
+        return withNextNumber(save, attempts - 1);
+    }
+}
 
 class ProblemVersionRepository {
 
@@ -32,10 +46,18 @@ class ProblemVersionRepository {
 
     async createProblem(id, { title, slug, difficulty, description, tags }, authorId) {
         try {
-            return await Problem.create({ _id: id, title, slug, difficulty, description, tags, authorId, status: 'draft' });
+            return await withNextNumber(number => Problem.create({ _id: id, number, title, slug, difficulty, description, tags, authorId, status: 'draft' }));
         } catch(error) {
-            if(error.code === DUPLICATE_KEY) throw slugTaken(slug);
+            if(error.code === DUPLICATE_KEY && error.keyPattern?.slug) throw slugTaken(slug);
             throw error;
+        }
+    }
+
+    /** For problems from the admin panel that are older than their numbers. */
+    async addMissingNumbers() {
+        const problems = await Problem.find({ number: { $exists: false }, authorId: { $type: 'string' } }).select('_id').sort({ _id: 1 }).lean();
+        for(const { _id } of problems) {
+            await withNextNumber(number => Problem.updateOne({ _id, number: { $exists: false } }, { number }, { timestamps: false }));
         }
     }
 
