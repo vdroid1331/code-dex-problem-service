@@ -48,3 +48,15 @@ course-schedule-ii
 alien-dictionary
 sort-items-by-groups-respecting-dependencies
 largest-color-value-in-a-directed-graph
+
+## Dijkstra's
+cheapest-flights-within-k-stops
+path-with-maximum-probability
+the-maze-ii
+the-maze-iii
+
+## Minimum Spanning Tree
+connecting-cities-with-minimum-cost
+min-cost-to-connect-all-points
+optimize-water-distribution-in-a-village
+find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree
