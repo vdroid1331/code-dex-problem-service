@@ -18,7 +18,9 @@ converting again, this gives problems that were imported before their new tests 
 
 They keep their ids, so submissions, lists and comments stay. Problems that were changed in the
 admin panel are left alone. Every problem has its number on LeetCode. Those that were imported before
-numbers existed get theirs each time this runs, also without `--update`.
+numbers existed get theirs each time this runs, also without `--update`. Those from before problems had a status get one, too.
+
+To write to MongoDB Atlas, see the [README of codedex-infra](https://github.com/vdroid1331/codedex-infra#mongodb-atlas).
 
 ## Images
 
