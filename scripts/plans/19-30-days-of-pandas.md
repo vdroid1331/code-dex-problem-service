@@ -1,44 +1,47 @@
 # 30 Days of Pandas
-One problem a day: filtering, strings, statistics, grouping and joining. After the study plan of LeetCode.
+Filtering, strings, statistics, grouping and joining, in 33 problems. After the study plan of LeetCode.
 
 ## Data Filtering
-article-views-i
+big-countries
 recyclable-and-low-fat-products
 customers-who-never-order
-big-countries
+article-views-i
 
 ## String Methods
-find-users-with-valid-e-mails
-patients-with-a-condition
-fix-names-in-a-table
 invalid-tweets
 calculate-special-bonus
+fix-names-in-a-table
+find-users-with-valid-e-mails
+patients-with-a-condition
+count-occurrences-in-text
 
 ## Data Manipulation
-second-highest-salary
 nth-highest-salary
-rank-scores
-rearrange-products-table
+second-highest-salary
 department-highest-salary
+rank-scores
 delete-duplicate-emails
+rearrange-products-table
 
 ## Statistics
+the-number-of-rich-customers
 immediate-food-delivery-i
 count-salary-categories
-the-number-of-rich-customers
+ads-performance
 
 ## Data Aggregation
+find-total-time-spent-by-each-employee
+game-play-analysis-i
+number-of-unique-subjects-taught-by-each-teacher
+classes-with-at-least-5-students
+customer-placing-the-largest-number-of-orders
 group-sold-products-by-the-date
 daily-leads-and-partners
-find-total-time-spent-by-each-employee
-number-of-unique-subjects-taught-by-each-teacher
-game-play-analysis-i
-customer-placing-the-largest-number-of-orders
-classes-with-at-least-5-students
 
 ## Data Integration
 actors-and-directors-who-cooperated-at-least-three-times
-students-and-examinations
 replace-employee-id-with-the-unique-identifier
+students-and-examinations
 managers-with-at-least-5-direct-reports
 sales-person
+accepted-candidates-from-the-interviews
