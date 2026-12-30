@@ -135,7 +135,9 @@ class ProblemListService {
             list: {
                 ...toSummary(list), count: total, version: list.version, isOwn: isOwner(user, list), mayEdit: mayEdit(user, list),
                 ...(problems[0]?.progress && { solved: problems.filter(({ progress }) => progress === 'solved').length }),
-                problems: problems.slice((page - 1) * limit, page * limit)
+                problems: problems.slice((page - 1) * limit, page * limit),
+                sections: toSections(problems),
+                ...(list.missing?.length > 0 && { missing: list.missing })
             },
             pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
         };
@@ -145,6 +147,21 @@ class ProblemListService {
 const isOwner = (user, { ownerId }) => user !== undefined && ownerId === user.id;
 /** Recommended lists belong to everyone who may publish problems. */
 const mayEdit = (user, list) => isOwner(user, list) || (user !== undefined && list.isCurated && hasPermission(user, 'problem:publish'));
+
+/** Problems next to each other with the same section belong together. */
+function toSections(problems) {
+    if(!problems.some(({ section }) => section)) return [];
+    const sections = [];
+    problems.forEach(({ section, progress }, start) => {
+        if(start === 0 || sections.at(-1).name !== section) {
+            sections.push({ ...(section && { name: section }), start, count: 0, ...(progress && { solved: 0 }) });
+        }
+        const last = sections.at(-1);
+        last.count++;
+        if(progress === 'solved') last.solved++;
+    });
+    return sections;
+}
 
 const toSaved = ({ title, description, isPublic, version }, items) =>
     ({ title, description, isPublic, baseVersion: version, items: items.map(item => ({ ...item, problemId: String(item.problemId) })) });

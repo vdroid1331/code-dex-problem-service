@@ -12,6 +12,8 @@ const problemListSchema = new mongoose.Schema({
     // By a moderator
     isHidden: { type: Boolean, default: false },
     items: [{ _id: false, problemId: { type: mongoose.Schema.Types.ObjectId, required: true }, section: String }],
+    // Slugs on LeetCode of what a plan in scripts/plans has, but CodeDex doesn't
+    missing: { type: [{ _id: false, slug: String, section: String }], default: undefined },
     // Goes up with every change, so that nobody overwrites a newer one
     version: { type: Number, default: 1 }
 }, { timestamps: true });

@@ -22,6 +22,7 @@ const lists = new ProblemListService({
 
 module.exports = {
     getDaily: answer(async req => ({ data: await daily.getToday(req.user) })),
+    getDailyOf: answer(async req => ({ data: { problemId: await daily.getIdOf(req.params.date) } })),
 
     listNotes: answer(async req => {
         const { notes, pagination } = await mine.listNotes(req.user, req.query);

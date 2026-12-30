@@ -1,6 +1,6 @@
 // Adds the converted problems to the database in ATLAS_DB_URL. Problems whose title
 // or slug is already there are left alone, so this is safe to run again. With --update, those that
-// were imported before get the tests and languages of the file, and keep their ids.
+// were imported before get the tests and languages of the file, and keep their ids. Then come the plans in scripts/plans.
 // Usage: npm run seed:leetcode -- [--update] [--limit 50] [--difficulty easy] [--dry-run]
 const fs = require('fs');
 const path = require('path');
@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 
 const { ATLAS_DB_URL } = require('../../src/config/server.config');
 const { Problem, ProblemVersion } = require('../../src/models');
+const { seedPlans } = require('../plans/seedPlans');
 const sanitizeMarkdownContent = require('../../src/utils/markdownSanitizer');
 
 const FILE = path.join(__dirname, '../../data/leetcode.json');
@@ -42,6 +43,7 @@ async function seed() {
     await Problem.insertMany(added);
     console.log(`Added ${added.length} problems to ${target}, ${problems.length - added.length} were already there`);
     if(options.update) await update(problems.filter(problem => !added.includes(problem)));
+    await seedPlans();
     await mongoose.disconnect();
 }
 

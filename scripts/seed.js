@@ -1,4 +1,4 @@
-// Adds the problems and the study plans in scripts/problems to the database in ATLAS_DB_URL.
+// Adds the problems and the study plans in scripts/problems, and the plans in scripts/plans, to the database in ATLAS_DB_URL.
 // Usage: npm run seed [-- --only-new]
 // Problems that are already there are updated. With --only-new, only if they lack a language or their companies.
 const mongoose = require('mongoose');
@@ -6,6 +6,7 @@ const mongoose = require('mongoose');
 const { ATLAS_DB_URL } = require('../src/config/server.config');
 const { Problem, ProblemList, ProblemVersion } = require('../src/models');
 const sanitizeMarkdownContent = require('../src/utils/markdownSanitizer');
+const { seedPlans } = require('./plans/seedPlans');
 const problems = require('./problems');
 const studyPlans = require('./problems/studyPlan');
 
@@ -38,6 +39,7 @@ async function seed() {
         console.log(`Seeded "${title}" with id ${saved.id}`);
     }
     for(const plan of studyPlans) await seedStudyPlan(plan);
+    await seedPlans();
     await mongoose.disconnect();
 }
 

@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 38 problems in `scripts/problems`, 25 of them about databases, and two study plans. `seed:check` submits their reference solutions in
+`seed` adds the 38 problems in `scripts/problems`, 25 of them about databases, and two study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF) in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -150,6 +150,7 @@ Below `/api/v1`. What a user keeps is only for them:
 | Route | What it does |
 |---|---|
 | `GET /daily` | The problem of the day, the same for everyone, from midnight to midnight UTC |
+| `GET /internal/daily/:date` | Only for other services: the id of that day's problem, for coins |
 | `GET /my-problems/:id`, `PUT /my-problems/:id/note`, `/bookmark` | The user's note and bookmark for a problem |
 | `GET /my-notes` | Problems with notes, the last changed first, in pages |
 | `GET /lists` | Lists in pages. `kind` is `curated`, `public` or `mine`, and `search` looks at titles. With `problemId`, each says whether it has that problem |
@@ -159,6 +160,16 @@ Below `/api/v1`. What a user keeps is only for them:
 | `PUT /lists/:id/hidden` | Hides a public list. Needs `discussion:moderate` |
 
 - **Daily problem:** the first request of a day picks the one that wasn't used for the longest time. If two requests come at once, the date as a unique id lets only one of them win.
+- **Plans of others:** to add one, put a file into `scripts/plans` and run `npm run seed -- --only-new`. Its first line is the title, then comes a line about it, and then sections with the slugs on LeetCode, one per line. The numbers of the files are the order on the page. Plans only name problems, and what CodeDex lacks is shown with a link to LeetCode. Seeding again adds problems that came later, but leaves plans alone that somebody changed in the app.
+
+  ```
+  # Weekend warm-up
+  Three easy ones to start with.
+
+  ## Arrays
+  two-sum
+  contains-duplicate
+  ```
 - **Lists:** items can have a section, such as "Week 1", which makes a list a study plan. A private list answers 404 to others. If its owner changes a recommended list, it has to be recommended again. What admins and moderators do with lists is written to the audit log.
 
 ## Discussing
