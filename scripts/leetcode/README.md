@@ -58,15 +58,15 @@ Then, with Docker running:
     node classics/scriptsBuild.js ../../data/sources ../../data/leetcode.json
     node classics/framesBuild.js ../../data/sources ../../data/leetcode.json
 
-Each step adds its problems to the file. Together they are 3,688, all with their number on LeetCode:
+Each step adds its problems to the file. Together they are 3,690, all with their number on LeetCode:
 
 | Step | Problems | From |
 |---|---|---|
 | `verify.js` | 2,227 | Tests of the dataset |
-| `build.js` | 251 | Described by hand, below |
+| `build.js` | 252 | Described by hand, below |
 | `build.js --auto` | 364 | Tests made from the constraints of the statement |
 | `tablesBuild.js` | 104 | Tables made from the statement, for SQL, MySQL and Pandas |
-| `build.js --paid` | 447 | Problems that LeetCode sells, with our own statements and examples |
+| `build.js --paid` | 448 | Problems that LeetCode sells, with our own statements and examples |
 | `tablesBuild.js --paid` | 212 | The same for those about databases |
 | `scriptsBuild.js` | 67 | Problems about JavaScript itself, for JavaScript and TypeScript. LeetCode sells 30 of them |
 | `framesBuild.js` | 16 | "Introduction to Pandas", only for Pandas, and one that asks for a function in SQL. The statements are our own, from `frameSpecs.js` |
@@ -86,7 +86,7 @@ constraints can't be read or whose solutions disagree. `--auto` writes the reaso
 |---|---|
 | `specs.js` | The signature, checker and tests of 151 problems: those that the study plans name, and one that is too large for the dataset. The tests are generated, always the same |
 | `designs.js` | The same for 69 more problems with a class to write |
-| `companySpecs.js` | The same for 31 more problems that companies often ask |
+| `companySpecs.js` | The same for 32 more problems, most of which companies often ask |
 | `adapters.js`, `specials.js` | The code between a solution and an ordinary driver, such as one that calls a class or makes a cycle |
 | `naryTrees.js`, `nestedLists.js`, `hiddenApis.js` | The same for trees whose nodes have any number of children, for lists in lists, and for problems with functions that only CodeDex has, such as `guess` |
 | `checkers.js` | How to compare answers when several are right |

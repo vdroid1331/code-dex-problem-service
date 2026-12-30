@@ -8,6 +8,8 @@ const range = (n, from = 0) => Array.from({ length: n }, (_, i) => i + from);
 const letters = (r, length, from = 'abcdefghijklmnopqrstuvwxyz') => r.many(length, () => r.pick([...from])).join('');
 /** Each size as often as the numbers of tests that build.js wants. */
 const sizes = (list, make, times = 3) => range(times).flatMap(() => list.map(size => make(...[size].flat())));
+/** The calls for each character of a text. */
+const typed = text => [...text].map(char => `input ${char === ' ' ? '_' : char}`);
 const swapped = text => [...text].map((char, i) => i % 2 ? char.toUpperCase() : char).join('');
 
 /** An expression as a tree for minimum-flips-in-binary-tree-to-get-result, with about n nodes. */
@@ -382,6 +384,14 @@ const DESIGNS = [
         return [vec, iterate(r, vec.flat().length, count)];
     }) },
     { slug: 'zigzag-iterator', className: 'ZigzagIterator', init: 'int[]~ v1, int[]~ v2', calls: ['next() int', 'hasNext() bool'], samples: [[[1, 2], [3, 4, 5], ['next', 'hasNext', 'next', 'next', 'next', 'next', 'hasNext']]], tests: r => [[2, 4, 9], [0, 5, 8], [40, 30, 100], [1000, 700, 2300]].map(([a, b, count]) => [...r.shuffle([a, b]).map(n => r.ints(n, -1000000, 1000000)), iterate(r, a + b, count)]) },
+    { slug: 'design-search-autocomplete-system', className: 'AutocompleteSystem', init: 'string[] sentences, int[] times', calls: ['input(char c) string[]~'], note: 'There, `_` stands for a space that is typed.',
+        samples: [[['go home', 'good', 'gold', 'go'], [4, 2, 2, 1], typed('go go ')], [['a b', 'a'], [1, 2], typed('a#a#b#')]], tests: r => [[['a'], [1], typed('b#b#a')], ...sizes([[3, 2, 4], [8, 4, 10], [30, 8, 30], [100, 20, 100], [100, 100, 150]], (n, words, count) => {
+            const some = r.texts(words, 1, 5, 'abc');
+            const make = () => r.many(r.int(1, 4), () => r.pick(some)).join(' ');
+            const sentences = [...new Set(r.many(n, make))];
+            // Often one that is there already, so that it moves up
+            return [sentences, r.ints(sentences.length, 1, r.pick([3, 50])), typed(r.many(count, () => `${r.chance(0.5) ? r.pick(sentences) : make()}#`).join('')).slice(0, 5000)];
+        })] },
     { slug: 'unique-word-abbreviation', className: 'ValidWordAbbr', init: 'string[] dictionary', calls: ['isUnique(string word) bool'], tests: r => [[4, 4, 8], [20, 5, 60], [300, 9, 500], [5000, 14, 2000]].map(([n, length, count]) => {
         const words = r.texts(n, 1, length, 'abcde');
         return [words, r.many(count, () => {

@@ -103,7 +103,7 @@ function changing(method) {
 
 /**
  * Classes. The input has the arguments of the constructor, and then the calls: how many, and one per line,
- * such as "put 1 10". Lists are written like [1,2] or [a,b] there. The output has what each returned, and null for nothing.
+ * such as "put 1 10". Lists are written like [1,2] or [a,b] there, and _ is a space where a method gets a character. The output has what each returned, and null for nothing.
  */
 function classOf({ className, init, calls }) {
     const { params: made } = parseMethod(`init(${init}) void`);
@@ -169,6 +169,10 @@ const GLUE = {
     CPP: `namespace judge {
 template <class T>
 void read(istream& in, T& x) { in >> x; }
+void read(istream& in, char& x) {
+    in >> x;
+    if (x == '_') x = ' ';
+}
 template <class T>
 void read(istream& in, vector<T>& items) {
     string text;
@@ -193,7 +197,7 @@ string show(const vector<T>& items) {
     JAVA: `class Judge {
     static int readInt(String text) { return Integer.parseInt(text); }
     static long readLong(String text) { return Long.parseLong(text); }
-    static char readChar(String text) { return text.charAt(0); }
+    static char readChar(String text) { return text.charAt(0) == '_' ? ' ' : text.charAt(0); }
     static String readString(String text) { return text; }
     static String[] readWords(String text) { return text.substring(1, text.length() - 1).split(","); }
     static int[] readList(String text) {
@@ -222,8 +226,8 @@ string show(const vector<T>& items) {
     if isinstance(value, (list, tuple)):
         return "[" + ",".join(map(_judge_show, value)) + "]"
     return str(value)`,
-    JAVASCRIPT: 'const judgeShow = (value) => (value === undefined || value === null ? "null" : typeof value === "bigint" ? String(value) : JSON.stringify(value));\nconst judgeWords = (text) => text.slice(1, -1).split(",");',
-    TYPESCRIPT: 'const judgeShow = (value: any): string => (value === undefined || value === null ? "null" : typeof value === "bigint" ? String(value) : JSON.stringify(value));\nconst judgeWords = (text: string): string[] => text.slice(1, -1).split(",");',
+    JAVASCRIPT: 'const judgeShow = (value) => (value === undefined || value === null ? "null" : typeof value === "bigint" ? String(value) : JSON.stringify(value));\nconst judgeWords = (text) => text.slice(1, -1).split(",");\nconst judgeChar = (text) => (text === "_" ? " " : text);',
+    TYPESCRIPT: 'const judgeShow = (value: any): string => (value === undefined || value === null ? "null" : typeof value === "bigint" ? String(value) : JSON.stringify(value));\nconst judgeWords = (text: string): string[] => text.slice(1, -1).split(",");\nconst judgeChar = (text: string): string => (text === "_" ? " " : text);',
     C: `static char* judge_word(char** rest) {
     char* start = *rest + strspn(*rest, " ");
     char* end = start + strcspn(start, " ");
@@ -233,7 +237,10 @@ string show(const vector<T>& items) {
 }
 static int judge_readInt(char** rest) { return atoi(judge_word(rest)); }
 static long long judge_readLong(char** rest) { return atoll(judge_word(rest)); }
-static char judge_readChar(char** rest) { return judge_word(rest)[0]; }
+static char judge_readChar(char** rest) {
+    char value = judge_word(rest)[0];
+    return value == '_' ? ' ' : value;
+}
 static char* judge_readString(char** rest) { return judge_word(rest); }
 static int* judge_readList(char** rest, int* size) {
     char* text = judge_word(rest);
@@ -251,7 +258,7 @@ static char** judge_readWords(char** rest, int* size) {
 }`,
     GO: `func judgeReadInt(text string) int       { value, _ := strconv.Atoi(text); return value }
 func judgeReadLong(text string) int64    { value, _ := strconv.ParseInt(text, 10, 64); return value }
-func judgeReadChar(text string) byte     { return text[0] }
+func judgeReadChar(text string) byte     { return strings.ReplaceAll(text, "_", " ")[0] }
 func judgeReadString(text string) string { return text }
 func judgeReadWords(text string) []string { return strings.Split(text[1:len(text)-1], ",") }
 func judgeReadList(text string) []int {
@@ -318,7 +325,7 @@ ${methods.map(m => {
 }
 return out.toString();`,
     PYTHON: (name, made, methods) => `target = ${name}(${argsOf('PYTHON', made)})
-kinds = {${methods.map(m => `"${m.name}": [${m.params.map(({ type }) => isList(type) ? (type[0] === 'string' ? '_judge_words' : '_judge_list') : { int: 'int', long: 'int', string: 'str', char: 'str' }[type]).join(', ')}]`).join(', ')}}
+kinds = {${methods.map(m => `"${m.name}": [${m.params.map(({ type }) => isList(type) ? (type[0] === 'string' ? '_judge_words' : '_judge_list') : { int: 'int', long: 'int', string: 'str', char: '_judge_char' }[type]).join(', ')}]`).join(', ')}}
 silent = [${namesWith(methods, 'void')}]
 truths = [${namesWith(methods, 'bool')}]
 results = []
@@ -328,7 +335,7 @@ for call in calls:
     results.append(_judge_show(None if name in silent or result is None else bool(result) if name in truths else result))
 return "[" + ",".join(results) + "]"`,
     JAVASCRIPT: (name, made, methods) => `const object = new ${name}(${argsOf('JAVASCRIPT', made)});
-const kinds = { ${methods.map(m => `${m.name}: [${m.params.map(({ type }) => type === 'long' ? 'BigInt' : ['string', 'char'].includes(type) ? 'String' : type[0] === 'string' ? 'judgeWords' : 'JSON.parse').join(', ')}]`).join(', ')} };
+const kinds = { ${methods.map(m => `${m.name}: [${m.params.map(({ type }) => type === 'long' ? 'BigInt' : type === 'string' ? 'String' : type === 'char' ? 'judgeChar' : type[0] === 'string' ? 'judgeWords' : 'JSON.parse').join(', ')}]`).join(', ')} };
 return "[" + calls.map((call) => {
     const [name, ...args] = call.trim().split(/ +/);
     const result = object[name](...args.map((arg, i) => kinds[name][i](arg)));
@@ -378,7 +385,7 @@ ${methods.map(m => {
 return "[" + strings.Join(out, ",") + "]"`
 };
 BODIES.TYPESCRIPT = (...args) => BODIES.JAVASCRIPT(...args).replace('const object =', 'const object: any =').replace('const kinds =', 'const kinds: any =').replace('(call) =>', '(call: any) =>');
-GLUE.PYTHON += '\n\ndef _judge_list(text):\n    return [int(item) for item in text.strip("[]").split(",") if item]\n\ndef _judge_words(text):\n    return text[1:-1].split(",")';
+GLUE.PYTHON += '\n\ndef _judge_list(text):\n    return [int(item) for item in text.strip("[]").split(",") if item]\n\ndef _judge_words(text):\n    return text[1:-1].split(",")\n\ndef _judge_char(text):\n    return " " if text == "_" else text';
 
 /**
  * A class that answers every call with something simple: the first argument of the same type, or a fixed value.

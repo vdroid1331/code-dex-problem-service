@@ -160,7 +160,7 @@ Below `/api/v1`. What a user keeps is only for them:
 | `PUT /lists/:id/hidden` | Hides a public list. Needs `discussion:moderate` |
 
 - **Daily problem:** the first request of a day picks the one that wasn't used for the longest time. If two requests come at once, the date as a unique id lets only one of them win.
-- **Plans of companies:** `30-` to `59-` in `scripts/plans` are our own selection of up to 50 problems for each company, from the [lists of reported questions](https://github.com/liquidslr/leetcode-company-wise-problems) of December 2026: what was asked often and lately counts most. Dynamic Programming Grandmaster is our own selection, too. The plans of LeetCode, NeetCode and takeUforward follow public copies of them.
+- **Plans of companies:** `30-` to `59-` in `scripts/plans` are our own selection of up to 50 problems for each company, from the [lists of reported questions](https://github.com/liquidslr/leetcode-company-wise-problems) of December 2026: what was asked often and lately counts most. The plans of LeetCode, NeetCode and takeUforward follow public copies of them. That of Dynamic Programming Grandmaster is unofficial, and nothing else confirms it.
 - **Plans of others:** to add one, put a file into `scripts/plans` and run `npm run seed -- --only-new`. Its first line is the title, then comes a line about it, and then sections with the slugs on LeetCode, one per line. The numbers of the files are the order on the page. Plans only name problems, and what CodeDex lacks is shown with a link to LeetCode. `scripts/leetcode/classics` is the place to add those. Seeding again adds problems that came later, but leaves plans alone that somebody changed in the app.
 
   ```

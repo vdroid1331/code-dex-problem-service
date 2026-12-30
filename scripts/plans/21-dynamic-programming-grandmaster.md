@@ -1,65 +1,65 @@
 # Dynamic Programming Grandmaster
-What comes after Dynamic Programming: eight advanced patterns. The choice of problems is our own, as the list of LeetCode's plan with this name isn't public.
+What comes after Dynamic Programming: 47 problems in eight advanced patterns. After the study plan of LeetCode, from an unofficial copy.
 
-## Advanced 1D
+## General 1D
 longest-string-chain
 wiggle-subsequence
 4-keys-keyboard
-russian-doll-envelopes
+longest-valid-parentheses
+restore-the-array
+handshakes-that-dont-cross
+decode-ways-ii
+
+## General Multidimensional
+maximum-score-from-performing-multiplication-operations
+cherry-pickup-ii
+paint-house-iii
 frog-jump
-minimum-number-of-refueling-stops
-
-## Intervals
-burst-balloons
-minimum-cost-to-merge-stones
+minimum-difficulty-of-a-job-schedule
 strange-printer
-minimum-cost-tree-from-leaf-values
-remove-boxes
-minimum-score-triangulation-of-polygon
-
-## Trees
-house-robber-iii
-binary-tree-cameras
-sum-of-distances-in-tree
-longest-path-with-different-adjacent-characters
-unique-binary-search-trees-ii
-maximum-sum-bst-in-binary-tree
-
-## Bitmask
-partition-to-k-equal-sum-subsets
-shortest-path-visiting-all-nodes
-maximum-product-of-the-length-of-two-palindromic-subsequences
-can-i-win
-minimum-number-of-work-sessions-to-finish-the-tasks
-maximum-students-taking-exam
-
-## Digits
-numbers-at-most-n-given-digit-set
-numbers-with-repeated-digits
-number-of-digit-one
-non-negative-integers-without-consecutive-ones
-count-numbers-with-unique-digits
+minimum-cost-to-cut-a-stick
+count-all-possible-routes
+number-of-ways-to-form-a-target-string-given-a-dictionary
+number-of-increasing-paths-in-a-grid
+number-of-music-playlists
+number-of-ways-of-cutting-a-pizza
+scramble-string
 
 ## Probability
+toss-strange-coins
 knight-probability-in-chessboard
 soup-servings
 new-21-game
-toss-strange-coins
 
-## Games
-predict-the-winner
+## Knapsack
+maximum-number-of-achievable-transfer-requests
+best-team-with-no-conflicts
+profitable-schemes
+tallest-billboard
+
+## On Trees
+all-possible-full-binary-trees
+maximum-product-of-splitted-binary-tree
+binary-tree-cameras
+number-of-ways-to-reorder-array-to-get-same-bst
+
+## Bitmasking
+partition-to-k-equal-sum-subsets
+optimal-account-balancing
+shortest-path-visiting-all-nodes
+smallest-sufficient-team
+number-of-ways-to-wear-different-hats-to-each-other
+maximize-score-after-n-operations
+
+## Game Theory
 stone-game
-stone-game-ii
+predict-the-winner
+stone-game-iv
 stone-game-iii
-guess-number-higher-or-lower-ii
-cat-and-mouse
+stone-game-ii
 
-## Counting and faster transitions
-count-vowels-permutation
-student-attendance-record-ii
-dice-roll-simulation
-number-of-music-playlists
-constrained-subsequence-sum
-jump-game-vi
+## With Binary Search
+maximum-number-of-events-that-can-be-attended-ii
+maximum-profit-in-job-scheduling
 super-egg-drop
-count-all-valid-pickup-and-delivery-options
+make-array-strictly-increasing

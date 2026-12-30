@@ -1,4 +1,4 @@
-// More problems in the form of specs.js: those that companies often ask, and that auto.js can't describe.
+// More problems in the form of specs.js: those that companies often ask or a study plan has, and that auto.js can't describe.
 const checkers = require('./checkers');
 const { callsOf } = require('./random');
 
@@ -68,6 +68,7 @@ module.exports = [
             }], [2, () => items.length > 0 ? 'getRandom' : null]])];
         })
     ] },
+    { slug: 'maximize-score-after-n-operations', method: 'maxScore(int[] nums) int', tests: r => [[[1000000, 1000000]], [[7, 7, 7, 7]], [[1, 1, 1, 1, 1, 1]], ...[1, 2, 3, 4, 5, 6, 7, 7].flatMap(n => [[r.ints(2 * n, 1, 60)], [r.many(2 * n, () => r.pick([12, 30, 5040, 720]) * r.int(1, 190))]])] },
     { slug: 'shuffle-an-array', className: 'Solution', init: 'int[] nums', calls: ['reset() int[]', 'shuffle() int[]'], checker: checkers.shuffled, tests: r => [
         [[7], ['shuffle', 'reset', 'shuffle']], [[1, 2], [...range(500).map(() => 'shuffle'), 'reset']], [[3, 1, 2], [...range(900).map(() => 'shuffle'), 'reset', 'reset']],
         ...[[4, 1000], [6, 1200], [10, 1500], [20, 1500], [50, 1500]].map(([n, count]) => [r.distinct(n, -1000000, 1000000), [...r.many(count, () => r.chance(0.1) ? 'reset' : 'shuffle'), 'reset']])

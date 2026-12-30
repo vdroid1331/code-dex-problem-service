@@ -1,5 +1,5 @@
 # Premium Algo 100
-Problems that LeetCode picked from those it sells, by topic. After its study plan, from a public copy that lacks a few.
+100 problems that LeetCode picked from those it sells, by topic. After its study plan, from public copies.
 
 ## Array / String
 maximum-distance-in-arrays
@@ -8,7 +8,6 @@ confusing-number
 perform-string-shifts
 one-edit-distance
 reverse-words-in-a-string-ii
-merge-strings-alternately
 shortest-way-to-form-string
 
 ## Sliding Window
@@ -17,7 +16,7 @@ longest-substring-with-at-most-k-distinct-characters
 max-consecutive-ones-ii
 find-k-length-substrings-with-no-repeated-characters
 
-## Hash Table
+## Hashing
 find-anagram-mappings
 palindrome-permutation
 sentence-similarity
@@ -49,13 +48,13 @@ basic-calculator-iii
 moving-average-from-data-stream
 first-unique-number
 
-## Linked List
+## Linked Lists
 delete-n-nodes-after-m-nodes-of-a-linked-list
 insert-into-a-sorted-circular-linked-list
 plus-one-linked-list
 print-immutable-linked-list-in-reverse
 
-## Binary Tree
+## Binary Tree - General
 binary-tree-longest-consecutive-sequence
 binary-tree-longest-consecutive-sequence-ii
 count-univalue-subtrees
@@ -76,21 +75,28 @@ clone-n-ary-tree
 find-root-of-n-ary-tree
 diameter-of-n-ary-tree
 
-## Graph
+## Graph - General
 find-the-celebrity
 kill-process
 number-of-connected-components-in-an-undirected-graph
 all-paths-from-source-lead-to-destination
 web-crawler
+number-of-islands-ii
 number-of-distinct-islands
 parallel-courses
 
-## Graph BFS
+## Graph - BFS
 the-maze
+the-maze-ii
+the-maze-iii
 minimum-knight-moves
 walls-and-gates
 shortest-distance-from-all-buildings
 alien-dictionary
+
+## Trie
+design-in-memory-file-system
+design-search-autocomplete-system
 
 ## Heap
 high-five
@@ -103,6 +109,8 @@ missing-number-in-arithmetic-progression
 missing-element-in-sorted-array
 find-the-index-of-the-large-integer
 check-if-a-number-is-majority-element-in-a-sorted-array
+divide-chocolate
+maximum-average-subarray-ii
 
 ## Design
 design-tic-tac-toe
@@ -125,8 +133,10 @@ paint-fence
 paint-house
 paint-house-ii
 4-keys-keyboard
+handshakes-that-dont-cross
 
 ## Math
 armstrong-number
 count-substrings-with-only-one-distinct-letter
 guess-the-majority-in-a-hidden-array
+maximum-number-of-ones

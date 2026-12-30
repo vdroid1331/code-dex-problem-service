@@ -79,7 +79,7 @@ function readSamples(spec, html, names) {
     });
 }
 function describe(spec, statement, samples) {
-    const note = spec.className ? NOTES.class : NOTES[spec.special];
+    const note = spec.className ? [NOTES.class, spec.note].filter(Boolean).join(' ') : NOTES[spec.special];
     const suffix = note ? `\n\n**Input and output on CodeDex:** ${note}` : '';
     if(statement && !statement.own) return `${toMarkdown(statement.html.replace(/<!--[\s\S]*?-->/g, ''))}${suffix}`;
     const { text, rules } = statement?.own ?? own[spec.slug];
