@@ -87,7 +87,7 @@ test('discussions and moderation', { skip: !url && 'set TEST_DB_URL' }, async t 
         assert.deepStrictEqual(await sorted({ tag: 'Graphs' }), ['Fast', 'Two rounds']);
         assert.deepStrictEqual([await sorted({ language: 'CPP' }), await sorted({ language: 'JAVA' })], [['Fast'], []]);
         await assert.rejects(service.listPosts(undefined, { topic: 'x' }), { statusCode: 400 });
-        assert.strictEqual((await service.listPosts(undefined, { tag: 'graphs', topic: 'interview' })).posts[0].excerpt, 'Round 1 They asked graphs.');
+        assert.strictEqual((await service.listPosts(undefined, { tag: 'graphs', topic: 'interview' })).posts[0].excerpt, 'They asked graphs.');
         const { companies, pagination } = await service.listCompanies({ limit: '1' });
         assert.deepStrictEqual([companies, pagination.total], [[{ name: 'Acme  Corp', count: 2 }], 2]);
         assert.deepStrictEqual((await service.listCompanies({ topic: 'compensation' })).companies, [{ name: 'acme corp', count: 1 }]);

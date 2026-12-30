@@ -108,7 +108,7 @@ These narrow the list, and can be combined:
 
 - `search`: part of the title, in any case
 - `difficulty`: `easy`, `medium` or `hard`
-- `tag`: one of the tags from `GET /api/v1/problems/tags`
+- `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`
 - `ids`: up to 100 ids, separated by commas
 - `progress`: `solved`, `attempted` or `todo`. Needs an access token
