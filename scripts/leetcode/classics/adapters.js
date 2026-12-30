@@ -33,17 +33,20 @@ const javaType = ({ type, asList }) => asList ? listOf(type) : Array.isArray(typ
 
 /** How the special types of a few problems are called, where it isn't their name. */
 const NAMES = {
-    CPP: { Node: 'Node*', ArrayReader: 'const ArrayReader&', MountainArray: 'MountainArray&' },
-    PYTHON: { Node: 'Optional[Node]', void: 'None' },
-    JAVASCRIPT: { Node: '_Node | null' },
-    TYPESCRIPT: { Node: '_Node | null' },
-    C: { Node: 'struct Node*', ArrayReader: 'struct ArrayReader*', MountainArray: 'struct MountainArray*' },
-    GO: { Node: '*Node', ArrayReader: '*ArrayReader', MountainArray: '*MountainArray', void: '' }
+    CPP: { Node: 'Node*', ImmutableListNode: 'ImmutableListNode*', ArrayReader: 'const ArrayReader&', MountainArray: 'MountainArray&', Master: 'Master&' },
+    PYTHON: { Node: 'Optional[Node]', ImmutableListNode: 'Optional[ImmutableListNode]', void: 'None' },
+    JAVASCRIPT: { Node: '_Node | null', ImmutableListNode: 'ImmutableListNode | null' },
+    TYPESCRIPT: { Node: '_Node | null', ImmutableListNode: 'ImmutableListNode | null' },
+    C: {
+        Node: 'struct Node*', ImmutableListNode: 'struct ImmutableListNode*', ArrayReader: 'struct ArrayReader*', MountainArray: 'struct MountainArray*', Master: 'Master*',
+        HtmlParser: 'struct HtmlParser*', NestedInteger: 'struct NestedInteger*', Interval: 'struct Interval'
+    },
+    GO: { Node: '*Node', ArrayReader: '*ArrayReader', MountainArray: '*MountainArray', Master: '*Master', Interval: '*Interval', NestedInteger: '*NestedInteger', void: '' }
 };
 
 /** What users start with, for one method. */
 function stubOf(language, { name, params, returns, asList }) {
-    const rename = type => typeof type === 'string' ? NAMES[language]?.[type] ?? type : type;
+    const rename = type => typeof type === 'string' ? NAMES[language]?.[type] ?? type : [rename(type[0]).replace?.(' | null', '') ?? rename(type[0])];
     const signature = { name, returns: rename(returns === 'count' ? 'int' : returns), params: params.map(param => ({ ...param, type: rename(param.type) })) };
     if(language === 'JAVA') {
         const list = params.map(param => `${javaType(param)} ${param.name}`).join(', ');
@@ -434,14 +437,14 @@ function definitions(language, types) {
 
 /** Special nodes and APIs. specials.js has their code. */
 function special(name) {
-    const { plain: text, shown: shownText, code, stubs = {}, doc } = specials[name];
+    const { plain: text, shown: shownText, code, stubs = {}, doc, uses = [] } = specials[name];
     const plain = parseMethod(`judgeRun${text}`);
     const shown = shownText && parseMethod(shownText);
     return language => {
         const from = map => map?.[language] ?? map?.[{ TYPESCRIPT: 'JAVASCRIPT' }[language]];
         const parts = from(code);
         const stub = stubs[language] ?? stubOf(language, shown);
-        const types = [shown?.params ?? [], shown?.returns ?? '', stub];
+        const types = [shown?.params ?? [], shown?.returns ?? '', stub, uses];
         return {
             ...driverOf(language, plain, ['ListNode', 'TreeNode'].filter(type => JSON.stringify(types).includes(type)), parts),
             userSnippet: [

@@ -56,23 +56,25 @@ Then, with Docker running:
     node classics/build.js ../../data/sources ../../data/leetcode.json --paid
     node classics/tablesBuild.js ../../data/sources ../../data/leetcode.json --paid
     node classics/scriptsBuild.js ../../data/sources ../../data/leetcode.json
+    node classics/framesBuild.js ../../data/sources ../../data/leetcode.json
 
-Each step adds its problems to the file. Together they are 3,618, all with their number on LeetCode:
+Each step adds its problems to the file. Together they are 3,688, all with their number on LeetCode:
 
 | Step | Problems | From |
 |---|---|---|
 | `verify.js` | 2,227 | Tests of the dataset |
-| `build.js` | 214 | Described by hand, below |
+| `build.js` | 251 | Described by hand, below |
 | `build.js --auto` | 364 | Tests made from the constraints of the statement |
 | `tablesBuild.js` | 104 | Tables made from the statement, for SQL, MySQL and Pandas |
-| `build.js --paid` | 430 | Problems that LeetCode sells, with our own statements and examples |
+| `build.js --paid` | 447 | Problems that LeetCode sells, with our own statements and examples |
 | `tablesBuild.js --paid` | 212 | The same for those about databases |
 | `scriptsBuild.js` | 67 | Problems about JavaScript itself, for JavaScript and TypeScript. LeetCode sells 30 of them |
+| `framesBuild.js` | 16 | "Introduction to Pandas", only for Pandas, and one that asks for a function in SQL. The statements are our own, from `frameSpecs.js` |
 
 Add a number to the end of the second command to try only the first few problems, or slugs to the end of
-the others to build only those: separated by commas for `build.js`, and by spaces for `tablesBuild.js` and `scriptsBuild.js`.
+the others to build only those: separated by commas for `build.js`, and by spaces for `tablesBuild.js`, `scriptsBuild.js` and `framesBuild.js`.
 
-What is left out: about 95 problems that LeetCode sells, mostly with special nodes or a hidden API, 115 with several right answers that nobody wrote a checker for,
+What is left out: about 80 problems that LeetCode sells, mostly with special nodes or a hidden API, about 100 with several right answers that nobody wrote a checker for,
 73 that nobody published a solution of, those with threads or shell scripts, and those whose
 constraints can't be read or whose solutions disagree. `--auto` writes the reasons to `<file>.refused.json`.
 
@@ -82,9 +84,11 @@ constraints can't be read or whose solutions disagree. `--auto` writes the reaso
 
 | File | What it has |
 |---|---|
-| `specs.js` | The signature, checker and tests of 145 problems: those that the study plans name, and one that is too large for the dataset. The tests are generated, always the same |
+| `specs.js` | The signature, checker and tests of 151 problems: those that the study plans name, and one that is too large for the dataset. The tests are generated, always the same |
 | `designs.js` | The same for 69 more problems with a class to write |
+| `companySpecs.js` | The same for 31 more problems that companies often ask |
 | `adapters.js`, `specials.js` | The code between a solution and an ordinary driver, such as one that calls a class or makes a cycle |
+| `naryTrees.js`, `nestedLists.js`, `hiddenApis.js` | The same for trees whose nodes have any number of children, for lists in lists, and for problems with functions that only CodeDex has, such as `guess` |
 | `checkers.js` | How to compare answers when several are right |
 | `own.js` | Our own statements of the 29 problems that LeetCode sells and the study plans need |
 | `paid/`, `paid.js` | Our own statements of the other problems that LeetCode sells |
@@ -110,6 +114,8 @@ that is a simple one whose methods return an argument or a fixed value.
 `tablesBuild.js` runs the queries in the real MySQL, PostgreSQL and Pandas of the evaluator. At least two
 solutions have to agree, and all three languages have to read the tables of each test in the same way.
 If a solution depends on the order of the rows where the statement doesn't say so, that test is dropped.
+
+`framesBuild.js` runs our solution and the published ones in the real Pandas, and in MySQL and PostgreSQL if the problem is also for them. They have to agree about every test, and what users start with has to fail.
 
 `scriptsBuild.js` runs every solution in the real Node.js of the evaluator, as TypeScript and without its types.
 At least two have to agree about every test, and what users start with has to fail. These problems get functions,

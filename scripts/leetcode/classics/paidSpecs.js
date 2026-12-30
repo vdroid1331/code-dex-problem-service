@@ -1,7 +1,8 @@
 // Problems that LeetCode sells and that auto.js can't describe, or whose promises it doesn't know, in the form of specs.js.
 // Their statements are in paid/. broken has public solutions that are wrong, and don't get a vote.
 const checkers = require('./checkers');
-const { callsOf, chain } = require('./random');
+const { nested } = require('./companySpecs');
+const { callsOf, chain, naryTree } = require('./random');
 
 const range = (n, from = 0) => Array.from({ length: n }, (_, i) => i + from);
 const letters = (r, length, from = 'abcdefghijklmnopqrstuvwxyz') => r.many(length, () => r.pick([...from])).join('');
@@ -278,6 +279,89 @@ const METHODS = [
     { slug: 'wiggle-sort', method: 'wiggleSort(int[] nums) void', checker: checkers.wiggle, tests: r => [[[1]], [[2, 1]], [[1, 1, 1]], [[3, 2, 1]], ...sizes([[4, 5], [15, 10], [300, 100], [8000, 10000]], (n, top) => [r.ints(n, 0, top)])] }
 ];
 
+/** Trees for problems about nodes with any number of children. `make` returns n values. */
+const NARY_SAMPLES = [['[1,null,3,2,4,null,5,6]'], ['[1,null,2,3,4,5,null,null,6,7,null,8,null,9,10,null,null,11,null,12,null,13,null,null,14]']];
+const naryTrees = (r, make) => [naryTree(make(1)), naryTree(make(2)), naryTree(make(3), () => 0), naryTree(make(4)), naryTree(make(400)), naryTree(make(300), () => 0),
+    ...sizes([[6, 3], [9, 9], [12, 4], [50, 5], [200, 2], [500, 500], [2000, 20], [8000, 100]], (n, reach) => naryTree(make(n), i => r.int(Math.max(0, i - reach), i - 1)))].map(tree => [tree]);
+
+/** Trees, and `count` of their nodes. */
+const pickNodes = (r, n, count) => {
+    const values = r.distinct(n, -1000000000, 1000000000);
+    return [r.tree(values, r.pick([0, 0.2, 0.5])), r.shuffle(values).slice(0, count)];
+};
+
+const website = (r, pages, links, hosts) => {
+    const names = r.distinctTexts(hosts, 3, 6).map((name, i, all) => i % 3 === 2 ? `${name}.${all[i - 1]}.com` : `${name}.com`);
+    const urls = [...new Set(range(pages).map(() => `http://${r.pick(names)}${r.chance(0.1) ? '' : `/${letters(r, r.int(1, 4), 'abc')}${r.chance(0.3) ? `/${r.int(1, 99)}` : ''}`}`))];
+    return [urls, r.many(links, () => [r.int(0, urls.length - 1), r.int(0, urls.length - 1)]), r.pick(urls)];
+};
+
+const workTimes = (r, people, most, top) => JSON.stringify(range(people).map(() => {
+    const times = r.rising(2 * r.int(1, most), 0, top);
+    return range(times.length / 2).map(i => [times[2 * i], times[2 * i + 1]]);
+}));
+
+/** At least one item, and at most 50 at the top. */
+const withoutEmpty = list => list.length === 0 ? [1] : list.slice(0, 50);
+
+const SPECIALS = [
+    { slug: 'reverse-words-in-a-string-ii', special: 'charWords', samples: [['the sky is blue'], ['a']], tests: r => [['a b'], ['ab'], ['Hello 2 you'], ...sizes([[2, 4], [3, 6], [5, 5], [20, 8], [200, 12], [2000, 9], [12000, 9]], (words, length) => [r.texts(words, 1, length, 'abcdefgXYZ0123456789').join(' ')])] },
+    { slug: 'insert-into-a-sorted-circular-linked-list', special: 'circularList', samples: [[[3, 4, 1], 2], [[], 1], [[1], 0]], tests: r => [[[5], 5], [[3, 3, 3], 0], [[3, 3, 3], 3], [[3, 3, 3], 9], [[1, 3, 5], 1], [[3, 5, 1], 0], [[3, 5, 1], 6], [[-1000000, 1000000], 1000000], ...sizes([[4, 9], [10, 20], [100, 30], [1000, 1000000], [20000, 1000000]], (n, top) => {
+        const values = r.sorted(n, -top, top);
+        const start = r.int(0, n - 1);
+        return [[...values.slice(start), ...values.slice(0, start)], r.int(-top, top)];
+    })] },
+    { slug: 'print-immutable-linked-list-in-reverse', special: 'immutableList', samples: [[[1, 2, 3, 4]], [[0, -4, -1, 3, -5]], [[-2, 0, 6, 4, 4, -6]]], tests: r => [[[7]], [[1, 1]], [[-1000, 1000]], ...sizes([3, 5, 8, 30, 200, 1000], n => [r.ints(n, -1000, 1000)])] },
+    { slug: 'clone-n-ary-tree', special: 'cloneNary', samples: NARY_SAMPLES, tests: r => [['[]'], ...naryTrees(r, n => r.ints(n, 0, 10000))] },
+    { slug: 'find-root-of-n-ary-tree', special: 'naryRoot', samples: NARY_SAMPLES, tests: r => naryTrees(r, n => r.distinct(n, 1, 100000)) },
+    { slug: 'diameter-of-n-ary-tree', special: 'naryDiameter', samples: [['[1,null,3,2,4,null,5,6]'], ['[1,null,2,null,3,4,null,5,null,6]'], ['[1,null,2,3,4,5,null,null,6,7,null,8,null,9,10,null,null,11,null,12,null,13,null,null,14]']], tests: r => naryTrees(r, n => r.ints(n, 0, 10000)) },
+    { slug: 'serialize-and-deserialize-n-ary-tree', special: 'serializeNary', samples: NARY_SAMPLES, tests: r => [['[]'], ...naryTrees(r, n => r.ints(n, 0, 10000))] },
+    { slug: 'encode-n-ary-tree-to-binary-tree', special: 'encodeNary', samples: NARY_SAMPLES, tests: r => [['[]'], ...naryTrees(r, n => r.ints(n, 0, 10000))] },
+    { slug: 'web-crawler', broken: ['walkccc/1236.cpp', 'walkccc/1236.java', 'walkccc/1236.py'], special: 'webCrawler', checker: checkers.unordered, samples: [
+        [['http://news.yahoo.com', 'http://news.yahoo.com/news', 'http://news.yahoo.com/news/topics/', 'http://news.google.com', 'http://news.yahoo.com/us'], [[2, 0], [2, 1], [3, 2], [3, 1], [0, 4]], 'http://news.yahoo.com/news/topics/'],
+        [['http://news.yahoo.com', 'http://news.yahoo.com/news', 'http://news.yahoo.com/news/topics/', 'http://news.google.com'], [[0, 2], [2, 1], [3, 2], [3, 1], [3, 0]], 'http://news.google.com']
+    ], tests: r => [
+        [['http://a.com'], [[0, 0]], 'http://a.com'], [['http://a.com', 'http://a.com/b', 'http://a.com.org/b', 'http://a.co/m'], [[0, 1], [0, 2], [0, 3], [1, 0], [2, 1]], 'http://a.com'],
+        [['http://shop.com/a', 'http://shop.com', 'http://my-shop.com', 'http://my.shop.com', 'http://shop.com/b/c'], [[0, 1], [1, 2], [1, 3], [3, 4], [2, 4], [1, 0]], 'http://shop.com/a'],
+        ...sizes([[5, 8, 2], [10, 25, 2], [20, 60, 3], [60, 200, 3], [300, 1200, 4], [900, 4000, 3]], (pages, links, hosts) => website(r, pages, links, hosts))
+    ] },
+    { slug: 'guess-the-majority-in-a-hidden-array', special: 'hiddenMajority', checker: checkers.majorityIndex, samples: [[[0, 0, 1, 0, 1, 1, 1, 1]], [[0, 0, 1, 1, 0]], [[1, 0, 1, 0, 1, 0, 1, 0]]], tests: r => [
+        [[0, 0, 0, 0, 0]], [[1, 1, 1, 1, 0]], [[0, 1, 1, 1, 1]], [[1, 1, 0, 0, 0]], [[0, 0, 0, 1, 1, 1]], [[1, 1, 1, 0, 0, 0]], [[1, 0, 1, 0, 0, 1]],
+        ...sizes([[5, 0.5], [6, 0.5], [7, 0.4], [8, 0.6], [30, 0.5], [101, 0.45], [1000, 0.55], [20000, 0.5]], (n, ones) => [r.many(n, () => Number(r.chance(ones)))]),
+        ...[8, 40, 1000].map(n => [r.shuffle([...range(n / 2).map(() => 0), ...range(n / 2).map(() => 1)])])
+    ] },
+    { slug: 'lowest-common-ancestor-of-a-binary-tree-iv', special: 'commonAncestorOfAll', samples: [[[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], [4, 7]], [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], [1]], [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], [7, 6, 2, 4]]], tests: r => [
+        [[1], [1]], [[1, 2, 3], [2, 3]], [[1, 2, 3], [3, 1]], [chain(range(300)), [299, 150, 200]],
+        ...sizes([[7, 2], [12, 3], [40, 2], [200, 3], [1000, 2], [3000, 5], [3000, 1]], (n, count) => pickNodes(r, n, count))
+    ] },
+    { slug: 'lowest-common-ancestor-of-a-binary-tree-iii', special: 'parentTree', samples: [[[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 1], [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 4], [[1, 2], 1, 2]], tests: r => [
+        [[1, null, 2], 2, 1], [[1, 2, 3], 2, 3], [chain(range(300)), 299, 150],
+        ...sizes([7, 12, 40, 200, 1000, 4000], n => {
+            const [tree, [p, q]] = pickNodes(r, n, 2);
+            return [tree, p, q];
+        }, 4)
+    ] },
+    { slug: 'lowest-common-ancestor-of-a-binary-tree-ii', special: 'commonAncestorOrNone', samples: [[[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 1], [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 10]], tests: r => [
+        [[1], 1, 2], [[1], 3, 2], [[1, 2, 3], 2, 3], [[1, 2], 2, 1], [chain(range(300)), 299, 150], [chain(range(300)), 299, 300],
+        ...sizes([[7, 0], [12, 1], [12, 0], [40, 0], [200, 1], [200, 0], [3000, 0], [3000, 2]], (n, missing) => {
+            const [nodes, [p, q]] = pickNodes(r, n, 2);
+            return [nodes, missing > 1 ? 1000000001 - n : p, missing ? -999999999 + n : q];
+        })
+    ] },
+    ...[['nested-list-weight-sum', 'nestedSum', true], ['nested-list-weight-sum-ii', 'nestedSumInverse', false]].map(([slug, special, hasEmpty]) => ({
+        slug, special, samples: [['[[1,1],2,[1,1]]'], ['[1,[4,[6]]]']], tests: r => [['[5]'], ['[[7]]'], ['[[[-3]],1]'], [`${'['.repeat(50)}9${']'.repeat(50)}`],
+            ...sizes([[4, 2], [6, 3], [8, 3], [12, 4], [30, 6], [100, 50], [400, 10]], (count, depth) => [JSON.stringify(withoutEmpty(nested(r, count, depth, { top: 100, hasEmpty })))])]
+    })),
+    { slug: 'closest-node-to-path-in-tree', method: 'closestNode(int n, int[][] edges, int[][] query) int[]', tests: r => [
+        [1, [], [[0, 0, 0]]], [2, [[1, 0]], [[0, 0, 1], [0, 1, 1], [1, 1, 0]]],
+        ...sizes([[5, 4], [8, 6], [15, 15], [60, 60], [300, 300], [1000, 1000]], (n, count) => [n, r.edges(n, n - 1, { tree: true }), r.many(count, () => r.ints(3, 0, n - 1))], 4)
+    ] },
+    { slug: 'employee-free-time', special: 'freeTime', samples: [['[[[1,2],[5,6]],[[1,3]],[[4,10]]]'], ['[[[1,3],[6,7]],[[2,4]],[[2,5],[9,12]]]']], tests: r => [
+        ['[[[0,1]]]'], ['[[[1,2],[3,4]]]'], ['[[[1,2]],[[2,3]]]'], ['[[[1,9]],[[2,3],[4,5]]]'], ['[[[0,1],[99999999,100000000]]]'],
+        ...sizes([[2, 2, 20], [3, 3, 40], [4, 3, 100], [10, 5, 1000], [30, 10, 100000], [50, 50, 100000000]], (people, most, top) => [workTimes(r, people, most, top)], 4)
+    ] }
+];
+
 /** Calls of an iterator: next only as long as there is something left. */
 function iterate(r, total, count) {
     let left = total;
@@ -526,4 +610,4 @@ const DESIGNS = [
 ];
 
 // Four of each size, but only two of the largest
-module.exports = [...METHODS, ...DESIGNS.map(design => ({ ...design, tests: r => range(4).flatMap(i => i < 2 ? design.tests(r) : design.tests(r).slice(0, -1)) }))];
+module.exports = [...METHODS, ...SPECIALS, ...DESIGNS.map(design => ({ ...design, tests: r => range(4).flatMap(i => i < 2 ? design.tests(r) : design.tests(r).slice(0, -1)) }))];

@@ -25,6 +25,20 @@ const NOTES = {
     detectCycle: 'The input also has `pos`, the index of the node that the last one points to, or `-1` for none. Your code doesn\'t get it. The output is the index of the node that you return, or `-1` for `null`.',
     intersection: 'The input has both lists, and how many nodes each has before they meet. The output is the index in the first list of the node that you return, or `-1` for `null`.',
     copyRandomList: 'In the input and output, `-1` stands for a random pointer that is `null`.',
+    ...Object.fromEntries(['naryLevelOrder', 'naryPreorder', 'naryPostorder', 'naryDepth', 'naryDiameter', 'serializeNary', 'encodeNary', 'cloneNary'].map(name =>
+        [name, 'The input has the nodes level by level, and `null` after the children of each node.'])),
+    naryRoot: 'The input is the whole tree, level by level, with `null` after the children of each node. Your code gets its nodes in the order of their values. The output is the tree below the node that you return.',
+    nextPointers: 'The output has each level as the `next` pointers connect it, with `#` at its end.',
+    commonAncestorOrNone: 'The input has the tree, and the values of `p` and `q`. The output is the value of the node that you return.',
+    charWords: 'The input and output are strings, but your code gets a list of characters.',
+    circularList: 'The input has the values from `head` on. The output has the circle that you return, from its smallest value on.',
+    immutableList: 'The input has the values of the list, and the output those that your code prints, in their order.',
+    parentTree: 'The input has the tree, and the values of `p` and `q`. The output is the value of the node that you return.',
+    commonAncestorOfAll: 'The input has the tree, and the values of `nodes`. The output is the value of the node that you return.',
+    webCrawler: 'The input has all pages, and `edges[i] = [a, b]` for a link from page `a` to page `b`. Your code only gets `startUrl` and `htmlParser`.',
+    hiddenMajority: 'The input has the array, which your code doesn\'t get.',
+    guessWord: 'The input has the secret word, which your code doesn\'t get.',
+    freeTime: 'Your code gets and returns objects with `start` and `end`.',
     deleteNode: 'The input has the list, and the value of the node to delete.'
 };
 
@@ -86,7 +100,7 @@ function prepare(spec, folder) {
             if(types[i] !== 'string' && !hasType(value, types[i])) throw new Error(`${spec.slug}: ${names[i]} is no ${JSON.stringify(types[i])}: ${toStdout(value).slice(0, 80)}`);
         });
         const input = values.map((value, i) => toStdin(value, types[i])).join('\n');
-        return { input, values, isSample, expected, shown: values.map((value, i) => `**${names[i]}:** \`${typeof value === 'string' ? `"${value}"` : toStdout(value)}\`  \n`).join('') };
+        return { input, values, isSample, expected, shown: values.map((value, i) => `**${names[i]}:** \`${typeof value === 'string' && !value.startsWith('[') ? `"${value}"` : toStdout(value)}\`  \n`).join('') };
     };
     const given = spec.samples?.map(args => [args]) ?? readSamples(spec, statement.html, names);
     const samples = given.map(([args, expected]) => toCase(args, true, expected));
