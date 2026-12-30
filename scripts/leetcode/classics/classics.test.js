@@ -82,6 +82,11 @@ const ANSWERS = [
     ['shortestSuperstring', 'aba\nbab', 'abab', ['baba'], ['ababa', 'abba', 'aba', '']],
     ['similarPath', '3\n2\n2\n0 1\n2\n1 2\n3\nAAA\nBBB\nAAA\n2\nAAA\nBBB', '[0,1]', ['[2,1]'], ['[1,0]', '[0,2]', '[0]', '[0,3]', '']],
     ['unorderedResults', '', '[null,[1,2],3]', ['[null,[2,1],3]'], ['[null,[1],3]', '[3,[1,2],null]', '[null,[1,2]]', '']],
+    ['apart', 'aabbcc\n3', 'abcabc', ['abcabc', 'cabcab'], ['abccba', 'aabbcc', 'abcab', 'abdabd', '']],
+    ['apart', 'aab\n0', 'aab', ['aab', 'baa'], ['ab']],
+    ['apart', 'aaa\n2', '', [''], ['aaa']],
+    ['lastMarked', '3\n2\n0 2\n2\n0 3\n2\n1 2', '[1,3,3,1]', ['[1,3,3,1]'], ['[1,3,1,1]', '[1,3,3,0]', '[1,3,3]', '[1,3,3,4]', '']],
+    ['lastMarked', '3\n2\n0 1\n2\n0 2\n2\n0 3', '[1,2,1,1]', ['[3,3,3,2]'], ['[0,2,1,1]', '[1,1,1,1]']],
     ['wiggle', '3\n1 2 3', '[1,3,2]', ['[2,3,1]'], ['[1,2,3]', '[3,1,2]', '[1,3,3]', '']]
 ];
 
