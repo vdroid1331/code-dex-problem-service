@@ -10,6 +10,7 @@ const problems = require('./problems');
 const PROBLEMS_URL = `http://localhost:${PORT}/api/v1/problems`;
 const SUBMISSIONS_URL = `${process.env.SUBMISSION_SERVICE_URL || 'http://localhost:3001'}/api/v1/submissions`;
 const TIMEOUT_MS = 180000;
+const AT_ONCE = 8; // or the last ones would spend their time in the queue
 const AUTHORIZATION = { authorization: `Bearer ${process.env.CHECK_TOKEN}` };
 
 async function request(url, options) {
@@ -41,8 +42,11 @@ async function check(problem, language, code) {
 }
 
 async function main() {
-    const results = await Promise.all(problems.flatMap(({ problem, solutions }) =>
-        Object.entries(solutions).map(([language, code]) => check(problem, language, code))));
+    const waiting = problems.flatMap(({ problem, solutions }) => Object.entries(solutions).map(([language, code]) => [problem, language, code]));
+    const results = [];
+    await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+        while(waiting.length > 0) results.push(await check(...waiting.shift()));
+    }));
     const accepted = results.filter(Boolean).length;
     console.log(`\n${accepted} of ${results.length} accepted`);
     process.exitCode = accepted === results.length ? 0 : 1;
