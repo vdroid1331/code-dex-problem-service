@@ -1,7 +1,15 @@
+const { THREAD } = require('codedex-shared/contracts');
+
 const { Comment, Post, Vote } = require('../models');
 
 const MODELS = { post: Post, comment: Comment };
 const HOUR_MS = 3600 * 1000;
+const EXCERPT_FROM = 600;
+// All but the text, which can be long
+const LISTED = {
+    ...Object.fromEntries(Object.keys(Post.schema.paths).filter(path => path !== 'body').map(path => [path, 1])),
+    start: { $substrCP: ['$body', 0, EXCERPT_FROM] }
+};
 
 const voteId = (userId, targetId) => `${userId}:${targetId}`;
 
@@ -12,11 +20,11 @@ class DiscussionRepository {
         return MODELS[type].findById(id).lean();
     }
 
-    /** Without the text of posts, which can be long. */
+    /** Of the text of posts, only the `start`. */
     async list(type, filter, sort, { skip, limit }) {
         const model = MODELS[type];
         const [items, total] = await Promise.all([
-            model.find(filter).select(type === 'post' ? '-body' : '').sort(sort).skip(skip).limit(limit).lean(),
+            model.find(filter).select(type === 'post' ? LISTED : {}).sort(sort).skip(skip).limit(limit).lean(),
             model.countDocuments(filter)
         ]);
         return { items, total };
@@ -28,6 +36,35 @@ class DiscussionRepository {
 
     async createPost(post) {
         return (await Post.create(post)).toObject();
+    }
+
+    /** What the comments below a problem belong to. Made when it is asked for the first time. */
+    async getThread(problemId, title) {
+        const find = () => Post.findOneAndUpdate(
+            { _id: problemId, kind: THREAD },
+            { $set: { title }, $setOnInsert: { problemId, body: '', authorId: '', authorName: '' } },
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+        ).lean();
+        try {
+            return await find();
+        } catch(error) {
+            if(error.code !== 11000) throw error;
+            return find(); // two at once: the other one was first
+        }
+    }
+
+    /** The companies in these posts, those with the most first. */
+    async listCompanies(filter, { skip, limit }) {
+        const [{ items, count }] = await Post.aggregate([
+            { $match: filter },
+            { $sort: { _id: 1 } },
+            { $group: { _id: '$job.companyKey', name: { $first: '$job.company' }, count: { $sum: 1 } } },
+            { $facet: {
+                items: [{ $sort: { count: -1, _id: 1 } }, { $skip: skip }, { $limit: limit }, { $project: { _id: 0 } }],
+                count: [{ $count: 'total' }]
+            } }
+        ]);
+        return { items, total: count[0]?.total ?? 0 };
     }
 
     update(type, id, changes) {

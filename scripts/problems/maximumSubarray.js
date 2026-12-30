@@ -3,6 +3,7 @@
 // In Java, the driver's main method has to be in a class named Main.
 
 module.exports = {
+    number: 53, // on LeetCode
     title: 'Maximum Subarray',
     slug: 'maximum-subarray',
     tags: ['Array', 'Divide and Conquer', 'Dynamic Programming'],

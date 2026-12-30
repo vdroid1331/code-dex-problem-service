@@ -2,7 +2,7 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-    { ignores: ['data/'] },
+    { ignores: ['data/', 'scripts/leetcode/classics/solutions/'] },
     js.configs.recommended,
     {
         languageOptions: { sourceType: 'commonjs', globals: globals.node },

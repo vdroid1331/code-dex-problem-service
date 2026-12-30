@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 17 problems in `scripts/problems`, and a study plan with all of them. `seed:check` submits their reference solutions in
+`seed` adds the 38 problems in `scripts/problems`, 25 of them about databases, and two study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF) in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -61,9 +61,11 @@ problem, where it can still be changed by hand. For older problems, the signatur
 
 ## SQL problems
 
-They have no signature and no driver code. The input of a test is SQL that makes the tables, and the output is what the query finds, as CSV with the names of the columns and `NULL` for nothing. A solution is a query for PostgreSQL. Each test gets a new database.
+They have no signature and no driver code. The input of a test is SQL that makes the tables, and the output is what a solution finds, as CSV with the names of the columns and `NULL` for nothing. Each test gets a new database.
 
-A query must say in which order its rows come, unless the problem has the `unordered` checker.
+A solution is a query for PostgreSQL or MySQL, or a Pandas function `solve` that takes the tables by their names. For Pandas, the tables are made in SQLite. So if a problem has all three, its inputs can only use SQL that all of them know: `concat` and `WITH RECURSIVE` work, but `||`, `generate_series` and calculating with dates don't. The README of the evaluator says how values are written.
+
+The order of the rows counts, unless the problem has the `unordered` checker.
 
 ## Permissions
 
@@ -104,9 +106,9 @@ and a `pagination` object with `page`, `limit`, `total` and `totalPages`. `limit
 
 These narrow the list, and can be combined:
 
-- `search`: part of the title, in any case
+- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers, which are those of LeetCode. Our own problems have none and come first, and in a contest it isn't shown
 - `difficulty`: `easy`, `medium` or `hard`
-- `tag`: one of the tags from `GET /api/v1/problems/tags`
+- `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`
 - `ids`: up to 100 ids, separated by commas
 - `progress`: `solved`, `attempted` or `todo`. Needs an access token
@@ -148,6 +150,7 @@ Below `/api/v1`. What a user keeps is only for them:
 | Route | What it does |
 |---|---|
 | `GET /daily` | The problem of the day, the same for everyone, from midnight to midnight UTC |
+| `GET /internal/daily/:date` | Only for other services: the id of that day's problem, for coins |
 | `GET /my-problems/:id`, `PUT /my-problems/:id/note`, `/bookmark` | The user's note and bookmark for a problem |
 | `GET /my-notes` | Problems with notes, the last changed first, in pages |
 | `GET /lists` | Lists in pages. `kind` is `curated`, `public` or `mine`, and `search` looks at titles. With `problemId`, each says whether it has that problem |
@@ -157,6 +160,16 @@ Below `/api/v1`. What a user keeps is only for them:
 | `PUT /lists/:id/hidden` | Hides a public list. Needs `discussion:moderate` |
 
 - **Daily problem:** the first request of a day picks the one that wasn't used for the longest time. If two requests come at once, the date as a unique id lets only one of them win.
+- **Plans of others:** to add one, put a file into `scripts/plans` and run `npm run seed -- --only-new`. Its first line is the title, then comes a line about it, and then sections with the slugs on LeetCode, one per line. The numbers of the files are the order on the page. Plans only name problems, and what CodeDex lacks is shown with a link to LeetCode. `scripts/leetcode/classics` is the place to add those. Seeding again adds problems that came later, but leaves plans alone that somebody changed in the app.
+
+  ```
+  # Weekend warm-up
+  Three easy ones to start with.
+
+  ## Arrays
+  two-sum
+  contains-duplicate
+  ```
 - **Lists:** items can have a section, such as "Week 1", which makes a list a study plan. A private list answers 404 to others. If its owner changes a recommended list, it has to be recommended again. What admins and moderators do with lists is written to the audit log.
 
 ## Discussing
@@ -165,7 +178,9 @@ Below `/api/v1`. Everyone can read, and users who are logged in can write:
 
 | Route | What it does |
 |---|---|
-| `GET /posts` | Posts in pages. `kind` is `general`, `question` or `solution`, `sort` is `active`, `new` or `top`. Also by `problemId`, `author` (an id) and `search` in titles |
+| `GET /posts` | Posts in pages. `kind` is `general`, `question` or `solution`, `sort` is `active`, `new` or `top`. Also by `topic` (such as `interview` or `compensation`), `company`, `tag`, `language`, `problemId`, `author` (an id) and `search` in titles and companies |
+| `GET /posts/companies` | The companies that posts are about, in pages, also by `topic` |
+| `GET /posts/threads/:problemId` | What the comments right below a problem belong to |
 | `POST /posts`, `GET`, `PUT`, `DELETE /posts/:id` | One post. Only its author can change or delete it |
 | `GET`, `POST /posts/:id/comments` | Comments in pages, by `sort`: `top` or `new`. With `parentId`, a new one is a reply |
 | `GET /comments/:id/replies`, `PUT`, `DELETE /comments/:id` | Replies in pages, and changes by the author |
@@ -176,6 +191,9 @@ Below `/api/v1`. Everyone can read, and users who are logged in can write:
 | `GET /admin/reports`, `PUT /admin/reports/:id` | What was reported, and the decision: `hide` or `dismiss`, with a warning if needed. Needs `discussion:moderate` |
 
 - **Replies** have one level: a reply to a reply goes below the same comment. A deleted comment with replies stays without its text and author.
+- **Interview and compensation** posts have a `job`: company, role, and what was asked or offered. The pay is for one year.
+- **Threads:** each problem has a post of the kind `thread` with its own id, made when it is first asked for. Comments, votes on them and reports work as everywhere else, but no list shows the thread itself.
+- **Anonymous** posts show no author to anyone else, and can't be found by `author`. Moderators learn it from a report. Comments always have a name.
 - **Solutions** can only be shared by users who have solved the problem.
 - **Votes** have an id made of the user and the target, so two clicks at once can't count twice.
 - **Reports** about the same thing are one case. It keeps the text as it was reported, so changing or deleting it later hides nothing from the moderators.

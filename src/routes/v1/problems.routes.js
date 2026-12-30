@@ -11,6 +11,8 @@ problemRouter.get('/ping', problemController.pingProblemController);
 // Before /:id, or it would be taken for an id
 problemRouter.get('/tags', problemController.getTags);
 
+problemRouter.get('/tags/counts', problemController.getTagCounts);
+
 problemRouter.get('/companies', problemController.getCompanies);
 
 problemRouter.get('/solved-counts/:userId', problemController.getSolvedCounts);

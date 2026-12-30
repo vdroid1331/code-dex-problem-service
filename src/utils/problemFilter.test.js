@@ -12,6 +12,13 @@ test('combines the filters that are set', () => {
     });
 });
 
+test('finds problems by their number', () => {
+    const title = text => ({ title: { $regex: text, $options: 'i' } });
+    assert.deepStrictEqual(parseFilter({ search: '53', difficulty: 'easy' }), { $and: [{ $or: [{ number: 53 }, title('53')] }], difficulty: 'easy' });
+    assert.deepStrictEqual(parseFilter({ search: '53. max' }).$and[0].$or, [{ number: 53, ...title('max') }, title('53\\. max')]);
+    assert.deepStrictEqual(parseFilter({ search: '3Sum' }), title('3Sum'));
+});
+
 test('searches for special characters as they are', () => {
     const { title } = parseFilter({ search: 'Pow(x, n) .*' });
     assert.match('Pow(x, n) .*', new RegExp(title.$regex));

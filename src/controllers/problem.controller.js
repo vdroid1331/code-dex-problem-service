@@ -99,6 +99,7 @@ async function getTags(req, res, next) {
     }
 }
 
+const getTagCounts = answer(async () => ({ data: await problemService.getTagCounts() }));
 const getCompanies = answer(async () => ({ data: await problemService.getCompanies() }));
 const getCompaniesOf = answer(async req => ({ data: await problemService.getCompaniesOf(req.user, req.params.id) }));
 const pick = answer(async req => ({ data: await problemService.pick(parseBody(pickProblemsSchema, req.body)) }));
@@ -124,6 +125,7 @@ module.exports = {
     getProblemForSubmission,
     getJudgingData,
     getProblems,
+    getTagCounts,
     getTags,
     getSolvedCounts,
     pingProblemController

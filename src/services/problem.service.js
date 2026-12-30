@@ -1,6 +1,6 @@
 const { createHash } = require("crypto");
 
-const { DIFFICULTIES } = require("codedex-shared/contracts");
+const { DIFFICULTIES, TABLE_LANGUAGES } = require("codedex-shared/contracts");
 const { ForbiddenError, hasPermission, NotFoundError, UnauthorizedError } = require("codedex-shared/server");
 const { Types } = require("mongoose");
 
@@ -78,9 +78,13 @@ class ProblemService {
         return this.problemRepository.getTags();
     }
 
+    async getTagCounts() {
+        return this.problemRepository.count('tags');
+    }
+
     /** Everyone can see which companies there are. Which problems they ask is only for premium. */
     async getCompanies() {
-        return this.problemRepository.getCompanies();
+        return this.problemRepository.count('companies');
     }
 
     async getCompaniesOf(user, problemId) {
@@ -94,7 +98,7 @@ class ProblemService {
     async pick({ kind, count, difficulty, company, solved, exclude }) {
         const toIds = ids => ids.filter(id => OBJECT_ID.test(id)).map(id => new Types.ObjectId(id)); // aggregate doesn't do that
         const filter = {
-            'codeStubs.language': kind === 'sql' ? 'SQL' : { $exists: true, $ne: 'SQL' },
+            'codeStubs.language': kind === 'sql' ? { $in: TABLE_LANGUAGES } : { $exists: true, $nin: TABLE_LANGUAGES },
             ...(difficulty && { difficulty }), ...(company && { companies: company })
         };
         const [known, never] = [toIds(solved), toIds(exclude)];
@@ -139,7 +143,8 @@ class ProblemService {
         if(!isUsable(problem)) throw new NotFoundError('Problem', problemId);
         const { title, slug, difficulty, authorId, status } = problem;
         const shown = toPublic(problem);
-        // Both would help too much
+        // These would help too much
+        delete shown.number;
         delete shown.editorial;
         delete shown.tags;
         delete shown.hasCompanies;
@@ -178,9 +183,9 @@ function toJudgingData(problem) {
 
 /** Everything users may see. Hidden tests, solutions and the checker would give the answer away. */
 function toPublic(problem) {
-    const { _id, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status } = problem.toObject();
+    const { _id, number, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status } = problem.toObject();
     return {
-        _id, title, slug, difficulty, tags, editorial, codeStubs,
+        _id, number, title, slug, difficulty, tags, editorial, codeStubs,
         description: useLocalImages(description),
         testCases: testCases.filter(testCase => testCase.isSample),
         ...(companies.length > 0 && { hasCompanies: true }),

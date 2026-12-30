@@ -69,6 +69,66 @@ test('discussions and moderation', { skip: !url && 'set TEST_DB_URL' }, async t 
         for(const query of [{ sort: 'x' }, { kind: 'x' }, { problemId: { $ne: 'x' } }, { author: ['x'] }]) await assert.rejects(service.listPosts(undefined, query), { statusCode: 400 });
     });
 
+    await t.test('topics, tags and companies narrow the list down', async () => {
+        const job = { company: 'Acme  Corp', role: 'SDE', location: 'Pune' };
+        const interview = await write(ANN, { title: 'Two rounds', topic: 'interview', job: { ...job, result: 'offer' }, body: '# Round 1\n\nThey asked **graphs**.', tags: ['graphs'] });
+        await write(BOB, { title: 'My offer', topic: 'compensation', job: { ...job, company: 'acme corp', pay: { currency: 'INR', base: 2e6, bonus: 0, stock: 5e5 } } });
+        await write(BOB, { title: 'Hooli', topic: 'interview', job: { ...job, company: 'Hooli' } });
+        await write(CAT, { title: 'Hello' });
+        await Post.create({ kind: 'general', title: 'From before', body: 'x', authorId: 'cat', authorName: 'cat' });
+        await write(ANN, { title: 'Fast', kind: 'solution', problemId: ids[0], language: 'CPP', tags: ['graphs', 'dp'] });
+
+        assert.deepStrictEqual([interview.topic, interview.job], ['interview', { ...job, result: 'offer' }]);
+        const sorted = async query => (await titles(undefined, query)).sort();
+        assert.deepStrictEqual(await sorted({ topic: 'interview' }), ['Hooli', 'Two rounds']);
+        assert.deepStrictEqual(await sorted({ topic: 'general' }), ['From before', 'Hello']);
+        assert.deepStrictEqual(await sorted({ company: 'ACME corp' }), ['My offer', 'Two rounds']);
+        assert.deepStrictEqual(await sorted({ search: 'hool' }), ['Hooli']);
+        assert.deepStrictEqual(await sorted({ tag: 'Graphs' }), ['Fast', 'Two rounds']);
+        assert.deepStrictEqual([await sorted({ language: 'CPP' }), await sorted({ language: 'JAVA' })], [['Fast'], []]);
+        await assert.rejects(service.listPosts(undefined, { topic: 'x' }), { statusCode: 400 });
+        assert.strictEqual((await service.listPosts(undefined, { tag: 'graphs', topic: 'interview' })).posts[0].excerpt, 'They asked graphs.');
+        const { companies, pagination } = await service.listCompanies({ limit: '1' });
+        assert.deepStrictEqual([companies, pagination.total], [[{ name: 'Acme  Corp', count: 2 }], 2]);
+        assert.deepStrictEqual((await service.listCompanies({ topic: 'compensation' })).companies, [{ name: 'acme corp', count: 1 }]);
+
+        await assert.rejects(service.savePost(ANN, interview.id, { title: 'x', body: 'x', tags: [] }), { statusCode: 400 }, 'without the job');
+        const saved = await service.savePost(ANN, interview.id, { title: 'x', body: 'x', tags: ['dp'], job: { company: 'Initech', role: 'SDE' } });
+        assert.deepStrictEqual([saved.job, saved.tags], [{ company: 'Initech', role: 'SDE' }, ['dp']]);
+        assert.deepStrictEqual(await titles(undefined, { company: 'initech' }), ['x']);
+    });
+
+    await t.test('nobody can find out who wrote an anonymous post', async () => {
+        const post = await write(ANN, { isAnonymous: true });
+        for(const user of [undefined, BOB, MODERATOR]) {
+            const seen = await service.getPost(user, post.id);
+            assert.deepStrictEqual([seen.authorId, seen.authorName, seen.isAnonymous], ['', 'Anonymous', true]);
+            assert.deepStrictEqual(await titles(user, { author: 'ann' }), []);
+        }
+        assert.strictEqual(post.authorId, 'ann');
+        assert.deepStrictEqual(await titles(ANN, { author: 'ann' }), ['Hello']);
+        await assert.rejects(service.vote(ANN, 'post', post.id, { value: 1 }), { statusCode: 403 });
+        await comment(BOB, post, 'Hi');
+        assert.deepStrictEqual(told, ['ann comment bob']);
+    });
+
+    await t.test('every problem has one thread for comments', async () => {
+        const threads = await Promise.all(Array.from({ length: 5 }, () => service.getThread(undefined, ids[0])));
+        assert.deepStrictEqual([await Post.countDocuments(), threads[0].kind, threads[0].problem.title], [1, 'thread', 'One']);
+        for(const id of [ids[2], 'nothing']) await assert.rejects(service.getThread(ANN, id), { statusCode: 404 });
+        const thread = threads[0];
+        const first = await comment(ANN, thread, 'A hint');
+        await comment(BOB, thread, 'Thanks', first.id);
+        assert.deepStrictEqual([(await service.getThread(ANN, ids[0])).commentCount, told], [2, ['ann reply bob']]);
+        assert.deepStrictEqual([await titles(ANN), await titles(ANN, { problemId: ids[0] })], [[], []]);
+        await assert.rejects(service.vote(ANN, 'post', thread.id, { value: 1 }), { statusCode: 404 });
+        await assert.rejects(moderation.report(ANN, 'post', thread.id, { reason: 'spam', text: '' }), { statusCode: 404 });
+        await assert.rejects(moderation.setHidden(MODERATOR, 'post', thread.id, { isHidden: true }), { statusCode: 404 });
+        await assert.rejects(service.deletePost(ANN, thread.id), { statusCode: 403 });
+        await service.vote(BOB, 'comment', first.id, { value: 1 });
+        await moderation.report(BOB, 'comment', first.id, { reason: 'spoiler', text: '' });
+    });
+
     await t.test('only the author changes a post, and deletes it with everything below', async () => {
         const post = await write(ANN);
         await assert.rejects(service.savePost(BOB, post.id, { title: 'Mine', body: 'x' }), { statusCode: 403 });

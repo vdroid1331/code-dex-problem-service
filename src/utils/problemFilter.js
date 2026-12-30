@@ -26,11 +26,20 @@ function parseFilter(query) {
     if(progress) filter.progress = progress;
     if(query.bookmarked === 'true') filter.bookmarked = true;
     if(query.ids) filter._id = { $in: parseIds(query.ids) };
-    if(search) filter.title = { $regex: escapeRegex(search), $options: 'i' };
+    if(search) Object.assign(filter, searchFor(search));
     if(difficulty) filter.difficulty = difficulty;
     if(tag) filter.tags = tag;
     if(company) filter.companies = company;
     return filter;
+}
+
+/** "53" is a number or a part of a title, and "53. Maximum" is both. */
+function searchFor(text) {
+    const title = { $regex: escapeRegex(text), $options: 'i' };
+    const [, number, rest] = text.match(/^#?(\d{1,6})(?:\.\s*(.*))?$/) ?? [];
+    if(!number) return { title };
+    const found = { number: Number(number), ...(rest && { title: { $regex: escapeRegex(rest), $options: 'i' } }) };
+    return { $and: [{ $or: [found, { title }] }] }; // others have an $or of their own
 }
 
 /** Ids separated by commas, to look up the titles of problems. */

@@ -64,8 +64,8 @@ class AdminProblemService {
 
         const { problems, total } = await this.versionRepository.listProblems(filter, { skip: (page - 1) * limit, limit });
         return {
-            problems: problems.map(({ _id, title, slug, difficulty, status, authorId, latestVersion, publishedVersion, updatedAt }) => ({
-                id: String(_id), title, slug, difficulty, status, authorId, updatedAt,
+            problems: problems.map(({ _id, number, title, slug, difficulty, status, authorId, latestVersion, publishedVersion, updatedAt }) => ({
+                id: String(_id), number, title, slug, difficulty, status, authorId, updatedAt,
                 hasChanges: ['reserved', 'published'].includes(status) && latestVersion > publishedVersion
             })),
             pagination: toPagination(page, limit, total)

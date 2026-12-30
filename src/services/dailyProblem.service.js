@@ -20,6 +20,12 @@ class DailyProblemService {
         return { date, endsAt: new Date(Date.parse(date) + DAY_MS).toISOString(), problem };
     }
 
+    /** Undefined if nobody has asked for it on that day. */
+    async getIdOf(date) {
+        const id = await this.dailyRepository.get(date);
+        return id && String(id);
+    }
+
     async #getOrChoose(date) {
         let id = await this.dailyRepository.get(date);
         let problem = id && await this.#getListed(id);

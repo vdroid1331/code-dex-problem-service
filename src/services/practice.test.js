@@ -51,7 +51,7 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
         const stub = language => [{ language }];
         await Problem.updateMany({}, { testCases: [test], codeStubs: stub('C'), companies: ['Acme'] });
         await Problem.updateOne({ _id: ids[1] }, { companies: ['Acme', 'Hooli'], difficulty: 'hard' });
-        await Problem.updateOne({ _id: ids[2] }, { codeStubs: stub('SQL') });
+        await Problem.updateOne({ _id: ids[2] }, { codeStubs: stub('MYSQL') });
 
         assert.deepStrictEqual(await problemService.getCompanies(), [{ name: 'Acme', count: 3 }, { name: 'Hooli', count: 1 }]);
         await assert.rejects(problemService.getProblems({ company: 'Hooli' }), { statusCode: 401 });
@@ -75,6 +75,7 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
         assert.strictEqual(new Set(first.map(({ problem }) => problem.title)).size, 1);
         assert.deepStrictEqual([first[0].date, first[0].endsAt, first[0].problem.progress], ['2026-12-01', '2026-12-02T00:00:00.000Z', undefined]);
         assert.ok((await day(1, ANN)).problem.progress);
+        assert.deepStrictEqual([await daily.getIdOf('2026-12-01'), await daily.getIdOf('2026-11-30')], [String(first[0].problem._id), undefined]);
 
         const titles = [first[0], await day(2), await day(3), await day(4)].map(({ problem }) => problem.title);
         assert.deepStrictEqual([...titles.slice(0, 3)].sort(), ['One', 'Three', 'Two']);
@@ -114,6 +115,8 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
         const { list, pagination } = await lists.get(ANN, id, { page: '2', limit: '2' });
         assert.deepStrictEqual(list.problems.map(({ title, section }) => [title, section]), [['Three', 'Week 2']]);
         assert.deepStrictEqual([list.count, list.solved, list.mayEdit, pagination.totalPages], [3, 1, true, 2]);
+        assert.deepStrictEqual(list.sections.map(({ name, start, count }) => [name, start, count]), [['Week 1', 0, 1], ['Week 2', 1, 2]]);
+        assert.deepStrictEqual([list.sections.reduce((sum, { solved }) => sum + solved, 0), list.missing], [1, undefined]);
         assert.strictEqual((await lists.list(ANN, { kind: 'mine', problemId: ids[2] })).lists[0].hasProblem, true);
         await lists.removeProblem(ANN, id, ids[2]);
 

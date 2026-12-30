@@ -17,6 +17,10 @@ from operator import *
 from typing import *
 from builtins import pow
 
+# bisect is a module and a function with the same name, and both can be used
+import bisect
+bisect.__class__ = type("bisect", (type(bisect),), {"__call__": staticmethod(bisect.bisect)})
+
 sys.setrecursionlimit(50000)`,
             list && `
 class ListNode:
