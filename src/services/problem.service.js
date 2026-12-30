@@ -143,7 +143,8 @@ class ProblemService {
         if(!isUsable(problem)) throw new NotFoundError('Problem', problemId);
         const { title, slug, difficulty, authorId, status } = problem;
         const shown = toPublic(problem);
-        // Both would help too much
+        // These would help too much
+        delete shown.number;
         delete shown.editorial;
         delete shown.tags;
         delete shown.hasCompanies;
@@ -182,9 +183,9 @@ function toJudgingData(problem) {
 
 /** Everything users may see. Hidden tests, solutions and the checker would give the answer away. */
 function toPublic(problem) {
-    const { _id, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status } = problem.toObject();
+    const { _id, number, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status } = problem.toObject();
     return {
-        _id, title, slug, difficulty, tags, editorial, codeStubs,
+        _id, number, title, slug, difficulty, tags, editorial, codeStubs,
         description: useLocalImages(description),
         testCases: testCases.filter(testCase => testCase.isSample),
         ...(companies.length > 0 && { hasCompanies: true }),

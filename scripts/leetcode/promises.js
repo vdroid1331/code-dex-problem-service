@@ -17,7 +17,29 @@ const hasOnePair = ({ nums, numbers = nums, target }) => {
     return pairs === 1;
 };
 
+/** Each one is a pair of an x count and a number, such as [-3, 2] for `-3x+2`. */
+const sideOf = side => (side.match(/[+-]?[^+-]+/g) ?? []).reduce(([x, number], term) => {
+    if(!term.endsWith('x')) return [x, number + Number(term)];
+    return [x + Number(/\d/.test(term) ? term.slice(0, -1) : `${term.slice(0, -1)}1`), number];
+}, [0, 0]);
+
 const PROMISES = {
+    // The answer is an integer
+    'solve-the-equation'({ equation }) {
+        const [[x, number], [otherX, otherNumber]] = equation.split('=').map(sideOf);
+        return x === otherX || (otherNumber - number) % (x - otherX) === 0;
+    },
+    // It is always possible
+    'minimum-number-of-operations-to-make-arrays-similar'({ nums, target }) {
+        const sort = items => items.toSorted((a, b) => a % 2n === b % 2n ? Number(a - b) : Number(a % 2n - b % 2n));
+        const wanted = sort(target);
+        const away = sort(nums).map((value, i) => value - wanted[i]);
+        return away.every(value => value % 2n === 0n) && away.reduce((sum, value) => sum + value, 0n) === 0n;
+    },
+    'apply-discount-to-prices': ({ sentence }) => !/(^| )\$0\d*( |$)/.test(sentence),
+    'decoded-string-at-index': ({ s }) => !/[01]/.test(s),
+    'height-of-binary-tree-after-subtree-removal-queries': ({ root, queries }) => !queries.includes(root[0]),
+    'maximum-number-of-coins-you-can-get': ({ piles }) => piles.length % 3 === 0,
     'two-sum': hasOnePair,
     'two-sum-ii-input-array-is-sorted': hasOnePair,
     '3sum-closest'({ nums, target }) {

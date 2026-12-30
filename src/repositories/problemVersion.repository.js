@@ -15,7 +15,7 @@ class ProblemVersionRepository {
 
     async listProblems(filter, { skip, limit }) {
         const [problems, total] = await Promise.all([
-            Problem.find(filter).select('title slug difficulty status authorId latestVersion publishedVersion updatedAt')
+            Problem.find(filter).select('number title slug difficulty status authorId latestVersion publishedVersion updatedAt')
                 .sort({ updatedAt: -1, _id: 1 }).skip(skip).limit(limit).lean(),
             Problem.countDocuments(filter)
         ]);

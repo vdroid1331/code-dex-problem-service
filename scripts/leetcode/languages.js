@@ -28,6 +28,8 @@ const PAIR = `class Pair<K, V> {
     }
 }`;
 
+const withPair = code => /\bnew Pair</.test(code) && !/\b(class|record) Pair\b/.test(code) ? `${PAIR}\n${code}` : code;
+
 // LeetCode has a part of lodash built in
 const LODASH = `const _ = {
     sortedIndex: (items, value) => { let i = 0, j = items.length; while (i < j) { const middle = (i + j) >> 1; if (items[middle] < value) i = middle + 1; else j = middle; } return i; },
@@ -56,7 +58,7 @@ module.exports = {
         required: true,
         canVote: true,
         solutionExtension: 'java',
-        prepareSolution: code => /\bnew Pair</.test(code) && !/\b(class|record) Pair\b/.test(code) ? `${PAIR}\n${code}` : code,
+        prepareSolution: code => withPair(code.replace(/^public (?=class )/gm, '')), // only Main may be public
         image: 'eclipse-temurin:21-jdk',
         runner: ['java', '-Xmx1g', '-XX:+UseSerialGC', '/runners/Runner.java'],
         shards: 2

@@ -11,9 +11,8 @@ TIMEOUT = 4
 
 
 GO = "/usr/local/go"
-# The evaluator uses C++17, but some reference solutions need a newer version
 BUILDS = {
-    "CPP": ("main.cpp", [f"g++ -std={version} -w -I/tmp/headers/{version} -o main main.cpp" for version in ("c++17", "c++23")]),
+    "CPP": ("main.cpp", ["g++ -std=c++23 -w -I/tmp/headers -o main main.cpp"]),
     "C": ("main.c", ["gcc -std=gnu17 -w -o main main.c -lm"]),
     "GO": ("main.go", [f"{GO}/bin/compile -p main -importcfg {GO}/importcfg -pack -o main.a main.go && {GO}/bin/link -importcfg {GO}/importcfg -s -w -o main main.a"]),
 }
@@ -21,12 +20,13 @@ BUILDS = {
 
 def prepare():
     """Compiles the header that every C++ program starts with, which takes longer than the rest of it."""
-    for version in ("c++17", "c++23") if LANGUAGE == "CPP" else ():
-        folder = f"/tmp/headers/{version}/bits"
-        os.makedirs(folder)
-        with open(f"{folder}/stdc++.h", "w") as file:
-            file.write("#include_next <bits/stdc++.h>\n")
-        subprocess.run(["g++", f"-std={version}", "-w", "-x", "c++-header", f"{folder}/stdc++.h", "-o", f"{folder}/stdc++.h.gch"], check=True)
+    if LANGUAGE != "CPP":
+        return
+    os.makedirs("/tmp/headers/bits")
+    header = "/tmp/headers/bits/stdc++.h"
+    with open(header, "w") as file:
+        file.write("#include_next <bits/stdc++.h>\n")
+    subprocess.run(["g++", "-std=c++23", "-w", "-x", "c++-header", header, "-o", f"{header}.gch"], check=True)
 
 
 def run_compiled(code, inputs):

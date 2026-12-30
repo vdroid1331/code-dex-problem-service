@@ -9,7 +9,6 @@ const { stripTypeScriptTypes } = require('module');
 const { signatureSchema } = require('codedex-shared/contracts');
 
 const { toTypeName } = require('../../src/drivers/signature');
-const { PLACEHOLDER } = require('../../src/drivers/common');
 const { pickTests } = require('./convert');
 const languages = require('./languages');
 
@@ -47,11 +46,13 @@ function loadSolutions(folder) {
 }
 
 function withoutTypes(code) {
-    try {
-        return [stripTypeScriptTypes(code, { mode: 'transform' })];
-    } catch {
-        return [];
+    // Newer versions of Node only have "strip", which can't handle enums
+    for(const mode of ['transform', 'strip']) {
+        try {
+            return [stripTypeScriptTypes(code, { mode })];
+        } catch { /* tries the next one */ }
     }
+    return [];
 }
 
 /** Returns { name: [result per test] }. The solutions are downloaded code, so the container is locked down. */
@@ -121,6 +122,9 @@ async function runSolutions(language, problems, solutionsOf) {
 
 const stubOf = (problem, language) => problem.codeStubs.find(stub => stub.language === language);
 
+/** Where the user's code goes in what they start with. */
+const TO_WRITE = /(?:\/\/|#) Write your code here(?:\n +pass)?/;
+
 /**
  * Checks the code around solutions without knowing any: a method that returns its argument has to
  * print each value of the tests, and one with another argument after it still has to find that.
@@ -142,13 +146,12 @@ async function checkDrivers(language, problems) {
         const same = { name: 'echo', params: [{ name: 'value', type }], returns: type };
         const next = { name: 'echo', params: [{ name: 'first', type }, { name: 'value', type: 'int' }], returns: 'int' };
         return [
-            toJob(`same ${name}`, driver(same, false), stub(same).replace(PLACEHOLDER, echo[depthOf(type)]), inputs),
-            toJob(`next ${name}`, driver(next, false), stub(next).replace(PLACEHOLDER, 'return value;'), inputs.map(input => `${input}\n7`))
+            toJob(`same ${name}`, driver(same, false), stub(same).replace(TO_WRITE, echo[depthOf(type)]), inputs),
+            toJob(`next ${name}`, driver(next, false), stub(next).replace(TO_WRITE, 'return value;'), inputs.map(input => `${input}\n7`))
         ];
     });
-    const nothing = { C: 'return 0;', GO: 'panic(0)' }[language] ?? 'return null;';
-    const usable = problems.filter(({ signature }) => signatureSchema.safeParse(namesOf(signature)).success);
-    jobs.push(...usable.map(problem => toJob(problem.slug, stubOf(problem, language), stubOf(problem, language).userSnippet.replace(PLACEHOLDER, nothing), [problem.testCases[0].input])));
+    const nothing = { C: 'return 0;', GO: 'panic(0)', PYTHON: 'return None' }[language] ?? 'return null;';
+    jobs.push(...problems.map(problem => toJob(problem.slug, stubOf(problem, language), stubOf(problem, language).userSnippet.replace(TO_WRITE, nothing), [problem.testCases[0].input])));
 
     const results = await runAll(language, jobs);
     const right = new Set(known.filter(name => {
@@ -159,7 +162,7 @@ async function checkDrivers(language, problems) {
         if(wrong !== -1) console.log(`${language} can't handle ${name}: ${JSON.stringify([[...echoes[name].keys()][wrong], wanted[wrong], same[wrong], next[wrong]]).slice(0, 400)}`);
         return wrong === -1;
     }));
-    return new Set(usable.filter(({ slug, signature }) =>
+    return new Set(problems.filter(({ slug, signature }) =>
         results[slug]?.[0] && !results[slug][0].startsWith('!compile') && [signature.returns, ...signature.params.map(({ type }) => type)].every(type => right.has(JSON.stringify(type)))
     ).map(({ slug }) => slug));
 }
@@ -251,4 +254,6 @@ if(require.main === module) {
     });
 }
 
-module.exports = { check };
+const prepare = (language, code) => (languages[language].prepareSolution ?? (code => code))(code);
+
+module.exports = { check, checkDrivers, normalize, prepare, runAll, toJob, withoutTypes };

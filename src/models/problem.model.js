@@ -17,6 +17,8 @@ const problemSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Title cannot be empty']
     },
+    // The one on LeetCode. Our own problems have none
+    number: { type: Number, min: 1, validate: { validator: Number.isInteger, message: 'The number has to be whole' } },
     // The title as it would look in a URL. Problems from before this field have none.
     slug: {
         type: String,
@@ -106,6 +108,7 @@ const problemSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 problemSchema.index({ slug: 1 }, { unique: true, sparse: true });
+problemSchema.index({ number: 1 }, { unique: true, sparse: true });
 problemSchema.index({ status: 1, updatedAt: -1 });
 problemSchema.index({ authorId: 1, updatedAt: -1 });
 problemSchema.index({ tags: 1 });

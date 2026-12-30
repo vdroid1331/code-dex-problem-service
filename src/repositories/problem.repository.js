@@ -28,10 +28,10 @@ class ProblemRepository {
         ]);
     }
 
-    /** Only what a list shows. Statements, stubs and tests come with getProblem. */
+    /** By number, after those without one. Only what a list shows. Statements, stubs and tests come with getProblem. */
     async getProblems(filter, { skip, limit }) {
         const [problems, total] = await Promise.all([
-            Problem.find(filter).select('title slug difficulty').sort({ _id: 1 }).skip(skip).limit(limit).lean(),
+            Problem.find(filter).select('number title slug difficulty').sort({ number: 1, _id: 1 }).skip(skip).limit(limit).lean(),
             Problem.countDocuments(filter)
         ]);
         return { problems, total };
@@ -39,7 +39,7 @@ class ProblemRepository {
 
     /** Those of these ids that match, in no particular order. */
     async getSummaries(ids, filter) {
-        return Problem.find({ $and: [{ _id: { $in: ids } }, filter] }).select('title slug difficulty').lean();
+        return Problem.find({ $and: [{ _id: { $in: ids } }, filter] }).select('number title slug difficulty').lean();
     }
 
     /** For example { easy: 3, hard: 1 }. Of all problems, or of those with these ids. */

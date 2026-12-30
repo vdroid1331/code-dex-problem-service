@@ -9,7 +9,7 @@ const { parsePlan, readPlans, seedPlans } = require('./seedPlans');
 
 test('All plans can be read, and have no problem twice', () => {
     const plans = readPlans();
-    assert.ok(plans.length >= 14);
+    assert.ok(plans.length >= 15);
     assert.strictEqual(new Set(plans.map(({ title }) => title)).size, plans.length);
     for(const { title, description, items } of plans) {
         assert.ok(title.length <= 100 && description.length > 0 && description.length <= 1000, title);

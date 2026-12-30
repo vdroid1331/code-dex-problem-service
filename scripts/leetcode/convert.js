@@ -144,4 +144,4 @@ function main([folder, outputFile]) {
 
 if(require.main === module) main(process.argv.slice(2));
 
-module.exports = { pickTests };
+module.exports = { decode, examplesOf: examples, pickTests, toMarkdown, withPowers };

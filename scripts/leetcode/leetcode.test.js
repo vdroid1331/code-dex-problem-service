@@ -103,6 +103,11 @@ test('checks what single problems promise', () => {
     assert.ok(!keeps('minimum-window-substring', 's = "abcba", t = "ab"'));
     assert.ok(!keeps('majority-element', 'nums = [1,2]'));
     assert.ok(!keeps('single-number', 'nums = [1,1,2,3]'));
+    assert.ok(keeps('solve-the-equation', 'equation = "2x=x"') && keeps('solve-the-equation', 'equation = "x+5-3+x=6+x-2"') && keeps('solve-the-equation', 'equation = "x=x+2"'));
+    assert.ok(!keeps('solve-the-equation', 'equation = "-5x+10=15x-20"'));
+    assert.ok(keeps('minimum-number-of-operations-to-make-arrays-similar', 'nums = [8,12,6], target = [2,14,10]'));
+    assert.ok(!keeps('minimum-number-of-operations-to-make-arrays-similar', 'nums = [4,6,8], target = [2,4,6]'));
+    assert.ok(!keeps('apply-discount-to-prices', 'sentence = "a $012 b", discount = 5') && keeps('apply-discount-to-prices', 'sentence = "$10 0 $0a", discount = 5'));
     assert.ok(keeps('any-other-problem', 'nums = []'));
 });
 

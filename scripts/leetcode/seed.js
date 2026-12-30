@@ -25,7 +25,6 @@ async function seed() {
     const problems = JSON.parse(fs.readFileSync(FILE, 'utf8'))
         .filter(problem => !options.difficulty || problem.difficulty === options.difficulty)
         .slice(0, limit)
-        // The LeetCode number is dropped here: the model doesn't have it
         .map(problem => new Problem({ ...problem, status: 'published', description: sanitizeMarkdownContent(problem.description) }));
     for(const problem of problems) await problem.validate();
 
@@ -42,9 +41,18 @@ async function seed() {
     const added = problems.filter(problem => !titles.has(problem.title) && !slugs.has(problem.slug));
     await Problem.insertMany(added);
     console.log(`Added ${added.length} problems to ${target}, ${problems.length - added.length} were already there`);
+    await addNumbers(problems);
     if(options.update) await update(problems.filter(problem => !added.includes(problem)));
     await seedPlans();
     await mongoose.disconnect();
+}
+
+/** Those that were imported before numbers were saved. Changes nothing else, so it is safe for all of them. */
+async function addNumbers(problems) {
+    const { modifiedCount } = await Problem.bulkWrite(problems.map(({ slug, number }) => (
+        { updateOne: { filter: { slug, number: { $exists: false }, authorId: null }, update: { $set: { number } }, timestamps: false } }
+    )));
+    if(modifiedCount > 0) console.log(`Gave ${modifiedCount} of them their numbers`);
 }
 
 /** Leaves problems alone that weren't imported by this script, or that were changed in the panel. */

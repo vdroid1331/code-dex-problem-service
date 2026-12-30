@@ -9,9 +9,22 @@ const { IMAGES_FOLDER, MANIFEST_FILE, MARKDOWN_IMAGE } = require('../../src/util
 
 const DATA = path.join(__dirname, '../../data');
 const HOSTS = ['assets.leetcode.com', 's3-lc-upload.s3.amazonaws.com', 'upload.wikimedia.org'];
+const DOOCS = 'https://fastly.jsdelivr.net/gh/doocs/leetcode@'; // this host has files of everybody
 // Three images in LeetCode's own text point to someone's computer. These are the real ones.
 const REPLACEMENTS = Object.fromEntries([1, 2, 3].map(i =>
     [`http://127.0.0.1:49174/shape${i}.jpg`, `https://assets.leetcode.com/uploads/2021/02/25/shape${i}.jpg`]));
+// Doocs has its own copies of most images. These are missing there, so they come from LeetCode: [number, day, file].
+const MISSING = [
+    [1161, '2019/05/03', 'capture.jpg', 'capture.JPG'], [1943, '2021/07/04', 'c1.png'], [3453, '2025/01/06', '4062example1drawio.png'], [3453, '2025/01/15', '4062example2drawio.png'],
+    [3532, '2025/03/25', 'screenshot-2025-03-26-at-122249.png'], [3534, '2025/03/25', '4149example1drawio.png'], [3534, '2025/03/25', '4149example2drawio.png'],
+    [3544, '2025/03/29', 'tree1-3.jpg'], [3544, '2025/03/29', 'tree2-1.jpg'], [3546, '2025/03/30', 'lc.png'], [3546, '2025/03/30', 'lc.jpeg'], [3548, '2025/03/30', 'lc.jpeg'],
+    [3548, '2025/04/01', 'chatgpt-image-apr-1-2025-at-05_28_12-pm.png'], [3548, '2025/04/01', 'chatgpt-image-apr-2-2025-at-02_50_29-am.png']
+];
+function addressOf(url) {
+    const [, number, file] = url.match(/^https:\/\/fastly\.jsdelivr\.net\/.*\/(\d+)\.[^/]*\/images\/([^/]+)$/) ?? [];
+    const [, day, , name = file] = MISSING.find(entry => entry[0] === Number(number) && entry[2] === file) ?? [];
+    return day ? `https://assets.leetcode.com/uploads/${day}/${name}` : REPLACEMENTS[url] ?? url;
+}
 const PARALLEL = 6;
 const ATTEMPTS = 3;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -32,7 +45,7 @@ const broken = message => Object.assign(new Error(message), { broken: true });
 async function download(url) {
     if(!URL.canParse(url)) throw broken('not an address');
     const { protocol, hostname } = new URL(url);
-    if(protocol !== 'https:' || !HOSTS.includes(hostname)) throw new Error(`unexpected host ${hostname}`);
+    if(protocol !== 'https:' || (!HOSTS.includes(hostname) && !url.startsWith(DOOCS))) throw new Error(`unexpected host ${hostname}`);
 
     const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'image-downloader/1.0' } });
     if(!response.ok) throw [403, 404].includes(response.status) ? broken(`status ${response.status}`) : new Error(`status ${response.status}`);
@@ -80,7 +93,7 @@ async function main() {
             const [url, { name, problems }] = next;
             try {
                 if(!saved.has(name)) {
-                    const { bytes, type } = await withRetries(REPLACEMENTS[url] ?? url);
+                    const { bytes, type } = await withRetries(addressOf(url));
                     const file = `${name}.${type}`;
                     // Renamed at the end, so that an interrupted run leaves no half files
                     fs.writeFileSync(path.join(DATA, `${file}.part`), bytes);
