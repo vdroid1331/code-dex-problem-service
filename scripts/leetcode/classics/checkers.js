@@ -382,5 +382,51 @@ def _check(input, expected, actual):
         return False
     way = [places[i] for i in range(rows * columns)]
     return all({abs(a - c), abs(b - d)} == {1, 2} for (a, b), (c, d) in zip(way, way[1:]))
+`),
+    apart: custom(`
+def _check(input, expected, actual):
+    letters, k = input.split("\\n")[:2]
+    found = actual.strip()
+    if expected.strip() == "":
+        return found == ""
+    last = {}
+    for i, letter in enumerate(found):
+        if i - last.get(letter, -len(found) - 1) < int(k):
+            return False
+        last[letter] = i
+    return Counter(found) == Counter(letters.strip())
+`),
+    // Seen from the middle of the tree, the last ones are the deepest nodes of all other branches
+    lastMarked: custom(`
+def _walk(near, starts):
+    """Returns the nodes from near to far, with their distance, the one before and their branch."""
+    seen = {node: (0, None, branch) for node, branch in starts}
+    order = list(seen)
+    for node in order:
+        distance, _, branch = seen[node]
+        for other in near[node]:
+            if other not in seen:
+                seen[other] = (distance + 1, node, other if branch is None else branch)
+                order.append(other)
+    return order, seen
+
+def _check(input, expected, actual):
+    lines = input.split("\\n")
+    edges = [tuple(map(int, line.split())) for line in lines[2:2 * int(lines[0]) + 1:2]]
+    near = [[] for _ in range(len(edges) + 1)]
+    for a, b in edges:
+        near[a].append(b)
+        near[b].append(a)
+    last = json.loads(actual)
+    if len(last) != len(near) or not all(type(node) is int and 0 <= node < len(near) for node in last):
+        return False
+    order, seen = _walk(near, [(_walk(near, [(0, None)])[0][-1], None)])
+    path = [order[-1]]
+    while seen[path[-1]][1] is not None:
+        path.append(seen[path[-1]][1])
+    half = (len(path) - 1) // 2
+    middle = [(path[half], None)] if len(path) % 2 else [(path[half], 1), (path[half + 1], 2)]
+    _, seen = _walk(near, middle)
+    return all(seen[node][0] == half and seen[node][2] != seen[i][2] for i, node in enumerate(last))
 `)
 };

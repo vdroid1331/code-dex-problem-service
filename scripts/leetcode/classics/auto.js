@@ -8,6 +8,8 @@ const checkers = require('./checkers');
 const { parseMethod } = require('./adapters');
 const { keepsRules, makeInput, readRules } = require('./rules');
 
+/** For problems with several right answers. The others of these are refused. */
+const CHECKERS = { 'rearrange-string-k-distance-apart': checkers.apart, 'find-the-last-marked-nodes-in-tree': checkers.lastMarked };
 const MANY_ANSWERS = /any of them|any valid|any one of|any such|any solution|any answer|any correct|any possible|return any\b|custom judge/i;
 const SIZES = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 8, 10, 10, 12, 15, 20, 25, 30, 40, 60, 100, 200, 400, 800, 1500, 2000];
 const SPREADS = ['narrow', 'middle', 'narrow', 'wide'];
@@ -32,7 +34,7 @@ function describe(slug, details, statement) {
     if(!/class Solution/.test(cpp)) throw new Error('design');
     const signature = parseSignature(cpp, java);
     const text = decode(withPowers(statement.html));
-    if(MANY_ANSWERS.test(text)) throw new Error('several right answers');
+    if(MANY_ANSWERS.test(text) && !CHECKERS[slug]) throw new Error('several right answers');
 
     const { name, params, returns } = signature;
     const [, javaReturns, javaParams] = java.match(/public (?:static )?(\S.*?) \w+\((.*)\)/);
@@ -44,7 +46,7 @@ function describe(slug, details, statement) {
     if(isAnyOrder && !Array.isArray(returns)) throw new Error('several right answers');
     const isDecimal = JSON.stringify(returns).includes('double');
     if(isDecimal && isAnyOrder) throw new Error('several right answers');
-    return { slug, method, text, params, checker: isDecimal ? checkers.float : isAnyOrder ? checkers.unordered : undefined };
+    return { slug, method, text, params, checker: CHECKERS[slug] ?? (isDecimal ? checkers.float : isAnyOrder ? checkers.unordered : undefined) };
 }
 
 /**
