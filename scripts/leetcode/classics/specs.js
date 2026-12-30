@@ -477,4 +477,4 @@ const SPECS = [
     { slug: 'random-pick-with-weight', className: 'Solution', init: 'int[] w', calls: ['pickIndex() int'], checker: checkers.weightedPicks, tests: r => [[[1], 1], [[5], 10], [[1, 3], 10000], [[1, 1, 1], 6000], [[100000, 1], 5000], [[1, 100000], 5000], [range(10, 1), 10000], [r.ints(50, 1, 100), 10000], [r.ints(3000, 1, 100000), 10000], [[2, 5, 3, 4], 10000]].map(([w, count]) => [w, repeat(count, 'pickIndex')]) }
 ];
 
-module.exports = [...SPECS, ...require('./designs'), ...require('./companySpecs')];
+module.exports = [...SPECS, ...require('./designs'), ...require('./companySpecs'), ...require('./moreSpecs').free, ...require('./structureSpecs').free];

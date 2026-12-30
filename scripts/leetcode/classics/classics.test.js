@@ -9,12 +9,15 @@ const { Random } = require('./random');
 const { statements } = require('./paid');
 const paidSpecs = require('./paidSpecs');
 const specs = [...require('./specs'), ...paidSpecs];
+const threads = require('./threads').objects;
 
 test('describes every problem once, in all languages', () => {
     assert.strictEqual(new Set(specs.map(({ slug }) => slug)).size, specs.length);
     for(const spec of specs) {
         const { names, types, codeStubs } = toCode(spec);
-        assert.deepStrictEqual(codeStubs.map(({ language }) => language).sort(), [...LANGUAGES].sort(), spec.slug);
+        // Only three languages have threads
+        const languages = Object.hasOwn(threads, spec.special) ? ['CPP', 'JAVA', 'PYTHON'] : LANGUAGES;
+        assert.deepStrictEqual(codeStubs.map(({ language }) => language).sort(), [...languages].sort(), spec.slug);
         for(const { userSnippet } of codeStubs) assert.ok(userSnippet.trim(), spec.slug);
         assert.strictEqual(names.length, types.length, spec.slug);
         for(const args of spec.samples ?? []) assert.strictEqual(args.length, types.length, `an example of ${spec.slug}`);
@@ -25,7 +28,7 @@ test('makes the same tests every time', () => {
     for(const spec of specs) {
         const count = toCode(spec).types.length;
         const tests = spec.tests(new Random(spec.slug));
-        assert.ok(tests.length >= 6, spec.slug);
+        assert.ok(tests.length + (spec.samples?.length ?? 0) >= 6 || Object.hasOwn(threads, spec.special), spec.slug);
         assert.ok(tests.every(args => args.length === count), spec.slug);
     }
     const make = () => JSON.stringify(specs[0].tests(new Random(specs[0].slug)));

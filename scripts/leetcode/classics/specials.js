@@ -303,6 +303,10 @@ module.exports = {
     ...require('./naryTrees'),
     ...require('./hiddenApis'),
     ...require('./nestedLists'),
+    ...require('./hiddenObjects').objects,
+    ...require('./nodeKinds').objects,
+    ...require('./moreSpecials').objects,
+    ...require('./threads').objects,
     commonAncestor: COMMON_ANCESTOR,
 
     // A node that isn't in the tree is a new one with that value

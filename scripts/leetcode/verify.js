@@ -150,7 +150,7 @@ async function checkDrivers(language, problems) {
             toJob(`next ${name}`, driver(next, false), stub(next).replace(TO_WRITE, 'return value;'), inputs.map(input => `${input}\n7`))
         ];
     });
-    const nothing = { C: 'return 0;', GO: 'panic(0)', PYTHON: 'return None' }[language] ?? 'return null;';
+    const nothing = { C: 'return 0;', CPP: 'return {};', JAVA: 'throw new RuntimeException();', GO: 'panic(0)', PYTHON: 'return None' }[language] ?? 'return null;';
     jobs.push(...problems.map(problem => toJob(problem.slug, stubOf(problem, language), stubOf(problem, language).userSnippet.replace(TO_WRITE, nothing), [problem.testCases[0].input])));
 
     const results = await runAll(language, jobs);
@@ -158,7 +158,9 @@ async function checkDrivers(language, problems) {
         const wanted = [...echoes[name].values()];
         const same = results[`same ${name}`] ?? [];
         const next = results[`next ${name}`] ?? [];
-        const wrong = wanted.findIndex((output, i) => !isRight(same[i], output) || !isRight(next[i], '7'));
+        // 5.0 is the same as 5, and some languages print fewer digits
+        const isSame = (output, expected) => isRight(output, expected) || (name.includes('double') && output?.startsWith('=') && areClose(output.slice(1), expected));
+        const wrong = wanted.findIndex((output, i) => !isSame(same[i], output) || !isRight(next[i], '7'));
         if(wrong !== -1) console.log(`${language} can't handle ${name}: ${JSON.stringify([[...echoes[name].keys()][wrong], wanted[wrong], same[wrong], next[wrong]]).slice(0, 400)}`);
         return wrong === -1;
     }));
@@ -170,6 +172,10 @@ async function checkDrivers(language, problems) {
 const namesOf = ({ name, params, returns, sortAnswer }) => ({ name, params: params.map(({ name, type }) => ({ name, type: toTypeName(type) })), returns: toTypeName(returns), sortAnswer });
 
 const isRight = (output, expected) => output?.startsWith('=') && normalize(output.slice(1)) === normalize(expected);
+const areClose = (text, expected) => {
+    const [a, b] = [text, expected].map(value => value.split(/([[\],\s]+)/).map(item => item.trim()).filter(Boolean));
+    return a.length === b.length && a.every((item, i) => item === b[i] || (item !== '' && b[i] !== '' && Math.abs(item - b[i]) <= 1e-5 * Math.max(1, Math.abs(b[i]))));
+};
 /** Too slow, or too deep a recursion for the default stack: that says nothing about the test. */
 const gaveUp = output => /^!(timeout|RecursionError|MemoryError|java\.lang\.(StackOverflow|OutOfMemory)Error|exit -(9|11)$)/.test(output);
 

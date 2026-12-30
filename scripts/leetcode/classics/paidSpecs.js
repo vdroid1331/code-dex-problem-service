@@ -620,4 +620,4 @@ const DESIGNS = [
 ];
 
 // Four of each size, but only two of the largest
-module.exports = [...METHODS, ...SPECIALS, ...DESIGNS.map(design => ({ ...design, tests: r => range(4).flatMap(i => i < 2 ? design.tests(r) : design.tests(r).slice(0, -1)) }))];
+module.exports = [...METHODS, ...SPECIALS, ...require('./moreSpecs').sold, ...require('./structureSpecs').sold, ...DESIGNS.map(design => ({ ...design, tests: r => range(4).flatMap(i => i < 2 ? design.tests(r) : design.tests(r).slice(0, -1)) }))];

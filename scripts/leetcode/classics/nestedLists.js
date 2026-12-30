@@ -222,12 +222,13 @@ const withParts = bodies => Object.fromEntries(Object.entries(bodies).map(([lang
 const READS = 'NestedInteger with isInteger(), getInteger() and getList()';
 const WRITES = 'NestedInteger with setInteger(value) and add(item). A new one is an empty list';
 
+const READ_DOC = apiDoc({
+    CPP: READS, JAVA: READS, PYTHON: READS, JAVASCRIPT: READS, GO: 'NestedInteger with IsInteger(), GetInteger() and GetList()',
+    C: 'bool NestedIntegerIsInteger(struct NestedInteger*);\nint NestedIntegerGetInteger(struct NestedInteger*);\nstruct NestedInteger** NestedIntegerGetList(struct NestedInteger*);\nint NestedIntegerGetListSize(struct NestedInteger*);'
+});
 const sum = name => ({
     plain: '(string nestedList) int', shown: `${name}(NestedInteger[]~ nestedList) int`,
-    doc: apiDoc({
-        CPP: READS, JAVA: READS, PYTHON: READS, JAVASCRIPT: READS, GO: 'NestedInteger with IsInteger(), GetInteger() and GetList()',
-        C: 'bool NestedIntegerIsInteger(struct NestedInteger*);\nint NestedIntegerGetInteger(struct NestedInteger*);\nstruct NestedInteger** NestedIntegerGetList(struct NestedInteger*);\nint NestedIntegerGetListSize(struct NestedInteger*);'
-    }),
+    doc: READ_DOC,
     code: withParts({
         CPP: `size_t at = 0;\nvector<NestedInteger> items = judgeRead(nestedList, at).getList();\nreturn Solution().${name}(items);`,
         JAVA: `return new Solution().${name}(Judge.read(nestedList).getList());`,
@@ -258,3 +259,5 @@ module.exports = {
         })
     }
 };
+// For moreSpecials.js. It is no problem, so it doesn't come up in a list of them
+Object.defineProperty(module.exports, 'parts', { value: { START, GLUE, sumDoc: READ_DOC } });

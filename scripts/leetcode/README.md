@@ -58,25 +58,28 @@ Then, with Docker running:
     node classics/scriptsBuild.js ../../data/sources ../../data/leetcode.json
     node classics/framesBuild.js ../../data/sources ../../data/leetcode.json
 
-Each step adds its problems to the file. Together they are 3,690, all with their number on LeetCode:
+Each step adds its problems to the file. Together they are 4,152, all with their number on LeetCode:
 
 | Step | Problems | From |
 |---|---|---|
 | `verify.js` | 2,227 | Tests of the dataset |
-| `build.js` | 252 | Described by hand, below |
-| `build.js --auto` | 364 | Tests made from the constraints of the statement |
+| `build.js` | 281 | Described by hand, below |
+| `build.js --auto` | 720 | Tests made from the constraints of the statement |
 | `tablesBuild.js` | 104 | Tables made from the statement, for SQL, MySQL and Pandas |
-| `build.js --paid` | 448 | Problems that LeetCode sells, with our own statements and examples |
-| `tablesBuild.js --paid` | 212 | The same for those about databases |
+| `build.js --paid` | 519 | Problems that LeetCode sells, with our own statements and examples |
+| `tablesBuild.js --paid` | 218 | The same for those about databases |
 | `scriptsBuild.js` | 67 | Problems about JavaScript itself, for JavaScript and TypeScript. LeetCode sells 30 of them |
 | `framesBuild.js` | 16 | "Introduction to Pandas", only for Pandas, and one that asks for a function in SQL. The statements are our own, from `frameSpecs.js` |
 
 Add a number to the end of the second command to try only the first few problems, or slugs to the end of
 the others to build only those: separated by commas for `build.js`, and by spaces for `tablesBuild.js`, `scriptsBuild.js` and `framesBuild.js`.
 
-What is left out: about 80 problems that LeetCode sells, mostly with special nodes or a hidden API, about 100 with several right answers that nobody wrote a checker for,
-73 that nobody published a solution of, those with threads or shell scripts, and those whose
-constraints can't be read or whose solutions disagree. `--auto` writes the reasons to `<file>.refused.json`.
+What is left out: the four problems that want a shell script (192 to 195), because CodeDex has no Bash, and problems that are newer
+than the downloads. `--auto` and `--paid` write what they refuse, and why, to `<file>.refused.json`.
+
+Almost all problems have all seven languages, or SQL, MySQL and Pandas. The exceptions: those about JavaScript itself, those of
+"Introduction to Pandas", and nine with threads, which have C++, Java and Python. JavaScript has no threads that share
+variables, and solutions in C and Go can't import what they need for them.
 
 ## Those without tests in the dataset
 
@@ -84,12 +87,17 @@ constraints can't be read or whose solutions disagree. `--auto` writes the reaso
 
 | File | What it has |
 |---|---|
-| `specs.js` | The signature, checker and tests of 151 problems: those that the study plans name, and one that is too large for the dataset. The tests are generated, always the same |
+| `specs.js` | The signature, checker and tests of 151 problems, and those of the files below: those that the study plans name, and one that is too large for the dataset. The tests are generated, always the same |
 | `designs.js` | The same for 69 more problems with a class to write |
 | `companySpecs.js` | The same for 32 more problems, most of which companies often ask |
 | `adapters.js`, `specials.js` | The code between a solution and an ordinary driver, such as one that calls a class or makes a cycle |
 | `naryTrees.js`, `nestedLists.js`, `hiddenApis.js` | The same for trees whose nodes have any number of children, for lists in lists, and for problems with functions that only CodeDex has, such as `guess` |
-| `checkers.js` | How to compare answers when several are right |
+| `moreSpecs.js`, `structureSpecs.js` | The same for the last ones: hidden objects, trees and classes with a twist, random answers, and threads. Also for those of them that LeetCode sells |
+| `nodeKinds.js`, `moreSpecials.js`, `hiddenObjects.js`, `threads.js` | The code between their solutions and the driver: nodes with other fields, such as those of a quad tree, objects that a solution may only ask, such as a robot, and calls from several threads |
+| `checkers.js`, `customChecker.js` | How to compare answers when several are right |
+| `manyAnswers.js` | The same for problems of `auto.js`, by their slug |
+| `hints.js` | What `auto.js` can't read from a statement: how to make inputs, how large they may be, and mistakes in the text |
+| `pairs.js`, `pairs/` | Our own solutions of problems where nobody published one: a fast and a simple one in Python |
 | `own.js` | Our own statements of the 29 problems that LeetCode sells and the study plans need |
 | `paid/`, `paid.js` | Our own statements of the other problems that LeetCode sells |
 | `paidSpecs.js` | Like `specs.js`, for those of them that `auto.js` can't describe |
@@ -97,6 +105,7 @@ constraints can't be read or whose solutions disagree. `--auto` writes the reaso
 | `rules.js`, `auto.js` | Reads the constraints of a statement, and makes tests that keep to them |
 | `tables.js`, `tableRules.js` | Reads the tables of a statement and makes others like them. The rules say what a problem promises about its tables |
 | `tableSolutions.js` | Our own queries where too few are public |
+| `dynamicTables.js` | Six problems about tables that need more: columns that differ from test to test, parameters, or the order of the rows |
 | `scriptSpecs.js` | The start code, input, calls and tests of the 67 problems about JavaScript itself |
 | `scriptDriver.js` | The code around their solutions, with a simulated clock |
 | `sources.js` | Finds the files of a problem in the downloads |
@@ -105,11 +114,13 @@ constraints can't be read or whose solutions disagree. `--auto` writes the reaso
 that most agree with, and the examples have to give what the statement says. It prints each solution
 that disagrees: those left are broken themselves, or need a library that isn't here, such as `sortedcontainers`.
 With `--auto` it is stricter, because nobody looked at the tests: three languages have to agree about each
-test, and a problem is refused if solutions disagree about more than a tenth of them.
+test, and a problem is refused if solutions disagree about more than a tenth of them. For problems in `pairs/`, the simple solution
+tries everything and only sees small tests. If the fast one gives the same answers there, it is trusted with the large ones.
+A hint can also say that two languages are enough, or that a published solution is broken.
 Tests with more than 1 MB of output don't work, because the judge stops the program.
 
 Where nobody published a solution, mostly in C, the code around solutions is checked as described below. For a class,
-that is a simple one whose methods return an argument or a fixed value.
+that is a simple one whose methods return an argument or a fixed value. Problems with code of their own around the solution need a right solution in each language.
 
 `tablesBuild.js` runs the queries in the real MySQL, PostgreSQL and Pandas of the evaluator. At least two
 solutions have to agree, and all three languages have to read the tables of each test in the same way.

@@ -3,6 +3,8 @@
 // the driver. It is a plain method, `judgeRun`, that calls the user's code and returns what is compared.
 const { drivers } = require('../../../src/drivers');
 const { fromTypeName } = require('../../../src/drivers/signature');
+const { NAMES: OBJECT_NAMES } = require('./hiddenObjects');
+const { changes } = require('./moreSpecials');
 const specials = require('./specials');
 
 const LANGUAGES = ['CPP', 'JAVA', 'PYTHON', 'JAVASCRIPT', 'TYPESCRIPT', 'C', 'GO'];
@@ -43,6 +45,7 @@ const NAMES = {
     },
     GO: { Node: '*Node', ArrayReader: '*ArrayReader', MountainArray: '*MountainArray', Master: '*Master', Interval: '*Interval', NestedInteger: '*NestedInteger', void: '' }
 };
+for(const [language, names] of Object.entries(OBJECT_NAMES)) Object.assign(NAMES[language], names);
 
 /** What users start with, for one method. */
 function stubOf(language, { name, params, returns, asList }) {
@@ -64,11 +67,11 @@ function adapterOf(language, plain, body) {
 }
 
 /** A driver for an adapter. `shown` has the types that users see. */
-function driverOf(language, plain, shown, { start = '', glue = '', body }) {
+function driverOf(language, plain, shown, { imports = '', start = '', glue = '', body }) {
     const { startSnippet } = drivers[language].driver({ ...plain, returns: [plain.returns, shown] }, false);
     const { endSnippet } = drivers[language].driver(plain, false);
     return {
-        startSnippet: [startSnippet, start].filter(Boolean).join('\n\n'),
+        startSnippet: [imports, startSnippet, start].filter(Boolean).join('\n\n'),
         endSnippet: [glue, adapterOf(language, plain, body), endSnippet.replace('Solution().judgeRun', 'Adapter().judgeRun')].filter(Boolean).join('\n\n')
     };
 }
@@ -105,14 +108,18 @@ function changing(method) {
  * Classes. The input has the arguments of the constructor, and then the calls: how many, and one per line,
  * such as "put 1 10". Lists are written like [1,2] or [a,b] there, and _ is a space where a method gets a character. The output has what each returned, and null for nothing.
  */
-function classOf({ className, init, calls }) {
+function classOf({ className, init, calls, change }) {
     const { params: made } = parseMethod(`init(${init}) void`);
     const methods = calls.map(parseMethod);
     const plain = { name: 'judgeRun', params: [...made, { name: 'calls', type: ['string'] }], returns: 'string' };
-    return language => ({
-        ...driverOf(language, plain, made, { glue: GLUE[language], body: BODIES[language](className, made, methods) }),
-        userSnippet: [...definitions(language, made), CLASS_STUBS[language](className, made, methods)].join('\n')
-    });
+    const same = text => text;
+    return language => {
+        const { start, glue, body = same, stub = same } = changes[change]?.[language] ?? changes[change]?.[{ TYPESCRIPT: 'JAVASCRIPT' }[language]] ?? {};
+        return {
+            ...driverOf(language, plain, made, { start, glue: [GLUE[language], glue].filter(Boolean).join('\n'), body: body(BODIES[language](className, made, methods)) }),
+            userSnippet: [...definitions(language, made), stub(CLASS_STUBS[language](className, made, methods))].join('\n')
+        };
+    };
 }
 
 const typeIn = (language, type) => drivers[language].stub({ name: 'x', params: [], returns: type });
@@ -206,6 +213,7 @@ string show(const vector<T>& items) {
     }
     static String show(Object value) {
         if (value instanceof String || value instanceof Character) return "\\"" + value + "\\"";
+        if (value instanceof double[]) return Arrays.toString((double[]) value).replace(" ", "");
         if (value instanceof int[]) return Arrays.toString((int[]) value).replace(" ", "");
         if (value instanceof Object[]) return show(Arrays.asList((Object[]) value));
         if (value instanceof List) {
@@ -278,6 +286,8 @@ func judgeShow(value any) string {
         return strconv.FormatFloat(value, 'g', 15, 64)
     case []int:
         return "[" + strings.Trim(strings.ReplaceAll(fmt.Sprint(value), " ", ","), "[]") + "]"
+    case []float64:
+        return judgeShowAll(value)
     case []string:
         return judgeShowAll(value)
     case [][]int:
@@ -345,7 +355,7 @@ return "[" + calls.map((call) => {
     C: (name, made, methods) => {
         const show = {
             int: call => `fprintf(out, "%d", ${call});`, long: call => `fprintf(out, "%lld", ${call});`, bool: call => `fputs(${call} ? "true" : "false", out);`,
-            double: call => `fprintf(out, "%.15g", ${call});`, string: call => `fprintf(out, "\\"%s\\"", ${call});`, char: call => `fprintf(out, "\\"%c\\"", ${call});`, void: call => `${call}; fputs("null", out);`
+            double: call => `fprintf(out, "%.15g", ${call});`, string: call => `fprintf(out, "\\"%s\\"", ${call});`, char: call => `fprintf(out, "\\"%c\\"", ${call});`, void: call => `${call}; fputs("null", out);`, TreeNode: call => `fputs(judge_write(${call}), out);`
         };
         const self = small(name);
         return `char* text = NULL;
@@ -391,17 +401,19 @@ GLUE.PYTHON += '\n\ndef _judge_list(text):\n    return [int(item) for item in te
  * A class that answers every call with something simple: the first argument of the same type, or a fixed value.
  * It shows that a driver reads and writes everything, in languages that nobody published a solution in.
  */
-const FIXED = { int: 7, long: 7, double: 1.5, bool: true, char: 'c', string: 'ab', 'int[]': [1, 2], 'string[]': ['a', 'b'], 'int[][]': [[1, 2], [3]] };
+const FIXED = { int: 7, long: 7, double: 1.5, bool: true, char: 'c', string: 'ab', 'int[]': [1, 2], 'double[]': [1.5, 2.5], 'string[]': ['a', 'b'], 'int[][]': [[1, 2], [3]] };
 const nameOf = type => isList(type) ? `${nameOf(type[0])}[]` : type;
 const LITERALS = {
     C: { int: '7', long: '7', double: '1.5', bool: 'true', char: "'c'", string: '"ab"' },
-    GO: { int: '7', long: '7', double: '1.5', bool: 'true', char: "'c'", string: '"ab"', 'int[]': '[]int{1, 2}', 'string[]': '[]string{"a", "b"}', 'int[][]': '[][]int{{1, 2}, {3}}' }
+    GO: { int: '7', long: '7', double: '1.5', bool: 'true', char: "'c'", string: '"ab"', 'int[]': '[]int{1, 2}', 'double[]': '[]float64{1.5, 2.5}', 'string[]': '[]string{"a", "b"}', 'int[][]': '[][]int{{1, 2}, {3}}' }
 };
 const JAVA_LISTS = {
+    'double[]': ['new double[] {1.5, 2.5}'],
     'int[]': ['new int[] {1, 2}', 'Arrays.asList(1, 2)'], 'string[]': ['new String[] {"a", "b"}', 'Arrays.asList("a", "b")'],
     'int[][]': ['new int[][] {{1, 2}, {3}}', 'Arrays.asList(Arrays.asList(1, 2), Arrays.asList(3))']
 };
 const C_LISTS = {
+    'double[]': 'static double items[] = {1.5, 2.5}; *returnSize = 2; return items;',
     'int[]': 'static int items[] = {1, 2}; *returnSize = 2; return items;', 'string[]': 'static char* items[] = {"a", "b"}; *returnSize = 2; return items;',
     'int[][]': 'static int first[] = {1, 2}, second[] = {3}, sizes[] = {2, 1}; static int* items[] = {first, second}; *returnSize = 2; *returnColumnSizes = sizes; return items;'
 };
@@ -472,11 +484,11 @@ function ordinary(method) {
 }
 
 /** A problem of specs.js: { method }, { class, init, calls } or { special }. Returns its code stubs, and the names and types of its input. */
-function toCode({ method, className, init, calls, special: name }) {
+function toCode({ method, className, init, calls, change, special: name }) {
     const parsed = method && parseMethod(method);
-    const build = className ? classOf({ className, init, calls }) : name ? special(name) : ['void', 'count'].includes(parsed.returns) ? changing(parsed) : ordinary(parsed);
+    const build = className ? classOf({ className, init, calls, change }) : name ? special(name) : ['void', 'count'].includes(parsed.returns) ? changing(parsed) : ordinary(parsed);
     const params = className ? [...parseMethod(`init(${init}) void`).params, { name: 'calls', type: ['string'] }] : (parsed ?? parseMethod(`x${specials[name].plain}`)).params;
-    return { names: params.map(({ name }) => name), types: params.map(({ type }) => type), codeStubs: LANGUAGES.map(language => ({ language, ...build(language) })) };
+    return { names: params.map(({ name }) => name), types: params.map(({ type }) => type), codeStubs: LANGUAGES.filter(language => !name || specials[name].code[language === 'TYPESCRIPT' ? 'JAVASCRIPT' : language]).map(language => ({ language, ...build(language) })) };
 }
 
 module.exports = { LANGUAGES, parseMethod, toCode, simpleClass };

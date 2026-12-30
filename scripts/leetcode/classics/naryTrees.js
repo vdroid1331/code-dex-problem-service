@@ -432,3 +432,5 @@ return judgeWrite(findRoot(nodes))`
         })
     }
 };
+// For moreSpecials.js. It is no problem, so it doesn't come up in a list of them
+Object.defineProperty(module.exports, 'parts', { value: { NODES, GLUE } });
