@@ -7,7 +7,7 @@
 // samples  the arguments of the examples, where the statement doesn't have them in a form that build.js reads
 // tests    makes the arguments of the hidden tests. They keep to the constraints of the problem
 const checkers = require('./checkers');
-const { callsOf, chain } = require('./random');
+const { callsOf, chain, naryTree } = require('./random');
 
 const MAX = 2147483647;
 const MIN = -2147483648;
@@ -80,6 +80,20 @@ const swapped = (r, n) => {
     const other = new Map([[values[a], values[b]], [values[b], values[a]]]);
     return r.searchTree(r.shuffle(values)).map(value => other.get(value) ?? value);
 };
+
+const NARY_SAMPLES = [['[1,null,3,2,4,null,5,6]'], ['[1,null,2,3,4,5,null,null,6,7,null,8,null,9,10,null,null,11,null,12,null,13,null,null,14]']];
+const naryTrees = r => [naryTree([1]), naryTree([1, 2]), naryTree(range(6), () => 0), naryTree(range(400), i => i - 1), ...[[10, 3], [50, 5], [200, 2], [500, 500], [1000, 20], [3000, 4], [8000, 100]].map(([n, reach]) => naryTree(r.ints(n, 0, 10000), i => r.int(Math.max(0, i - reach), i - 1)))].map(tree => [tree]);
+
+/** How many guesses it takes to find the secret when each one leaves as few words as possible. */
+function guessesFor(secret, words) {
+    const same = (a, b) => [...a].filter((char, i) => char === b[i]).length;
+    const worst = word => Math.max(...Object.values(Object.groupBy(words, other => same(word, other))).map(({ length }) => length));
+    for(let count = 1; ; count++) {
+        const best = words.reduce((a, b) => worst(b) < worst(a) ? b : a);
+        if(best === secret) return count;
+        words = words.filter(word => word !== best && same(word, best) === same(secret, best));
+    }
+}
 
 const mountain = (r, up, down, step = 5) => {
     const items = [r.int(0, 20)];
@@ -334,6 +348,17 @@ const SPECS = [
         const values = r.distinct(n, -100000, 100000);
         return [[r.searchTree(values), r.pick(values)], [r.searchTree(values), Math.max(...values)], [r.searchTree(values), r.pick(values)]];
     })] },
+    { slug: 'n-ary-tree-level-order-traversal', special: 'naryLevelOrder', samples: NARY_SAMPLES, tests: r => [['[]'], ...naryTrees(r)] },
+    { slug: 'maximum-depth-of-n-ary-tree', special: 'naryDepth', samples: NARY_SAMPLES, tests: r => [['[]'], ...naryTrees(r)] },
+    { slug: 'n-ary-tree-preorder-traversal', special: 'naryPreorder', samples: NARY_SAMPLES, tests: r => [['[]'], ...naryTrees(r)] },
+    { slug: 'n-ary-tree-postorder-traversal', special: 'naryPostorder', samples: NARY_SAMPLES, tests: r => [['[]'], ...naryTrees(r)] },
+    { slug: 'populating-next-right-pointers-in-each-node', special: 'nextPointers', tests: r => [[[0]], [[-1, 0, 1]], ...range(11, 2).map(levels => [r.ints(2 ** levels - 1, -1000, 1000)])] },
+    { slug: 'guess-the-word', special: 'guessWord', tests: r => [['aaaaaa', ['aaaaaa'], 10], ...[[10, 'abc'], [20, 'abcd'], [40, 'abcde'], [60, 'abcdef'], [80, 'abcdef'], [100, 'abcd'], [100, 'abcde'], [100, 'abcdef'], [100, 'abcdefgh'], [100, 'abcdefghij'], [100, 'abcdefghijklmnopqrstuvwxyz']].map(([n, letters]) => {
+        const words = r.distinctTexts(n, 6, 6, letters);
+        const secret = r.pick(words);
+        // Some more guesses than a careful solution needs
+        return [secret, words, Math.min(30, Math.max(10, guessesFor(secret, words) + 5))];
+    })] },
     { slug: 'linked-list-cycle', special: 'hasCycle', tests: cycles },
     { slug: 'linked-list-cycle-ii', special: 'detectCycle', samples: [[[3, 2, 0, -4], 1], [[1, 2], 0], [[1], -1]], tests: cycles },
     { slug: 'intersection-of-two-linked-lists', special: 'intersection', samples: [[[4, 1, 8, 4, 5], [5, 6, 1, 8, 4, 5], 2, 3], [[1, 9, 1, 2, 4], [3, 2, 4], 3, 1], [[2, 6, 4], [1, 5], 3, 2]], tests: r => [[[1], [1], 0, 0], [[1], [1], 1, 1], [[1, 2], [2], 1, 0], [[1, 1, 1], [1, 1], 2, 1], [[7, 7], [7, 7], 2, 2], ...[[3, 5, 4], [100, 1, 50], [0, 200, 100], [5000, 4000, 3000], [5000, 6000, 0]].map(([a, b, shared]) => {
@@ -452,4 +477,4 @@ const SPECS = [
     { slug: 'random-pick-with-weight', className: 'Solution', init: 'int[] w', calls: ['pickIndex() int'], checker: checkers.weightedPicks, tests: r => [[[1], 1], [[5], 10], [[1, 3], 10000], [[1, 1, 1], 6000], [[100000, 1], 5000], [[1, 100000], 5000], [range(10, 1), 10000], [r.ints(50, 1, 100), 10000], [r.ints(3000, 1, 100000), 10000], [[2, 5, 3, 4], 10000]].map(([w, count]) => [w, repeat(count, 'pickIndex')]) }
 ];
 
-module.exports = [...SPECS, ...require('./designs')];
+module.exports = [...SPECS, ...require('./designs'), ...require('./companySpecs'), ...require('./moreSpecs').free, ...require('./structureSpecs').free];

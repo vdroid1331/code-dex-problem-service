@@ -9,6 +9,7 @@ const { PORT, TRUST_PROXY } = require('./config/server.config');
 const apiRouter = require('./routes');
 const adminProblemRouter = require('./routes/v1/adminProblems.routes');
 const { Problem } = require('./models');
+const { ProblemVersionRepository } = require('./repositories');
 const internalRouter = require('./routes/internal.routes');
 const { IMAGES_FOLDER } = require('./utils/localImages');
 
@@ -57,6 +58,7 @@ async function start() {
     await db.connect();
     // Everything from before problems had a status was public
     await Problem.updateMany({ status: { $exists: false } }, { status: 'published' });
+    await new ProblemVersionRepository().addMissingNumbers();
     app.listen(PORT, () => logger.info(`Listening on port ${PORT}`));
 }
 

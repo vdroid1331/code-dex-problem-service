@@ -1,50 +1,20 @@
 // How to compare the answers of problems with several right ones. The README of this service says what a checker is.
 
-/** `code` defines _check(input, expected, actual). An answer that it can't read is wrong. */
-const custom = code => ({ type: 'custom', code: `import json
-from collections import Counter
-
-${code.trim()}
-
-def check(input, expected, actual):
-    try:
-        return bool(_check(input, expected, actual))
-    except (ValueError, TypeError, IndexError, KeyError, AttributeError):
-        return False
-` });
-
-const READ_TREE = `
-def _tree(text):
-    """Returns nested tuples (value, left, right) from level order."""
-    items = json.loads(text)
-    if not all(item is None or type(item) is int for item in items):
-        raise ValueError("not a tree")
-    if not items:
-        return None
-    nodes = [[value, None, None] if value is not None else None for value in items]
-    children = iter(nodes[1:])
-    for node in nodes:
-        if node:
-            node[1], node[2] = next(children, None), next(children, None)
-    if next(children, None):
-        raise ValueError("a node without a parent")
-    return nodes[0]
-
-def _inorder(root):
-    values, left = [], []
-    while root or left:
-        while root:
-            left.append(root)
-            root = root[1]
-        root = left.pop()
-        values.append(root[0])
-        root = root[2]
-    return values
-`;
+const { custom, READ_TREE } = require('./customChecker');
 
 module.exports = {
     float: { type: 'float', tolerance: 1e-5 },
     unordered: { type: 'unordered' },
+
+    // Any index of the number that comes more often, or -1
+    majorityIndex: custom(`
+def _check(input, expected, actual):
+    numbers = json.loads(input) if input.lstrip().startswith("[") else list(map(int, input.split()))[1:]
+    index = int(actual)
+    if int(expected) == -1 or index == -1:
+        return index == int(expected)
+    return 0 <= index < len(numbers) and 2 * numbers.count(numbers[index]) > len(numbers)
+`),
 
     // Lists in any order, with their items in any order
     unorderedLists: custom(`
@@ -57,6 +27,140 @@ def _check(input, expected, actual):
 def _check(input, expected, actual):
     key = lambda text: [sorted(items) for items in json.loads(text)]
     return key(actual) == key(expected)
+`),
+
+    validParentheses: custom(`
+def _check(input, expected, actual):
+    text, rest = actual.strip(), iter(input.strip())
+    depth = 0
+    for char in text:
+        depth += (char == "(") - (char == ")")
+        if depth < 0:
+            return False
+    return depth == 0 and len(text) == len(expected.strip()) and all(char in rest for char in text)
+`),
+    boardPath: custom(`
+def _check(input, expected, actual):
+    path, target = actual.strip(), input.strip()
+    if len(path) != len(expected.strip()):
+        return False
+    row, column, typed = 0, 0, ""
+    for move in path:
+        if move == "!":
+            typed += chr(97 + 5 * row + column)
+            continue
+        down, right = {"U": (-1, 0), "D": (1, 0), "L": (0, -1), "R": (0, 1)}[move]
+        row, column = row + down, column + right
+        if not (0 <= row < 5 and 0 <= column < 5 or (row, column) == (5, 0)):
+            return False
+    return typed == target
+`),
+    // Each value about as often as it is there. A right program fails this once in millions of runs
+    randomizedCollection: custom(`
+def _fair(items, picks):
+    total, calls = sum(items.values()), sum(picks.values())
+    return all(abs(picks[value] - calls * count / total) <= 7 * (calls * count / total * (1 - count / total)) ** 0.5 + 7 for value, count in items.items())
+
+def _check(input, expected, actual):
+    calls, results = input.split("\\n")[1:], json.loads(actual)
+    if len(calls) != len(results):
+        return False
+    items, picks = Counter(), Counter()
+    for call, result in zip(calls, results):
+        name, *value = call.split()
+        if name == "getRandom":
+            if type(result) is not int or not items[result]:
+                return False
+            picks[result] += 1
+            continue
+        if picks and not _fair(+items, picks):
+            return False
+        picks = Counter()
+        value = int(value[0])
+        if result is not ((items[value] == 0) if name == "insert" else (items[value] > 0)):
+            return False
+        items[value] = max(0, items[value] + (1 if name == "insert" else -1))
+    return not picks or _fair(+items, picks)
+`),
+    // Each value about as often at each place
+    shuffled: custom(`
+def _check(input, expected, actual):
+    lines = input.split("\\n")
+    numbers, calls, results = list(map(int, lines[1].split())), lines[3:], json.loads(actual)
+    if len(calls) != len(results):
+        return False
+    shuffles = [result for call, result in zip(calls, results) if call.strip() == "shuffle"]
+    if any(result != numbers for call, result in zip(calls, results) if call.strip() == "reset"):
+        return False
+    if any(sorted(result) != sorted(numbers) for result in shuffles):
+        return False
+    mean = len(shuffles) / len(numbers)
+    most = 7 * (mean * (1 - 1 / len(numbers))) ** 0.5 + 7
+    counts = Counter((i, value) for result in shuffles for i, value in enumerate(result))
+    return all(abs(counts[i, value] - mean) <= most for i in range(len(numbers)) for value in numbers)
+`),
+    smallestTeam: custom(`
+def _check(input, expected, actual):
+    team = json.loads(actual)
+    lines = iter(input.split("\\n"))
+    read = lambda: [next(lines).strip() for _ in range(int(next(lines)))]
+    skills = read()
+    people = [read() for _ in range(int(next(lines)))]
+    if len(team) != len(json.loads(expected)) or not all(type(i) is int and 0 <= i < len(people) for i in team):
+        return False
+    return set(skills) <= {skill for i in team for skill in people[i]}
+`),
+    grayCircle: custom(`
+def _check(input, expected, actual):
+    n, start = map(int, input.split())
+    numbers = json.loads(actual)
+    if sorted(numbers) != list(range(2 ** n)) or numbers[0] != start:
+        return False
+    return all(bin(a ^ b).count("1") == 1 for a, b in zip(numbers, numbers[1:] + numbers[:1]))
+`),
+    advantage: custom(`
+def _check(input, expected, actual):
+    lines = input.split("\\n")
+    first, second, numbers = lines[1].split(), list(map(int, lines[3].split())), json.loads(actual)
+    wins = lambda items: sum(a > b for a, b in zip(items, second))
+    return sorted(numbers) == sorted(map(int, first)) and wins(numbers) == wins(json.loads(expected))
+`),
+    fairSwap: custom(`
+def _check(input, expected, actual):
+    lines = input.split("\\n")
+    alice, bob = (list(map(int, lines[i].split())) for i in (1, 3))
+    a, b = json.loads(actual)
+    return a in alice and b in bob and sum(alice) - a + b == sum(bob) - b + a
+`),
+    dryLakes: custom(`
+def _check(input, expected, actual):
+    rains, days = list(map(int, input.split("\\n")[1].split())), json.loads(actual)
+    if json.loads(expected) == []:
+        return days == []
+    full = set()
+    if len(days) != len(rains):
+        return False
+    for rain, day in zip(rains, days):
+        if rain == 0:
+            if type(day) is not int or day < 1:
+                return False
+            full.discard(day)
+        elif day != -1 or rain in full:
+            return False
+        else:
+            full.add(rain)
+    return True
+`),
+    smallestProduct: custom(`
+def _value(text):
+    before, rest = text.split("(")
+    inside, after = rest.split(")")
+    left, right = inside.split("+")
+    return int(before or 1) * (int(left) + int(right)) * int(after or 1)
+
+def _check(input, expected, actual):
+    text = actual.strip()
+    return text.replace("(", "").replace(")", "") == input.strip() and _value(text) == _value(expected.strip())
 `),
 
     courseOrder: custom(`

@@ -9,6 +9,7 @@ const { TABLE_STUBS } = require('codedex-shared/contracts');
 
 const { toMarkdown } = require('../convert');
 const { areRight } = require('./build');
+const dynamicTables = require('./dynamicTables');
 const ownSolutions = require('./tableSolutions');
 const paid = require('./paid');
 const { Random } = require('./random');
@@ -108,6 +109,26 @@ function prepare(slug, source, details) {
     };
 }
 
+/** The same for those of dynamicTables.js. */
+function prepareDynamic(slug, source) {
+    const { tables, pandas, make, examples, text, isOrdered = false, keepsOrder = false, solutions } = dynamicTables[slug];
+    const random = new Random(slug);
+    const toCase = ({ tables: mine = tables, rows }, output) => {
+        const reordered = Object.fromEntries(Object.entries(rows).map(([name, list]) => [name, keepsOrder ? list : [...list].reverse()]));
+        return { tables: mine, rows, input: toSql(mine, rows), twin: toSql(mine, reordered, false), expected: output, isSample: output !== undefined };
+    };
+    const cases = [...examples.map(example => toCase(example, example.output)), ...[...SIZES, ...SIZES].map(size => make(random, size)).map(made => toCase(made.rows ? made : { rows: made }))];
+    const codeStubs = [
+        ...['SQL', 'MYSQL'].map(language => ({ language, startSnippet: '', userSnippet: TABLE_STUBS.SQL, endSnippet: '' })),
+        { language: 'PANDAS', startSnippet: '', userSnippet: `${pandas.code.trimEnd()}\n    # Write your code here\n    pass\n`, endSnippet: `\n\ndef solve(${tables.map(({ name }) => name).join(', ')}):\n    return ${pandas.call}\n` }
+    ];
+    const { difficulty } = fs.readFileSync(path.join(source.doocs, 'README_EN.md'), 'utf8').match(/^difficulty: (?<difficulty>\w+)/m).groups;
+    return {
+        slug, tables, own: text, cases, codeStubs, checker: checker(isOrdered), isOrdered, number: source.number, title: source.title, difficulty: difficulty.toLowerCase(),
+        solutions: Object.entries(solutions).map(([language, code]) => ({ name: `own ${language}`, language, code: code + codeStubs.find(stub => stub.language === language).endSnippet }))
+    };
+}
+
 /** Says why it can't be used, or nothing. */
 async function check(problem) {
     const { cases, solutions, tables, codeStubs } = problem;
@@ -169,12 +190,13 @@ async function check(problem) {
         const [example] = [...full].sort((a, b) => score(a) - score(b));
         example.isSample = true;
         problem.examples = [example];
+        problem.tables = example.tables ?? tables;
         samples.splice(0, samples.length, example);
         full.splice(full.indexOf(example), 1);
     }
     const picked = new Set([...full.slice(0, 5), ...full.slice(-(MOST_HIDDEN - 6)), ...hidden.filter(isEmpty).slice(0, 1)]);
     problem.tests = [...samples, ...hidden.filter(test => picked.has(test))];
-    problem.results = readColumns(first.outputs[0]);
+    problem.results = readColumns(problem.examples?.[0].output ?? first.outputs[0]);
 }
 
 const readColumns = output => output.split('\n')[0].split(',').map(name => name.replace(/^"|"$/g, ''));
@@ -184,13 +206,13 @@ async function main([folder, outputFile, ...rest]) {
     const slugs = isPaid ? rest.slice(1) : rest;
     const details = readDetails(folder);
     const wanted = [...openSources(folder)].filter(([slug, source]) => slugs.length > 0 ? slugs.includes(slug)
-        : source.isPaid === isPaid && (!isPaid || paid.statements.has(slug)) && !LEFT_OUT.has(slug) && /^tags:\n(?: +- .*\n)*? +- Database$/m.test(fs.readFileSync(path.join(source.doocs, 'README_EN.md'), 'utf8')));
+        : source.isPaid === isPaid && (!isPaid || paid.statements.has(slug) || dynamicTables[slug]) && !LEFT_OUT.has(slug) && /^tags:\n(?: +- .*\n)*? +- Database$/m.test(fs.readFileSync(path.join(source.doocs, 'README_EN.md'), 'utf8')));
     const [done, refused] = [[], {}];
     await eachAtOnce(wanted, AT_ONCE, async ([slug, source]) => {
         try {
-            const problem = prepare(slug, source, details.get(slug));
+            const problem = dynamicTables[slug] ? prepareDynamic(slug, source) : prepare(slug, source, details.get(slug));
             const reason = await check(problem);
-            const saysOrder = /\b(Sort|sorted) by\b|\bSort\b|order of the rows|in this order|Return them in turns/.test(problem.own);
+            const saysOrder = /\b(Sort|sorted) by\b|\bSort\b|order of the rows|in this order|Return them in turns|Keep the order/.test(problem.own);
             if(problem.own && saysOrder !== problem.isOrdered) problem.remarks.push(`our text says ${saysOrder ? 'an order' : 'no order'}, but LeetCode doesn't agree`);
             if(reason) refused[slug] = [reason, ...problem.remarks];
             else done.push(problem);

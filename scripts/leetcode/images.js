@@ -18,7 +18,18 @@ const MISSING = [
     [1161, '2019/05/03', 'capture.jpg', 'capture.JPG'], [1943, '2021/07/04', 'c1.png'], [3453, '2025/01/06', '4062example1drawio.png'], [3453, '2025/01/15', '4062example2drawio.png'],
     [3532, '2025/03/25', 'screenshot-2025-03-26-at-122249.png'], [3534, '2025/03/25', '4149example1drawio.png'], [3534, '2025/03/25', '4149example2drawio.png'],
     [3544, '2025/03/29', 'tree1-3.jpg'], [3544, '2025/03/29', 'tree2-1.jpg'], [3546, '2025/03/30', 'lc.png'], [3546, '2025/03/30', 'lc.jpeg'], [3548, '2025/03/30', 'lc.jpeg'],
-    [3548, '2025/04/01', 'chatgpt-image-apr-1-2025-at-05_28_12-pm.png'], [3548, '2025/04/01', 'chatgpt-image-apr-2-2025-at-02_50_29-am.png']
+    [3548, '2025/04/01', 'chatgpt-image-apr-1-2025-at-05_28_12-pm.png'], [3548, '2025/04/01', 'chatgpt-image-apr-2-2025-at-02_50_29-am.png'],
+    [2627, '2023/04/08', 'screen-shot-2023-04-08-at-11048-pm.png'], [3245, '2024/06/03', 'screenshot-from-2024-06-03-20-14-44.png'],
+    [3454, '2025/01/15', '4065example1drawio.png'], [3454, '2025/01/15', '4065example2drawio.png'],
+    [3529, '2025/03/03', 'gridexample2fixeddrawio.png'], [3529, '2025/03/03', 'gridtwosubstringsdrawio.png'],
+    [3530, '2025/03/10', 'screenshot-2025-03-11-at-021131.png'], [3530, '2025/03/10', 'screenshot-2025-03-11-at-023558.png'],
+    [3531, '2025/03/04', 'telegram-cloud-photo-size-5-6212982906394101085-m.jpg'], [3531, '2025/03/04', 'telegram-cloud-photo-size-5-6212982906394101086-m.jpg'],
+    [3531, '2025/03/16', 'telegram-cloud-photo-size-5-6248862251436067566-x.jpg'], [3543, '2025/04/09', 'screenshot-2025-04-10-at-061326.png'],
+    [3543, '2025/04/09', 'screenshot-2025-04-10-at-061406.png'], [3543, '2025/04/09', 'screenshot-2025-04-10-at-061442.png'],
+    [3547, '2025/03/23', 'graphproblemex2drawio.png'], [3547, '2025/05/12', 'screenshot-from-2025-05-13-01-27-52.png'],
+    [3553, '2025/04/02', 'tree1-4.jpg'], [3553, '2025/04/02', 'tree1-5.jpg'],
+    [3588, '2025/04/19', 'image-20250420010047-1.png'], [4034, '2026/08/31', '111.png'],
+    [4034, '2026/08/31', '22-ezgifcom-invert-colors.png']
 ];
 function addressOf(url) {
     const [, number, file] = url.match(/^https:\/\/fastly\.jsdelivr\.net\/.*\/(\d+)\.[^/]*\/images\/([^/]+)$/) ?? [];

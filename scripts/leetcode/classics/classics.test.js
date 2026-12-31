@@ -9,12 +9,15 @@ const { Random } = require('./random');
 const { statements } = require('./paid');
 const paidSpecs = require('./paidSpecs');
 const specs = [...require('./specs'), ...paidSpecs];
+const threads = require('./threads').objects;
 
 test('describes every problem once, in all languages', () => {
     assert.strictEqual(new Set(specs.map(({ slug }) => slug)).size, specs.length);
     for(const spec of specs) {
         const { names, types, codeStubs } = toCode(spec);
-        assert.deepStrictEqual(codeStubs.map(({ language }) => language).sort(), [...LANGUAGES].sort(), spec.slug);
+        // Only three languages have threads
+        const languages = Object.hasOwn(threads, spec.special) ? ['CPP', 'JAVA', 'PYTHON'] : LANGUAGES;
+        assert.deepStrictEqual(codeStubs.map(({ language }) => language).sort(), [...languages].sort(), spec.slug);
         for(const { userSnippet } of codeStubs) assert.ok(userSnippet.trim(), spec.slug);
         assert.strictEqual(names.length, types.length, spec.slug);
         for(const args of spec.samples ?? []) assert.strictEqual(args.length, types.length, `an example of ${spec.slug}`);
@@ -25,7 +28,7 @@ test('makes the same tests every time', () => {
     for(const spec of specs) {
         const count = toCode(spec).types.length;
         const tests = spec.tests(new Random(spec.slug));
-        assert.ok(tests.length >= 6, spec.slug);
+        assert.ok(tests.length + (spec.samples?.length ?? 0) >= 6 || Object.hasOwn(threads, spec.special), spec.slug);
         assert.ok(tests.every(args => args.length === count), spec.slug);
     }
     const make = () => JSON.stringify(specs[0].tests(new Random(specs[0].slug)));
@@ -34,12 +37,16 @@ test('makes the same tests every time', () => {
 
 test('has a statement for each problem of paidSpecs.js, without HTML or images', () => {
     for(const { slug } of paidSpecs) assert.ok(statements.has(slug), slug);
-    for(const [slug, { text }] of statements) assert.ok(text && !/&\w+;|https?:|!\[|<(p|div|pre|img|strong|em|ul|li)\b/.test(text), slug);
+    // An address in a statement is part of the problem if it is in backticks
+    for(const [slug, { text }] of statements) assert.ok(text && !/&\w+;|https?:|!\[|<(p|div|pre|img|strong|em|ul|li)\b/.test(text.replace(/`https?:[^`]*`/g, '')), slug);
 });
 
 test('has examples for each problem with a statement of our own', () => {
     for(const slug of Object.keys(own)) assert.ok(specs.find(spec => spec.slug === slug)?.samples?.length > 0, slug);
 });
+
+/** `first`, and then what `item` gives for each of the calls. */
+const list = (first, count, item) => `[${[...first, ...Array.from({ length: count }, (_, i) => item(i))].join(',')}]`;
 
 // [checker, input, expected, right answers, wrong answers]
 const ANSWERS = [
@@ -87,7 +94,26 @@ const ANSWERS = [
     ['apart', 'aaa\n2', '', [''], ['aaa']],
     ['lastMarked', '3\n2\n0 2\n2\n0 3\n2\n1 2', '[1,3,3,1]', ['[1,3,3,1]'], ['[1,3,1,1]', '[1,3,3,0]', '[1,3,3]', '[1,3,3,4]', '']],
     ['lastMarked', '3\n2\n0 1\n2\n0 2\n2\n0 3', '[1,2,1,1]', ['[3,3,3,2]'], ['[0,2,1,1]', '[1,1,1,1]']],
-    ['wiggle', '3\n1 2 3', '[1,3,2]', ['[2,3,1]'], ['[1,2,3]', '[3,1,2]', '[1,3,3]', '']]
+    ['wiggle', '3\n1 2 3', '[1,3,2]', ['[2,3,1]'], ['[1,2,3]', '[3,1,2]', '[1,3,3]', '']],
+    ['majorityIndex', '7\n0 0 1 0 0 0 0', '0', ['0', '1', '6'], ['2', '-1', '7', '-2', 'x']],
+    ['majorityIndex', '6\n0 1 0 1 1 0', '-1', ['-1'], ['0', '1']],
+    ['validParentheses', 'a)b(c)d(', 'ab(c)d', ['ab(c)d'], ['a)b(c)', 'ab(c)', 'ab(d)c', 'a)b(cd', '']],
+    ['validParentheses', '(a(b(c)d)', '(a(bc)d)', ['a(b(c)d)', '(ab(c)d)'], ['(a(b(c)d', '((abc)d)']],
+    ['boardPath', 'zb', 'DDDDD!UUUUUR!', ['DDDDD!UUUUUR!', 'DDDDD!URUUUU!'], ['DDDDD!RUUUUU!', 'DDDDD!UUUUU!', 'DDDDD!UUUUUR', 'DDDDD!UUUUURLR!', '']],
+    ['randomizedCollection', '5\ninsert 1\ninsert 1\ninsert 2\nremove 1\ngetRandom', '[true,false,true,true,1]', ['[true,false,true,true,1]', '[true,false,true,true,2]'], ['[true,true,true,true,1]', '[true,false,true,true,3]', '[true,false,true,true]', '[true,false,true,1,1]']],
+    // Three of four items are a 1
+    ['randomizedCollection', `404\ninsert 1\ninsert 1\ninsert 1\ninsert 2${'\ngetRandom'.repeat(400)}`, '[]', [list(['true', 'false', 'false', 'true'], 400, i => i % 4 ? 1 : 2)], [list(['true', 'false', 'false', 'true'], 400, i => i % 2 ? 1 : 2), list(['true', 'false', 'false', 'true'], 400, () => 1)]],
+    ['shuffled', '3\n5 1 9\n2\nshuffle\nreset', '[[5,1,9],[5,1,9]]', ['[[9,1,5],[5,1,9]]', '[[5,1,9],[5,1,9]]'], ['[[9,1,5],[9,1,5]]', '[[9,1,1],[5,1,9]]', '[[9,1,5]]']],
+    ['shuffled', `2\n1 2\n300${'\nshuffle'.repeat(300)}`, '[]', [list([], 300, i => i % 2 ? '[1,2]' : '[2,1]')], [list([], 300, () => '[1,2]'), list([], 300, i => i % 6 ? '[1,2]' : '[2,1]')]],
+    ['smallestTeam', '2\na\nb\n4\n1\na\n0\n1\nb\n2\na\nc', '[0,2]', ['[2,0]', '[2,3]'], ['[0,3]', '[0,1,2]', '[0]', '[0,4]', '[0,-2]']],
+    ['grayCircle', '2 3', '[3,2,0,1]', ['[3,2,0,1]', '[3,1,0,2]'], ['[0,1,3,2]', '[3,0,1,2]', '[3,2,0]', '[3,2,0,0]']],
+    ['advantage', '4\n2 7 11 15\n4\n1 10 4 11', '[2,11,7,15]', ['[2,11,7,15]'], ['[2,7,11,15]', '[15,11,7,15]', '[2,11,7]']],
+    ['advantage', '2\n1 1\n2\n1 2', '[1,1]', ['[1,1]'], ['[2,2]']],
+    ['fairSwap', '2\n1 2\n2\n2 3', '[1,2]', ['[1,2]', '[2,3]'], ['[1,3]', '[2,1]', '[0,1]', '[1]']],
+    ['dryLakes', '6\n1 2 0 0 2 1', '[-1,-1,2,1,-1,-1]', ['[-1,-1,2,1,-1,-1]', '[-1,-1,1,2,-1,-1]'], ['[-1,-1,1,1,-1,-1]', '[-1,-1,0,2,-1,-1]', '[-1,-1,1,2,-1]', '[-1,1,1,2,-1,-1]', '[]']],
+    ['dryLakes', '3\n1 0 1', '[-1,1,-1]', ['[-1,1,-1]'], ['[-1,5,-1]']],
+    ['dryLakes', '2\n1 1', '[]', ['[]'], ['[-1,-1]']],
+    ['smallestProduct', '247+38', '2(47+38)', ['2(47+38)'], ['(247+38)', '24(7+3)8', '2(47+39)', '247+38']]
 ];
 
 test('checkers accept every right answer, and no wrong one', () => {

@@ -36,6 +36,8 @@ async function seed() {
     }
 
     await mongoose.connect(ATLAS_DB_URL);
+    // From before problems had a status. The service does the same when it starts
+    await Problem.updateMany({ status: { $exists: false } }, { status: 'published' });
     const titles = new Set(await Problem.distinct('title'));
     const slugs = new Set(await Problem.distinct('slug'));
     const added = problems.filter(problem => !titles.has(problem.title) && !slugs.has(problem.slug));
@@ -57,7 +59,7 @@ async function addNumbers(problems) {
 
 /** Leaves problems alone that weren't imported by this script, or that were changed in the panel. */
 async function update(problems) {
-    const existing = await Problem.find({ slug: { $in: problems.map(({ slug }) => slug) }, authorId: null, solutions: { $size: 0 } }).select('slug latestVersion').lean();
+    const existing = await Problem.find({ slug: { $in: problems.map(({ slug }) => slug) }, authorId: null, 'solutions.0': { $exists: false } }).select('slug latestVersion').lean();
     const changed = existing.filter(({ latestVersion }) => latestVersion > 1);
     const ids = new Map(existing.filter(problem => !changed.includes(problem)).map(({ slug, _id }) => [slug, _id]));
     // Made when one was opened in the panel, and again the next time

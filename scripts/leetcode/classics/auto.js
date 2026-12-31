@@ -5,11 +5,13 @@ const { decode, withPowers } = require('../convert');
 const { hasType } = require('../literals');
 const { keepsPromises } = require('../promises');
 const checkers = require('./checkers');
+const hints = require('./hints');
+const manyAnswers = require('./manyAnswers');
 const { parseMethod } = require('./adapters');
 const { keepsRules, makeInput, readRules } = require('./rules');
 
 /** For problems with several right answers. The others of these are refused. */
-const CHECKERS = { 'rearrange-string-k-distance-apart': checkers.apart, 'find-the-last-marked-nodes-in-tree': checkers.lastMarked };
+const CHECKERS = { 'rearrange-string-k-distance-apart': checkers.apart, 'find-the-last-marked-nodes-in-tree': checkers.lastMarked, ...manyAnswers };
 const MANY_ANSWERS = /any of them|any valid|any one of|any such|any solution|any answer|any correct|any possible|return any\b|custom judge/i;
 const SIZES = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 8, 10, 10, 12, 15, 20, 25, 30, 40, 60, 100, 200, 400, 800, 1500, 2000];
 const SPREADS = ['narrow', 'middle', 'narrow', 'wide'];
@@ -28,13 +30,15 @@ function findPromise(statement, rules) {
     });
 }
 
-function describe(slug, details, statement) {
+function describe(slug, details, statement, hint) {
+    const text = decode(withPowers(statement.html));
+    if(hint.method) return { slug, method: hint.method, text, params: parseMethod(hint.method).params, checker: hint.checker ?? CHECKERS[slug] };
+    if(!details) throw new Error('not in the dataset');
     const stub = lang => details.code_snippets.find(snippet => snippet.lang === lang)?.code ?? '';
     const [cpp, java] = [stub('cpp'), stub('java')];
     if(!/class Solution/.test(cpp)) throw new Error('design');
     const signature = parseSignature(cpp, java);
-    const text = decode(withPowers(statement.html));
-    if(MANY_ANSWERS.test(text) && !CHECKERS[slug]) throw new Error('several right answers');
+    if(MANY_ANSWERS.test(text) && !CHECKERS[slug] && !hint.checker && !hint.oneAnswer) throw new Error('several right answers');
 
     const { name, params, returns } = signature;
     const [, javaReturns, javaParams] = java.match(/public (?:static )?(\S.*?) \w+\((.*)\)/);
@@ -43,10 +47,12 @@ function describe(slug, details, statement) {
     parseMethod(method);
 
     const isAnyOrder = /any order/i.test(text);
+    const checker = hint.checker ?? CHECKERS[slug];
+    if(checker || hint.oneAnswer) return { slug, method, text, params, checker: checker ?? (/double/.test(JSON.stringify(returns)) ? checkers.float : undefined) };
     if(isAnyOrder && !Array.isArray(returns)) throw new Error('several right answers');
     const isDecimal = JSON.stringify(returns).includes('double');
     if(isDecimal && isAnyOrder) throw new Error('several right answers');
-    return { slug, method, text, params, checker: CHECKERS[slug] ?? (isDecimal ? checkers.float : isAnyOrder ? checkers.unordered : undefined) };
+    return { slug, method, text, params, checker: isDecimal ? checkers.float : isAnyOrder ? checkers.unordered : undefined };
 }
 
 /**
@@ -54,8 +60,11 @@ function describe(slug, details, statement) {
  * Returns the spec with inputs, or throws the reason against it.
  */
 function autoSpec(slug, details, statement, samples, known) {
-    const { text, params, ...spec } = describe(slug, details, statement);
-    const lines = [...statement.html.split('Constraints:').at(-1).matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, html]) => decode(withPowers(html)).trim());
+    const hint = hints[slug] ?? {};
+    const { text, params, ...spec } = describe(slug, details, statement, hint);
+    Object.assign(spec, { broken: hint.broken, enough: hint.enough, fewAnswers: hint.fewAnswers, onlyAnswer: hint.onlyAnswer });
+    if(hint.make) return { ...spec, tests: r => SIZES.concat(SIZES).map(size => hint.make(r, Math.min(size, hint.most ?? Infinity))).filter(args => args && JSON.stringify(args).length < MAX_SIZE) };
+    const lines = [...statement.html.split('Constraints:').at(-1).matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, html]) => decode(withPowers(html)).trim()).filter(line => !hint.skip?.test(line)).concat(hint.add ?? []);
     if(lines.length === 0) throw new Error('no constraints');
     let rules;
     let refusal;
@@ -64,7 +73,7 @@ function autoSpec(slug, details, statement, samples, known) {
         const described = [...text.split('Constraints:')[0].matchAll(/\b([A-Za-z_]\w*\[i\] = \[[a-zA-Z_][\w, ]*\])/g)].map(([, line]) => line);
         rules = readRules([...described, ...lines], params);
         if(rules.words.some(({ kind, name }) => kind === 'tree' && !Array.isArray(params.find(param => param.name === name).type[0]))) throw new Error('a tree of parents');
-        const promise = findPromise(text, rules);
+        const promise = !hint.promised && findPromise(text, rules);
         if(promise) throw new Error(`promises: ${promise.trim().slice(0, 150)}`);
         if(!samples.every(args => keepsRules(rules, args, params))) throw new Error('an example breaks a rule');
     } catch(error) {

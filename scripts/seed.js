@@ -14,7 +14,9 @@ async function seed() {
     const onlyNew = process.argv.includes('--only-new');
     await mongoose.connect(ATLAS_DB_URL);
     for(const { problem, solutions } of problems) {
-        const { title } = problem;
+        const { title, number } = problem;
+        // Those that were added before our own problems had numbers. Also if they were changed in the admin panel
+        await Problem.updateOne({ title, authorId: null, number: { $exists: false } }, { number }, { timestamps: false });
         const existing = await Problem.findOne({ title }).select('latestVersion status companies codeStubs.language');
         const lacksLanguage = problem.codeStubs.some(({ language }) => !existing?.codeStubs.some(stub => stub.language === language));
         const lacksCompanies = problem.companies.length > 0 && !existing?.companies.length;

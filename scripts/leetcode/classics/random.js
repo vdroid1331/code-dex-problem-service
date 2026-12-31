@@ -135,4 +135,17 @@ function callsOf(r, count, kinds) {
     return calls;
 }
 
-module.exports = { callsOf, Random, chain };
+/** A tree whose nodes have any number of children, as LeetCode writes it. `parentOf` returns the index of the parent of node i, which comes before i. */
+function naryTree(values, parentOf = i => i - 1) {
+    const children = values.map(() => []);
+    for(let i = 1; i < values.length; i++) children[parentOf(i)].push(i);
+    const items = [values[0]];
+    const nodes = [0];
+    for(const node of nodes) {
+        items.push(null, ...children[node].map(child => values[child]));
+        nodes.push(...children[node]);
+    }
+    return `[${items.slice(0, items.findLastIndex(item => item !== null) + 1).map(String).join(',')}]`;
+}
+
+module.exports = { callsOf, Random, chain, naryTree };

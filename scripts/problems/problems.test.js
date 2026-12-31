@@ -1,21 +1,28 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { METHOD_LANGUAGES, TABLE_LANGUAGES } = require('codedex-shared/contracts');
+const { METHOD_LANGUAGES, SCRIPT_LANGUAGES, TABLE_LANGUAGES } = require('codedex-shared/contracts');
 
 const Problem = require('../../src/models/problem.model');
 const problems = require('.');
 const studyPlans = require('./studyPlan');
 
 test('every seeded problem is valid and complete', async () => {
-    assert.strictEqual(problems.length, 38);
+    assert.strictEqual(problems.length, 39);
     for(const { problem, solutions } of problems) {
         await new Problem(problem).validate();
-        const languages = problem.tags.includes('Database') ? [...TABLE_LANGUAGES] : METHOD_LANGUAGES;
+        assert.ok(Array.isArray(problem.companies), `${problem.title}: companies`);
+        const languages = problem.tags.includes('Database') ? [...TABLE_LANGUAGES] : problem.tags.includes('Shell') ? [...SCRIPT_LANGUAGES] : METHOD_LANGUAGES;
         assert.deepStrictEqual(problem.codeStubs.map(stub => stub.language), languages);
         assert.deepStrictEqual(Object.keys(solutions), languages);
         assert.ok(problem.testCases.some(({ isSample }) => isSample) && problem.testCases.some(({ isSample }) => !isSample));
     }
+});
+
+test('every seeded problem has a number of its own', () => {
+    const numbers = problems.map(({ problem }) => problem.number);
+    assert.ok(numbers.every(number => number === 53 || (number > 10000 && number < 20001)));
+    assert.strictEqual(new Set(numbers).size, problems.length);
 });
 
 test('the study plans only name problems that exist, each once', () => {

@@ -67,6 +67,8 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
         assert.deepStrictEqual(await pick({ solved: [ids[0]], exclude: [ids[0]], count: 4 }), ['Two']);
         assert.deepStrictEqual(await pick({ kind: 'sql', count: 4 }), ['Three']);
         assert.deepStrictEqual(await pick({ difficulty: 'easy', company: 'Hooli' }), []);
+        await Problem.updateOne({ _id: ids[2] }, { codeStubs: stub('BASH') });
+        assert.deepStrictEqual([await pick({ kind: 'sql', count: 4 }), await pick({ count: 4 })], [[], ['One', 'Two']], 'scripts are for neither');
     });
 
     await t.test('everyone gets the same daily problem, and none comes back too early', async () => {

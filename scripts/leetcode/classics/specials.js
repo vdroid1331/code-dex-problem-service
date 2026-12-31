@@ -300,7 +300,40 @@ public:
 const withStart = (starts, rest) => Object.fromEntries(Object.entries(rest).map(([language, parts]) => [language, { start: starts[language], ...(typeof parts === 'string' ? { body: parts } : parts) }]));
 
 module.exports = {
+    ...require('./naryTrees'),
+    ...require('./hiddenApis'),
+    ...require('./nestedLists'),
+    ...require('./hiddenObjects').objects,
+    ...require('./nodeKinds').objects,
+    ...require('./moreSpecials').objects,
+    ...require('./threads').objects,
     commonAncestor: COMMON_ANCESTOR,
+
+    // A node that isn't in the tree is a new one with that value
+    commonAncestorOrNone: {
+        ...COMMON_ANCESTOR,
+        code: withGlue(FIND_TREE, {
+            CPP: 'TreeNode *first = judgeFind(root, p), *second = judgeFind(root, q);\nreturn judgeShow(Solution().lowestCommonAncestor(root, first ? first : new TreeNode(p), second ? second : new TreeNode(q)));',
+            JAVA: 'TreeNode first = Judge.find(root, p), second = Judge.find(root, q);\nreturn Judge.show(new Solution().lowestCommonAncestor(root, first != null ? first : new TreeNode(p), second != null ? second : new TreeNode(q)));',
+            PYTHON: 'return _judge_show(Solution().lowestCommonAncestor(root, _judge_find(root, p) or TreeNode(p), _judge_find(root, q) or TreeNode(q)))',
+            JAVASCRIPT: 'return judgeShow(lowestCommonAncestor(root, judgeFind(root, p) ?? new TreeNode(p), judgeFind(root, q) ?? new TreeNode(q)));',
+            C: 'struct TreeNode *first = judge_find(root, p), *second = judge_find(root, q);\nstruct TreeNode others[2] = {{.val = p}, {.val = q}};\nreturn judge_show(lowestCommonAncestor(root, first ? first : &others[0], second ? second : &others[1]));',
+            GO: 'first, second := judgeFind(root, p), judgeFind(root, q)\nif first == nil {\n    first = &TreeNode{Val: p}\n}\nif second == nil {\n    second = &TreeNode{Val: q}\n}\nreturn judgeShow(lowestCommonAncestor(root, first, second))'
+        })
+    },
+
+    commonAncestorOfAll: {
+        plain: '(TreeNode root, int[] nodes) string',
+        shown: 'lowestCommonAncestor(TreeNode root, TreeNode[] nodes) TreeNode',
+        code: withGlue(FIND_TREE, {
+            CPP: 'vector<TreeNode*> found;\nfor (int value : nodes) found.push_back(judgeFind(root, value));\nreturn judgeShow(Solution().lowestCommonAncestor(root, found));',
+            JAVA: 'TreeNode[] found = Arrays.stream(nodes).mapToObj(value -> Judge.find(root, value)).toArray(TreeNode[]::new);\nreturn Judge.show(new Solution().lowestCommonAncestor(root, found));',
+            PYTHON: 'return _judge_show(Solution().lowestCommonAncestor(root, [_judge_find(root, value) for value in nodes]))',
+            JAVASCRIPT: 'return judgeShow(lowestCommonAncestor(root, nodes.map((value) => judgeFind(root, value))));',
+            C: 'struct TreeNode** found = malloc((nodesSize + 1) * sizeof(*found));\nfor (int i = 0; i < nodesSize; i++) found[i] = judge_find(root, nodes[i]);\nreturn judge_show(lowestCommonAncestor(root, found, nodesSize));',
+            GO: 'found := []*TreeNode{}\nfor _, value := range nodes {\n    found = append(found, judgeFind(root, value))\n}\nreturn judgeShow(lowestCommonAncestor(root, found))'
+        })
+    },
 
     distanceK: {
         plain: '(TreeNode root, int target, int k) int[]',

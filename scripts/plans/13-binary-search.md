@@ -44,3 +44,17 @@ number-of-subsequences-that-satisfy-the-given-sum-condition
 random-pick-with-weight
 longest-increasing-subsequence
 russian-doll-envelopes
+
+## On Solution Space
+koko-eating-bananas
+capacity-to-ship-packages-within-d-days
+find-the-smallest-divisor-given-a-threshold
+minimum-speed-to-arrive-on-time
+split-array-largest-sum
+divide-chocolate
+path-with-minimum-effort
+maximum-value-at-a-given-index-in-a-bounded-array
+
+## With Dynamic Programming
+maximum-profit-in-job-scheduling
+super-egg-drop
