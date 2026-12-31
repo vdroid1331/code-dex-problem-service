@@ -167,7 +167,7 @@ Below `/api/v1`. What a user keeps is only for them:
 | `GET /internal/daily/:date` | Only for other services: the id of that day's problem, for coins |
 | `GET /my-problems/:id`, `PUT /my-problems/:id/note`, `/bookmark` | The user's note and bookmark for a problem |
 | `GET /my-notes` | Problems with notes, the last changed first, in pages |
-| `GET /lists` | Lists in pages. `kind` is `curated`, `public` or `mine`, and `search` looks at titles. With `problemId`, each says whether it has that problem |
+| `GET /lists` | Lists in pages. `kind` is `curated`, `recent` (what companies asked lately), `public` or `mine`, and `search` looks at titles. With `problemId`, each says whether it has that problem |
 | `POST /lists`, `GET`, `PUT`, `DELETE /lists/:id` | One list, with its problems in pages |
 | `PUT`, `DELETE /lists/:id/problems/:problemId` | Adds or removes one problem |
 | `PUT /lists/:id/curated` | Recommends a public list. Needs `problem:publish` |
@@ -175,6 +175,7 @@ Below `/api/v1`. What a user keeps is only for them:
 
 - **Daily problem:** the first request of a day picks the one that wasn't used for the longest time. If two requests come at once, the date as a unique id lets only one of them win.
 - **Plans of companies:** `30-` to `59-` in `scripts/plans` are our own selection of up to 50 problems for each company, from the [lists of reported questions](https://github.com/liquidslr/leetcode-company-wise-problems) of December 2026: what was asked often and lately counts most. The plans of LeetCode, NeetCode and takeUforward follow public copies of them. For Dynamic Programming Grandmaster there is only one such copy.
+- **What companies asked lately:** `npm run plans:recent` downloads the newest version of the same lists and writes `scripts/plans/recent.json`, which seeding reads like the other plans. `make company-plans` in `codedex-infra` does both. There is a plan for each company with at least 10 problems in six months, and one for what many of them asked. Each has up to 100 problems, in sections for 30 days, 3 months and 6 months, the day of the data, and its most frequent topics. With 25 problems or more, topics are compared with what the company asked before. The lists have no license, so we only take facts from them, and choose ourselves. A company that is no longer in a new version keeps its old plan, with its date.
 - **Machine learning:** `60-` to `67-`. The last one only appears after importing the problems of Deep-ML.
 - **Plans of others:** to add one, put a file into `scripts/plans` and run `npm run seed -- --only-new`. Its first line is the title, then comes a line about it, and then sections with the slugs on LeetCode, one per line. The numbers of the files are the order on the page. Plans only name problems, and what CodeDex lacks is shown with a link to LeetCode. `scripts/leetcode/classics` is the place to add those. Seeding again adds problems that came later, but leaves plans alone that somebody changed in the app.
 

@@ -173,6 +173,11 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
         const titles = async (kind, search) => (await lists.list(undefined, { kind, search })).lists.map(({ title }) => title);
         await assert.rejects(lists.setCurated(ANN, id, { isCurated: true }), { statusCode: 403 });
         await lists.setCurated(ADMIN, id, { isCurated: true });
+        const recent = { asOf: '2026-12-20', reported: 10, patterns: [{ topic: 'Array', share: 50 }] };
+        await ProblemList.updateOne({ _id: id }, { recent });
+        assert.deepStrictEqual([await titles('curated'), await titles('recent')], [[], ['Good (one)']]);
+        assert.deepStrictEqual((await lists.get(undefined, id, {})).list.recent, recent);
+        await ProblemList.updateOne({ _id: id }, { $unset: { recent: 1 } });
         assert.deepStrictEqual([await titles('curated', '(ONE'), await titles('public')], [['Good (one)'], []]);
         await lists.addProblem(ADMIN, id, ids[0]);
         assert.strictEqual((await lists.get(undefined, id, {})).list.isCurated, true);

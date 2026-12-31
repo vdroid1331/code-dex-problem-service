@@ -1,0 +1,3008 @@
+[
+  {
+    "title": "Asked at Many Companies",
+    "description": "The problems that candidates reported from the most companies in the six months before December 20, 2026. Start here if you don't know yet where you will interview.",
+    "recent": {
+      "asOf": "2026-12-20",
+      "reported": 227,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 55
+        },
+        {
+          "topic": "String",
+          "share": 26
+        },
+        {
+          "topic": "Hash Table",
+          "share": 23
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 17
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 15
+        },
+        {
+          "topic": "Sorting",
+          "share": 14
+        },
+        {
+          "topic": "Binary Search",
+          "share": 12
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 10
+        }
+      ]
+    },
+    "sections": {
+      "By 20 or more companies": [
+        "lru-cache",
+        "longest-substring-without-repeating-characters",
+        "merge-intervals",
+        "two-sum"
+      ],
+      "By 10 to 19 companies": [
+        "group-anagrams",
+        "number-of-islands",
+        "best-time-to-buy-and-sell-stock",
+        "valid-parentheses",
+        "course-schedule-ii",
+        "container-with-most-water",
+        "sliding-window-maximum",
+        "trapping-rain-water",
+        "decode-string",
+        "longest-palindromic-substring",
+        "meeting-rooms-ii",
+        "rotting-oranges",
+        "find-median-from-data-stream",
+        "kth-largest-element-in-an-array",
+        "max-consecutive-ones-iii",
+        "merge-k-sorted-lists",
+        "top-k-frequent-elements",
+        "insert-delete-getrandom-o1",
+        "longest-common-prefix",
+        "longest-repeating-character-replacement",
+        "maximum-subarray",
+        "move-zeroes",
+        "rotate-array",
+        "second-highest-salary",
+        "sort-colors",
+        "split-array-largest-sum"
+      ],
+      "By 5 to 9 companies": [
+        "3sum",
+        "climbing-stairs",
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "find-peak-element",
+        "lfu-cache",
+        "longest-consecutive-sequence",
+        "majority-element",
+        "median-of-two-sorted-arrays",
+        "merge-sorted-array",
+        "minimum-window-substring",
+        "reverse-linked-list",
+        "search-in-rotated-sorted-array",
+        "spiral-matrix",
+        "valid-anagram",
+        "asteroid-collision",
+        "coin-change",
+        "daily-temperatures",
+        "house-robber",
+        "koko-eating-bananas",
+        "letter-combinations-of-a-phone-number",
+        "maximum-product-subarray",
+        "palindrome-partitioning",
+        "reverse-nodes-in-k-group",
+        "reverse-string",
+        "squares-of-a-sorted-array",
+        "subarray-product-less-than-k",
+        "time-based-key-value-store",
+        "validate-binary-search-tree",
+        "add-two-numbers",
+        "alien-dictionary",
+        "all-nodes-distance-k-in-binary-tree",
+        "basic-calculator-ii",
+        "best-time-to-buy-and-sell-stock-ii",
+        "bus-routes",
+        "capacity-to-ship-packages-within-d-days",
+        "cheapest-flights-within-k-stops",
+        "cherry-pickup",
+        "contains-duplicate",
+        "course-schedule",
+        "decode-ways",
+        "distinct-subsequences",
+        "evaluate-reverse-polish-notation",
+        "first-unique-character-in-a-string",
+        "frequency-of-the-most-frequent-element",
+        "fruit-into-baskets",
+        "generate-parentheses",
+        "happy-number",
+        "integer-to-roman",
+        "largest-number",
+        "linked-list-cycle",
+        "lowest-common-ancestor-of-a-binary-tree",
+        "merge-two-sorted-lists",
+        "min-stack",
+        "minimum-path-sum",
+        "palindrome-number",
+        "permutations",
+        "remove-duplicates-from-sorted-array",
+        "reverse-integer",
+        "reverse-words-in-a-string",
+        "roman-to-integer",
+        "rotate-string",
+        "search-a-2d-matrix",
+        "search-insert-position",
+        "subarray-sum-equals-k",
+        "task-scheduler",
+        "valid-palindrome",
+        "valid-parenthesis-string",
+        "word-search",
+        "zigzag-conversion",
+        "3sum-closest"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Google",
+    "description": "100 of the 703 problems that candidates reported from Google in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Google",
+      "asOf": "2026-12-20",
+      "reported": 703,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 52,
+          "before": 58
+        },
+        {
+          "topic": "String",
+          "share": 22,
+          "before": 23
+        },
+        {
+          "topic": "Hash Table",
+          "share": 21,
+          "before": 22
+        },
+        {
+          "topic": "Math",
+          "share": 17,
+          "before": 18
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 16,
+          "before": 17
+        },
+        {
+          "topic": "Sorting",
+          "share": 14,
+          "before": 14
+        },
+        {
+          "topic": "Binary Search",
+          "share": 11,
+          "before": 9
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 10,
+          "before": 10
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "two-sum",
+        "maximal-square",
+        "russian-doll-envelopes",
+        "valid-palindrome",
+        "move-pieces-to-obtain-a-string",
+        "best-time-to-buy-and-sell-stock",
+        "swap-nodes-in-pairs",
+        "stone-removal-game",
+        "find-minimum-in-rotated-sorted-array",
+        "task-scheduler",
+        "majority-element",
+        "logger-rate-limiter",
+        "count-primes",
+        "first-unique-character-in-a-string",
+        "group-anagrams",
+        "path-with-minimum-effort",
+        "swap-adjacent-in-lr-string",
+        "time-based-key-value-store",
+        "lru-cache",
+        "search-in-rotated-sorted-array",
+        "string-compression",
+        "top-k-frequent-elements",
+        "ugly-number-iii",
+        "combination-sum",
+        "k-th-symbol-in-grammar",
+        "maximum-good-subarray-sum",
+        "subarray-sum-equals-k",
+        "house-robber",
+        "find-center-of-star-graph",
+        "valid-parentheses",
+        "search-a-2d-matrix",
+        "valid-anagram",
+        "maximum-average-subarray-i",
+        "remove-duplicates-from-sorted-array",
+        "add-two-integers",
+        "roman-to-integer",
+        "running-sum-of-1d-array",
+        "trapping-rain-water",
+        "longest-substring-without-repeating-characters",
+        "search-insert-position"
+      ],
+      "Last 3 months": [
+        "merge-intervals",
+        "number-of-islands",
+        "zigzag-conversion",
+        "jump-game",
+        "find-the-safest-path-in-a-grid",
+        "longest-consecutive-sequence",
+        "split-array-largest-sum",
+        "maximum-subarray",
+        "next-greater-element-i",
+        "longest-duplicate-substring",
+        "powx-n",
+        "longest-strictly-increasing-or-strictly-decreasing-subarray",
+        "remove-k-digits",
+        "meeting-rooms-iii",
+        "implement-queue-using-stacks",
+        "number-of-visible-people-in-a-queue",
+        "spiral-matrix",
+        "path-sum",
+        "evaluate-reverse-polish-notation",
+        "string-to-integer-atoi",
+        "minimum-sum-of-squared-difference",
+        "first-bad-version",
+        "minimum-moves-to-equal-array-elements-ii",
+        "letter-combinations-of-a-phone-number",
+        "sliding-window-maximum",
+        "largest-rectangle-in-histogram",
+        "generate-parentheses",
+        "sqrtx",
+        "longest-repeating-character-replacement",
+        "fruit-into-baskets",
+        "max-consecutive-ones",
+        "count-fertile-pyramids-in-a-land",
+        "random-pick-with-weight",
+        "find-the-duplicate-number",
+        "kth-largest-element-in-an-array",
+        "rotate-image",
+        "department-highest-salary",
+        "find-peak-element",
+        "longest-common-subsequence",
+        "daily-temperatures"
+      ],
+      "Last 6 months": [
+        "maximum-depth-of-binary-tree",
+        "maximum-xor-of-two-numbers-in-an-array",
+        "reverse-nodes-in-k-group",
+        "sort-list",
+        "reorder-list",
+        "distinct-subsequences",
+        "stone-game-iii",
+        "maximum-product-of-two-elements-in-an-array",
+        "smallest-subsequence-of-distinct-characters",
+        "single-number-ii",
+        "clone-graph",
+        "isomorphic-strings",
+        "longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit",
+        "combinations",
+        "maximum-product-subarray",
+        "stone-game-ii",
+        "path-existence-queries-in-a-graph-i",
+        "single-element-in-a-sorted-array",
+        "burst-balloons",
+        "find-the-lexicographically-smallest-valid-sequence"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Amazon",
+    "description": "100 of the 701 problems that candidates reported from Amazon in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Amazon",
+      "asOf": "2026-12-20",
+      "reported": 701,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 56,
+          "before": 56
+        },
+        {
+          "topic": "String",
+          "share": 20,
+          "before": 23
+        },
+        {
+          "topic": "Hash Table",
+          "share": 19,
+          "before": 23
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 16,
+          "before": 16
+        },
+        {
+          "topic": "Sorting",
+          "share": 15,
+          "before": 15
+        },
+        {
+          "topic": "Math",
+          "share": 14,
+          "before": 18
+        },
+        {
+          "topic": "Binary Search",
+          "share": 11,
+          "before": 9
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 10,
+          "before": 8
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "maximum-coins-from-k-consecutive-bags",
+        "two-sum",
+        "maximum-bitwise-and-after-increment-operations",
+        "merge-intervals",
+        "group-anagrams",
+        "minimum-cost-to-make-all-array-elements-equal",
+        "find-median-from-data-stream",
+        "lru-cache",
+        "rotting-oranges",
+        "valid-parentheses",
+        "trapping-rain-water",
+        "lowest-common-ancestor-of-a-binary-tree",
+        "course-schedule",
+        "meeting-rooms-ii",
+        "number-of-islands",
+        "next-permutation",
+        "subarray-sum-equals-k",
+        "minimum-average-difference",
+        "maximum-subarray",
+        "powx-n",
+        "best-time-to-buy-and-sell-stock-ii",
+        "daily-temperatures",
+        "max-consecutive-ones-iii",
+        "add-two-numbers",
+        "reorganize-string",
+        "letter-combinations-of-a-phone-number",
+        "n-queens",
+        "sliding-window-maximum",
+        "next-greater-element-i",
+        "move-zeroes",
+        "add-digits",
+        "best-time-to-buy-and-sell-stock",
+        "longest-substring-without-repeating-characters",
+        "merge-sorted-array",
+        "valid-anagram",
+        "koko-eating-bananas",
+        "merge-two-sorted-lists",
+        "remove-duplicates-from-sorted-array",
+        "water-bottles",
+        "beautiful-arrangement"
+      ],
+      "Last 3 months": [
+        "top-k-frequent-elements",
+        "word-break",
+        "3sum",
+        "maximum-k-to-sort-a-permutation",
+        "course-schedule-ii",
+        "word-search-ii",
+        "evaluate-division",
+        "separate-black-and-white-balls",
+        "house-robber",
+        "longest-repeating-character-replacement",
+        "logger-rate-limiter",
+        "task-scheduler",
+        "bus-routes",
+        "contains-duplicate-ii",
+        "container-with-most-water",
+        "longest-valid-parentheses",
+        "range-sum-query-immutable",
+        "first-unique-character-in-a-string",
+        "copy-list-with-random-pointer",
+        "minimum-operations-to-reduce-x-to-zero",
+        "product-of-array-except-self",
+        "decode-string",
+        "kth-missing-positive-number",
+        "design-search-autocomplete-system",
+        "search-a-2d-matrix-ii",
+        "asteroid-collision",
+        "valid-sudoku",
+        "word-ladder",
+        "integer-to-english-words",
+        "remove-k-digits",
+        "word-search",
+        "binary-tree-zigzag-level-order-traversal",
+        "lfu-cache",
+        "split-array-largest-sum",
+        "longest-common-prefix",
+        "search-insert-position",
+        "candy",
+        "capacity-to-ship-packages-within-d-days",
+        "partition-labels",
+        "binary-tree-cameras"
+      ],
+      "Last 6 months": [
+        "kth-largest-element-in-an-array",
+        "maximum-average-subarray-i",
+        "sum-of-total-strength-of-wizards",
+        "find-the-duplicate-number",
+        "find-all-anagrams-in-a-string",
+        "reverse-nodes-in-k-group",
+        "gas-station",
+        "wildcard-matching",
+        "random-pick-with-weight",
+        "number-of-recent-calls",
+        "single-threaded-cpu",
+        "flood-fill",
+        "house-robber-iii",
+        "house-robber-ii",
+        "subarray-sums-divisible-by-k",
+        "convert-sorted-array-to-binary-search-tree",
+        "distance-between-bus-stops",
+        "non-overlapping-intervals",
+        "partition-equal-subset-sum",
+        "apply-discount-to-prices"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Microsoft",
+    "description": "100 of the 360 problems that candidates reported from Microsoft in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Microsoft",
+      "asOf": "2026-12-20",
+      "reported": 360,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 53,
+          "before": 55
+        },
+        {
+          "topic": "String",
+          "share": 22,
+          "before": 22
+        },
+        {
+          "topic": "Hash Table",
+          "share": 20,
+          "before": 21
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 17,
+          "before": 17
+        },
+        {
+          "topic": "Math",
+          "share": 14,
+          "before": 17
+        },
+        {
+          "topic": "Sorting",
+          "share": 14,
+          "before": 14
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 13,
+          "before": 6
+        },
+        {
+          "topic": "Binary Search",
+          "share": 11,
+          "before": 8
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "merge-intervals",
+        "word-search",
+        "design-hit-counter",
+        "kth-largest-element-in-an-array",
+        "powx-n",
+        "group-anagrams",
+        "number-of-flowers-in-full-bloom",
+        "backspace-string-compare",
+        "container-with-most-water",
+        "longest-common-prefix",
+        "cherry-pickup",
+        "richest-customer-wealth",
+        "merge-k-sorted-lists",
+        "palindrome-number",
+        "valid-parentheses",
+        "power-of-four",
+        "smallest-string-with-swaps",
+        "contains-duplicate-ii",
+        "longest-palindromic-substring",
+        "add-two-numbers",
+        "longest-substring-without-repeating-characters",
+        "median-of-two-sorted-arrays",
+        "smallest-unique-subarray",
+        "sum-of-subarray-minimums",
+        "two-sum"
+      ],
+      "Last 3 months": [
+        "minimum-difficulty-of-a-job-schedule",
+        "trapping-rain-water",
+        "number-of-islands",
+        "subarray-sum-equals-k",
+        "minimum-operations-to-sort-a-permutation",
+        "remove-duplicates-from-sorted-array",
+        "coin-change",
+        "maximum-sum-of-distinct-subarrays-with-length-k",
+        "first-unique-character-in-a-string",
+        "valid-anagram",
+        "delete-and-earn",
+        "minimum-window-substring",
+        "contiguous-array",
+        "lru-cache",
+        "count-non-decreasing-arrays-with-given-digit-sums",
+        "best-time-to-buy-and-sell-stock",
+        "minimum-add-to-make-parentheses-valid",
+        "subsets",
+        "sliding-window-maximum",
+        "jump-game",
+        "same-tree",
+        "monthly-transactions-i",
+        "majority-element",
+        "sort-colors",
+        "squares-of-a-sorted-array",
+        "3sum",
+        "find-all-groups-of-farmland",
+        "move-zeroes",
+        "longest-increasing-path-in-a-matrix",
+        "find-all-anagrams-in-a-string",
+        "number-of-provinces",
+        "minimum-absolute-difference",
+        "minimum-operations-to-reduce-an-integer-to-0",
+        "to-lower-case",
+        "find-peak-element",
+        "making-file-names-unique",
+        "sort-items-by-groups-respecting-dependencies",
+        "swapping-nodes-in-a-linked-list",
+        "time-based-key-value-store",
+        "count-vowel-substrings-of-a-string"
+      ],
+      "Last 6 months": [
+        "house-robber",
+        "top-k-frequent-elements",
+        "reverse-linked-list",
+        "largest-rectangle-in-histogram",
+        "longest-repeating-character-replacement",
+        "maximum-subarray",
+        "rotate-array",
+        "product-of-array-except-self",
+        "permutations",
+        "combination-sum-iii",
+        "remove-k-digits",
+        "can-place-flowers",
+        "minimum-edge-reversals-so-every-node-is-reachable",
+        "rotting-oranges",
+        "balanced-binary-tree",
+        "binary-search",
+        "baseball-game",
+        "insert-delete-getrandom-o1",
+        "house-robber-iv",
+        "word-break",
+        "remove-duplicate-letters",
+        "valid-palindrome",
+        "shortest-path-in-binary-matrix",
+        "alien-dictionary",
+        "beautiful-towers-ii",
+        "smallest-stable-index-ii",
+        "fruit-into-baskets",
+        "distinct-subsequences",
+        "linked-list-cycle",
+        "all-nodes-distance-k-in-binary-tree",
+        "copy-list-with-random-pointer",
+        "capacity-to-ship-packages-within-d-days",
+        "stone-game",
+        "wildcard-matching",
+        "maximum-depth-of-binary-tree"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Bloomberg",
+    "description": "100 of the 344 problems that candidates reported from Bloomberg in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Bloomberg",
+      "asOf": "2026-12-20",
+      "reported": 344,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 50,
+          "before": 55
+        },
+        {
+          "topic": "String",
+          "share": 24,
+          "before": 21
+        },
+        {
+          "topic": "Hash Table",
+          "share": 21,
+          "before": 22
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 15,
+          "before": 15
+        },
+        {
+          "topic": "Math",
+          "share": 15,
+          "before": 17
+        },
+        {
+          "topic": "Sorting",
+          "share": 14,
+          "before": 15
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 11,
+          "before": 8
+        },
+        {
+          "topic": "Binary Search",
+          "share": 10,
+          "before": 10
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "valid-triangle-number",
+        "insert-delete-getrandom-o1",
+        "pascals-triangle",
+        "subarray-sum-equals-k",
+        "contains-duplicate",
+        "two-sum-ii-input-array-is-sorted",
+        "basic-calculator-ii",
+        "two-sum",
+        "rotate-array",
+        "palindrome-number",
+        "valid-arrangement-of-pairs",
+        "add-two-numbers"
+      ],
+      "Last 3 months": [
+        "invalid-transactions",
+        "merge-sorted-array",
+        "course-schedule",
+        "merge-two-sorted-lists",
+        "top-k-frequent-elements",
+        "split-array-largest-sum",
+        "longest-valid-parentheses",
+        "sqrtx",
+        "find-the-index-of-the-first-occurrence-in-a-string",
+        "find-root-of-n-ary-tree",
+        "word-ladder",
+        "longest-common-prefix",
+        "search-in-rotated-sorted-array",
+        "longest-subarray-with-restricted-pair-sums",
+        "bus-routes",
+        "minimum-insertions-to-balance-a-parentheses-string",
+        "letter-combinations-of-a-phone-number",
+        "calculate-money-in-leetcode-bank",
+        "zigzag-conversion",
+        "squares-of-a-sorted-array",
+        "swap-nodes-in-pairs",
+        "koko-eating-bananas",
+        "average-time-of-process-per-machine",
+        "average-selling-price",
+        "arranging-coins",
+        "remove-element",
+        "sum-of-squares-of-special-elements",
+        "generate-parentheses",
+        "4sum",
+        "search-insert-position",
+        "binary-search",
+        "online-stock-span",
+        "binary-tree-right-side-view",
+        "first-unique-character-in-a-string",
+        "number-of-good-pairs",
+        "rank-scores",
+        "replace-employee-id-with-the-unique-identifier",
+        "merge-k-sorted-lists",
+        "lru-cache",
+        "count-odd-numbers-in-an-interval-range"
+      ],
+      "Last 6 months": [
+        "merge-intervals",
+        "decode-string",
+        "best-time-to-buy-and-sell-stock-ii",
+        "number-of-islands",
+        "longest-substring-without-repeating-characters",
+        "median-of-two-sorted-arrays",
+        "next-permutation",
+        "trapping-rain-water",
+        "binary-tree-maximum-path-sum",
+        "evaluate-division",
+        "using-a-robot-to-print-the-lexicographically-smallest-string",
+        "validate-binary-search-tree",
+        "3sum",
+        "subsets",
+        "maximum-subarray",
+        "reverse-nodes-in-k-group",
+        "daily-temperatures",
+        "maximum-depth-of-binary-tree",
+        "powx-n",
+        "design-underground-system",
+        "basic-calculator",
+        "longest-repeating-character-replacement",
+        "next-greater-element-i",
+        "gas-station",
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "rotate-image",
+        "symmetric-tree",
+        "meeting-rooms-ii",
+        "house-robber",
+        "unique-paths",
+        "contains-duplicate-ii",
+        "remove-duplicates-from-sorted-array",
+        "find-the-lexicographically-smallest-valid-sequence",
+        "n-queens",
+        "reorder-list",
+        "single-number-ii",
+        "sort-colors",
+        "number-of-ships-in-a-rectangle",
+        "jump-game",
+        "smallest-string-with-swaps",
+        "max-consecutive-ones-iii",
+        "valid-anagram",
+        "kth-smallest-element-in-a-bst",
+        "palindrome-partitioning",
+        "minimum-moves-to-equal-array-elements",
+        "permutations",
+        "course-schedule-ii",
+        "rotting-oranges"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Meta",
+    "description": "100 of the 291 problems that candidates reported from Meta in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Meta",
+      "asOf": "2026-12-20",
+      "reported": 291,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 48,
+          "before": 53
+        },
+        {
+          "topic": "String",
+          "share": 24,
+          "before": 21
+        },
+        {
+          "topic": "Hash Table",
+          "share": 18,
+          "before": 20
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 17,
+          "before": 15
+        },
+        {
+          "topic": "Math",
+          "share": 17,
+          "before": 15
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 13,
+          "before": 7
+        },
+        {
+          "topic": "Sorting",
+          "share": 12,
+          "before": 14
+        },
+        {
+          "topic": "Binary Search",
+          "share": 11,
+          "before": 9
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "valid-parentheses",
+        "valid-word-abbreviation",
+        "buildings-with-an-ocean-view",
+        "resulting-string-after-adjacent-removals",
+        "top-k-frequent-elements",
+        "kth-largest-element-in-an-array",
+        "valid-palindrome",
+        "two-sum",
+        "median-of-two-sorted-arrays"
+      ],
+      "Last 3 months": [
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "reverse-string",
+        "non-overlapping-intervals",
+        "diameter-of-binary-tree",
+        "palindrome-number",
+        "goat-latin",
+        "subsets",
+        "shuffle-the-array",
+        "3sum",
+        "trapping-rain-water",
+        "move-zeroes",
+        "remove-duplicates-from-sorted-array",
+        "spiral-matrix",
+        "number-of-islands",
+        "lowest-common-ancestor-of-a-binary-tree",
+        "simplify-path",
+        "subtree-of-another-tree",
+        "gas-station",
+        "sliding-window-median",
+        "top-k-frequent-words",
+        "minimum-number-of-changes-to-make-binary-string-beautiful",
+        "number-of-sub-arrays-with-odd-sum",
+        "next-permutation",
+        "decode-string",
+        "largest-rectangle-in-histogram",
+        "minimum-insertions-to-balance-a-parentheses-string",
+        "remove-invalid-parentheses",
+        "consecutive-numbers",
+        "minimum-add-to-make-parentheses-valid",
+        "merge-sorted-array",
+        "count-zero-request-servers",
+        "minimum-operations-to-make-elements-within-k-subarrays-equal",
+        "group-anagrams",
+        "evaluate-reverse-polish-notation",
+        "find-the-distance-value-between-two-arrays",
+        "house-robber",
+        "symmetric-tree",
+        "longest-strictly-increasing-or-strictly-decreasing-subarray",
+        "longest-consecutive-sequence",
+        "ransom-note"
+      ],
+      "Last 6 months": [
+        "longest-valid-parentheses",
+        "longest-common-prefix",
+        "coin-change",
+        "maximum-subarray",
+        "course-schedule",
+        "n-queens",
+        "climbing-stairs",
+        "permutation-in-string",
+        "longest-increasing-subsequence",
+        "subarray-product-less-than-k",
+        "merge-intervals",
+        "maximum-length-substring-with-two-occurrences",
+        "first-unique-character-in-a-string",
+        "best-time-to-buy-and-sell-stock-ii",
+        "sliding-window-maximum",
+        "find-the-index-of-the-first-occurrence-in-a-string",
+        "product-of-array-except-self",
+        "koko-eating-bananas",
+        "generate-parentheses",
+        "minimum-size-subarray-sum",
+        "remove-nth-node-from-end-of-list",
+        "minimum-remove-to-make-valid-parentheses",
+        "happy-number",
+        "nearest-exit-from-entrance-in-maze",
+        "plus-one",
+        "reverse-words-in-a-string",
+        "sum-root-to-leaf-numbers",
+        "vertical-order-traversal-of-a-binary-tree",
+        "powx-n",
+        "distinct-subsequences",
+        "valid-parenthesis-string",
+        "contiguous-array",
+        "find-peak-element",
+        "missing-number",
+        "search-in-rotated-sorted-array",
+        "majority-element",
+        "daily-temperatures",
+        "contains-duplicate-ii",
+        "second-highest-salary",
+        "sum-of-square-numbers",
+        "sort-colors",
+        "longest-repeating-character-replacement",
+        "next-greater-element-i",
+        "largest-number",
+        "candy",
+        "nested-list-weight-sum",
+        "toeplitz-matrix",
+        "unique-paths",
+        "single-element-in-a-sorted-array",
+        "minimum-operations-to-sort-a-string",
+        "combination-sum"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Infosys",
+    "description": "100 of the 107 problems that candidates reported from Infosys in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Infosys",
+      "asOf": "2026-12-20",
+      "reported": 107,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 75,
+          "before": 61
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 45,
+          "before": 23
+        },
+        {
+          "topic": "Greedy",
+          "share": 21,
+          "before": 13
+        },
+        {
+          "topic": "Sorting",
+          "share": 17,
+          "before": 15
+        },
+        {
+          "topic": "String",
+          "share": 17,
+          "before": 18
+        },
+        {
+          "topic": "Hash Table",
+          "share": 14,
+          "before": 20
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 12,
+          "before": 12
+        },
+        {
+          "topic": "Math",
+          "share": 10,
+          "before": 21
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "jump-game",
+        "domino-and-tromino-tiling"
+      ],
+      "Last 3 months": [
+        "two-city-scheduling",
+        "two-sum",
+        "crawler-log-folder",
+        "remove-zero-sum-consecutive-nodes-from-linked-list",
+        "student-attendance-record-ii",
+        "last-stone-weight-ii",
+        "majority-element",
+        "lemonade-change",
+        "maximum-subarray",
+        "median-of-two-sorted-arrays",
+        "minimum-swaps-to-make-sequences-increasing",
+        "climbing-stairs",
+        "second-highest-salary",
+        "best-time-to-buy-and-sell-stock"
+      ],
+      "Last 6 months": [
+        "longest-substring-without-repeating-characters",
+        "frog-jump",
+        "gas-station",
+        "max-consecutive-ones-iii",
+        "edit-distance",
+        "stone-game-v",
+        "best-time-to-buy-and-sell-stock-ii",
+        "longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit",
+        "minimum-number-of-refueling-stops",
+        "minimum-path-sum",
+        "coin-change-ii",
+        "longest-increasing-path-in-a-matrix",
+        "minimum-moves-to-equal-array-elements",
+        "candy",
+        "best-time-to-buy-and-sell-stock-with-transaction-fee",
+        "best-time-to-buy-and-sell-stock-iv",
+        "maximum-points-you-can-obtain-from-cards",
+        "lru-cache",
+        "minimum-cost-for-tickets",
+        "decode-ways",
+        "maximum-bags-with-full-capacity-of-rocks",
+        "palindrome-partitioning-ii",
+        "merge-intervals",
+        "house-robber",
+        "letter-combinations-of-a-phone-number",
+        "largest-number",
+        "partition-array-for-maximum-sum",
+        "longest-repeating-character-replacement",
+        "trapping-rain-water",
+        "equal-sum-arrays-with-minimum-number-of-operations",
+        "koko-eating-bananas",
+        "validate-binary-search-tree",
+        "number-of-islands",
+        "assign-cookies",
+        "palindrome-partitioning",
+        "rotting-oranges",
+        "reverse-words-in-a-string",
+        "minimum-difficulty-of-a-job-schedule",
+        "longest-string-chain",
+        "house-robber-ii",
+        "best-time-to-buy-and-sell-stock-with-cooldown",
+        "russian-doll-envelopes",
+        "sort-colors",
+        "minimum-number-of-increments-on-subarrays-to-form-a-target-array",
+        "pizza-with-3n-slices",
+        "rising-temperature",
+        "car-pooling",
+        "kth-largest-element-in-an-array",
+        "number-of-music-playlists",
+        "sliding-window-maximum",
+        "best-time-to-buy-and-sell-stock-iii",
+        "minimum-number-of-swaps-to-make-the-string-balanced",
+        "generate-parentheses",
+        "group-anagrams",
+        "find-peak-element",
+        "subarray-sum-equals-k",
+        "maximum-units-on-a-truck",
+        "minimum-cost-to-move-chips-to-the-same-position",
+        "container-with-most-water",
+        "good-subsequence-queries",
+        "longest-consecutive-sequence",
+        "maximum-sum-circular-subarray",
+        "maximum-value-of-an-ordered-triplet-ii",
+        "stone-game-viii",
+        "asteroid-collision",
+        "find-the-number-of-subsequences-with-equal-gcd",
+        "minimum-operations-to-make-the-array-increasing",
+        "linked-list-cycle",
+        "count-of-range-sum",
+        "minimum-cost-to-cut-a-stick",
+        "rotate-array",
+        "triangle",
+        "maximize-sum-of-array-after-k-negations",
+        "3sum-closest",
+        "frequency-of-the-most-frequent-element",
+        "3sum",
+        "move-zeroes",
+        "maximum-product-subarray",
+        "sliding-subarray-beauty",
+        "stone-game-iv",
+        "split-a-string-in-balanced-strings",
+        "minimum-sideway-jumps",
+        "delete-operation-for-two-strings",
+        "longest-ideal-subsequence"
+      ]
+    }
+  },
+  {
+    "title": "Asked at TCS",
+    "description": "All 76 problems that candidates reported from TCS in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "TCS",
+      "asOf": "2026-12-20",
+      "reported": 76,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 59,
+          "before": 53
+        },
+        {
+          "topic": "Hash Table",
+          "share": 29,
+          "before": 14
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 22,
+          "before": 11
+        },
+        {
+          "topic": "Math",
+          "share": 20,
+          "before": 15
+        },
+        {
+          "topic": "Sorting",
+          "share": 20,
+          "before": 15
+        },
+        {
+          "topic": "String",
+          "share": 20,
+          "before": 18
+        },
+        {
+          "topic": "Binary Search",
+          "share": 9,
+          "before": 12
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 9,
+          "before": 15
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "check-if-string-is-a-prefix-of-array"
+      ],
+      "Last 3 months": [
+        "search-in-rotated-sorted-array",
+        "move-zeroes",
+        "3sum",
+        "invert-binary-tree",
+        "valid-palindrome",
+        "best-time-to-buy-and-sell-stock",
+        "two-sum",
+        "valid-parentheses",
+        "subarray-sum-equals-k",
+        "remove-duplicates-from-sorted-array",
+        "container-with-most-water"
+      ],
+      "Last 6 months": [
+        "rank-transform-of-an-array",
+        "first-missing-positive",
+        "integer-to-roman",
+        "roman-to-integer",
+        "merge-sorted-array",
+        "fibonacci-number",
+        "group-anagrams",
+        "longest-palindromic-substring",
+        "longest-substring-without-repeating-characters",
+        "sort-colors",
+        "evaluate-reverse-polish-notation",
+        "kth-smallest-element-in-a-bst",
+        "first-unique-character-in-a-string",
+        "largest-rectangle-in-histogram",
+        "palindrome-number",
+        "reverse-linked-list",
+        "second-highest-salary",
+        "valid-anagram",
+        "palindrome-linked-list",
+        "integer-break",
+        "balanced-binary-tree",
+        "find-peak-element",
+        "kth-largest-element-in-an-array",
+        "two-sum-ii-input-array-is-sorted",
+        "longest-common-prefix",
+        "sliding-window-maximum",
+        "longest-consecutive-sequence",
+        "reorder-list",
+        "climbing-stairs",
+        "reverse-integer",
+        "find-the-peaks",
+        "reverse-string",
+        "rotate-array",
+        "spiral-matrix",
+        "top-k-frequent-elements",
+        "merge-k-sorted-lists",
+        "search-a-2d-matrix",
+        "valid-sudoku",
+        "maximum-product-of-three-numbers",
+        "smallest-range-covering-elements-from-k-lists",
+        "daily-temperatures",
+        "top-k-frequent-words",
+        "maximum-average-subarray-i",
+        "majority-element",
+        "employees-earning-more-than-their-managers",
+        "find-missing-and-repeated-values",
+        "peak-index-in-a-mountain-array",
+        "fruit-into-baskets",
+        "trapping-rain-water",
+        "permutation-in-string",
+        "merge-two-sorted-lists",
+        "search-insert-position",
+        "find-missing-elements",
+        "reverse-vowels-of-a-string",
+        "missing-number",
+        "minimum-depth-of-binary-tree",
+        "contains-duplicate",
+        "combine-two-tables",
+        "delete-duplicate-emails",
+        "same-tree",
+        "maximum-subarray",
+        "minimum-number-of-operations-to-reinitialize-a-permutation",
+        "add-two-numbers",
+        "count-primes"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Apple",
+    "description": "All 49 problems that candidates reported from Apple in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Apple",
+      "asOf": "2026-12-20",
+      "reported": 49,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 61,
+          "before": 53
+        },
+        {
+          "topic": "Hash Table",
+          "share": 37,
+          "before": 22
+        },
+        {
+          "topic": "Sorting",
+          "share": 20,
+          "before": 9
+        },
+        {
+          "topic": "Design",
+          "share": 18,
+          "before": 10
+        },
+        {
+          "topic": "Heap (Priority Queue)",
+          "share": 18,
+          "before": 6
+        },
+        {
+          "topic": "String",
+          "share": 18,
+          "before": 27
+        },
+        {
+          "topic": "Binary Search",
+          "share": 16,
+          "before": 9
+        },
+        {
+          "topic": "Math",
+          "share": 14,
+          "before": 11
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "lru-cache",
+        "longest-consecutive-sequence"
+      ],
+      "Last 3 months": [
+        "basic-calculator-ii",
+        "word-ladder",
+        "insert-delete-getrandom-o1",
+        "merge-intervals",
+        "best-time-to-buy-and-sell-stock",
+        "subarray-product-less-than-k",
+        "spiral-matrix",
+        "merge-k-sorted-lists",
+        "longest-substring-without-repeating-characters",
+        "course-schedule-ii",
+        "coin-change-ii",
+        "remove-all-adjacent-duplicates-in-string",
+        "two-sum"
+      ],
+      "Last 6 months": [
+        "minimum-cost-to-hire-k-workers",
+        "last-stone-weight-ii",
+        "meeting-rooms-iii",
+        "longest-common-subsequence",
+        "house-robber",
+        "time-based-key-value-store",
+        "snapshot-array",
+        "group-anagrams",
+        "string-compression",
+        "task-scheduler",
+        "number-of-islands",
+        "design-hit-counter",
+        "3sum",
+        "meeting-rooms-ii",
+        "random-pick-with-weight",
+        "find-median-from-data-stream",
+        "design-task-manager",
+        "longest-common-prefix",
+        "top-k-frequent-elements",
+        "binary-search-tree-to-greater-sum-tree",
+        "find-all-lonely-numbers-in-the-array",
+        "rotate-array",
+        "lowest-common-ancestor-of-a-binary-tree-iii",
+        "find-peak-element",
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "lfu-cache",
+        "last-stone-weight",
+        "design-memory-allocator",
+        "maximum-swap",
+        "missing-number",
+        "reverse-linked-list",
+        "reorder-list",
+        "unit-conversion-ii",
+        "is-graph-bipartite"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Goldman Sachs",
+    "description": "All 32 problems that candidates reported from Goldman Sachs in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Goldman Sachs",
+      "asOf": "2026-12-20",
+      "reported": 32,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 56,
+          "before": 63
+        },
+        {
+          "topic": "String",
+          "share": 31,
+          "before": 24
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 28,
+          "before": 19
+        },
+        {
+          "topic": "Hash Table",
+          "share": 28,
+          "before": 20
+        },
+        {
+          "topic": "Sorting",
+          "share": 22,
+          "before": 18
+        },
+        {
+          "topic": "Binary Search",
+          "share": 19,
+          "before": 13
+        },
+        {
+          "topic": "Math",
+          "share": 19,
+          "before": 12
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 16,
+          "before": 11
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "palindromic-substrings"
+      ],
+      "Last 3 months": [
+        "trapping-rain-water",
+        "longest-palindromic-subsequence",
+        "max-consecutive-ones-iii",
+        "longest-substring-without-repeating-characters",
+        "median-of-two-sorted-arrays"
+      ],
+      "Last 6 months": [
+        "sell-diminishing-valued-colored-balls",
+        "make-lexicographically-smallest-array-by-swapping-elements",
+        "count-paths-that-can-form-a-palindrome-in-a-tree",
+        "first-unique-character-in-a-string",
+        "insert-delete-getrandom-o1",
+        "smallest-string-with-swaps",
+        "domino-and-tromino-tiling",
+        "coin-change",
+        "rotting-oranges",
+        "meeting-rooms-ii",
+        "high-five",
+        "number-of-islands",
+        "minimum-path-sum",
+        "random-pick-with-weight",
+        "binary-tree-maximum-path-sum",
+        "longest-repeating-character-replacement",
+        "frequency-of-the-most-frequent-element",
+        "search-a-2d-matrix",
+        "fizz-buzz",
+        "container-with-most-water",
+        "longest-palindromic-substring",
+        "palindrome-partitioning",
+        "fraction-to-recurring-decimal",
+        "merge-intervals",
+        "lfu-cache",
+        "powx-n"
+      ]
+    }
+  },
+  {
+    "title": "Asked at TikTok",
+    "description": "All 28 problems that candidates reported from TikTok in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "TikTok",
+      "asOf": "2026-12-20",
+      "reported": 28,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 57,
+          "before": 59
+        },
+        {
+          "topic": "Hash Table",
+          "share": 32,
+          "before": 21
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 29,
+          "before": 15
+        },
+        {
+          "topic": "Sorting",
+          "share": 29,
+          "before": 12
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 25,
+          "before": 15
+        },
+        {
+          "topic": "Heap (Priority Queue)",
+          "share": 18,
+          "before": 7
+        },
+        {
+          "topic": "Matrix",
+          "share": 18,
+          "before": 10
+        },
+        {
+          "topic": "Stack",
+          "share": 14,
+          "before": 8
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "lru-cache",
+        "all-nodes-distance-k-in-binary-tree",
+        "cheapest-flights-within-k-stops",
+        "making-a-large-island"
+      ],
+      "Last 3 months": [
+        "shortest-path-in-a-grid-with-obstacles-elimination",
+        "merge-intervals",
+        "max-chunks-to-make-sorted",
+        "kth-largest-element-in-an-array",
+        "meeting-rooms-ii",
+        "spiral-matrix"
+      ],
+      "Last 6 months": [
+        "number-of-islands",
+        "block-placement-queries",
+        "binary-tree-right-side-view",
+        "decode-string",
+        "vertical-order-traversal-of-a-binary-tree",
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "single-threaded-cpu",
+        "remove-duplicate-letters",
+        "number-of-distinct-islands",
+        "longest-substring-with-at-most-k-distinct-characters",
+        "reverse-nodes-in-k-group",
+        "all-oone-data-structure",
+        "count-number-of-nice-subarrays",
+        "subarray-sums-divisible-by-k",
+        "rotate-array",
+        "two-sum",
+        "basic-calculator-ii",
+        "find-median-from-data-stream"
+      ]
+    }
+  },
+  {
+    "title": "Asked at IBM",
+    "description": "All 27 problems that candidates reported from IBM in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "IBM",
+      "asOf": "2026-12-20",
+      "reported": 27,
+      "patterns": [
+        {
+          "topic": "String",
+          "share": 48,
+          "before": 25
+        },
+        {
+          "topic": "Hash Table",
+          "share": 41,
+          "before": 16
+        },
+        {
+          "topic": "Array",
+          "share": 37,
+          "before": 61
+        },
+        {
+          "topic": "Sorting",
+          "share": 30,
+          "before": 22
+        },
+        {
+          "topic": "Greedy",
+          "share": 19,
+          "before": 15
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 19,
+          "before": 20
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 15,
+          "before": 14
+        },
+        {
+          "topic": "Linked List",
+          "share": 15,
+          "before": 3
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "integer-to-roman",
+        "pythagorean-distance-nodes-in-a-tree",
+        "count-zero-request-servers",
+        "roman-to-integer"
+      ],
+      "Last 3 months": [
+        "palindromic-substrings",
+        "design-authentication-manager",
+        "delete-and-earn",
+        "longest-palindromic-substring",
+        "k-diff-pairs-in-an-array",
+        "snake-in-matrix",
+        "put-marbles-in-bags",
+        "wiggle-sort-ii",
+        "minimum-window-substring",
+        "fizz-buzz"
+      ],
+      "Last 6 months": [
+        "sell-diminishing-valued-colored-balls",
+        "merge-k-sorted-lists",
+        "merge-intervals",
+        "minimum-additions-to-make-valid-string",
+        "reverse-linked-list",
+        "valid-parentheses",
+        "check-whether-two-strings-are-almost-equivalent",
+        "valid-anagram",
+        "lexicographically-smallest-palindrome",
+        "longest-common-prefix",
+        "linked-list-cycle-ii",
+        "delete-duplicate-emails",
+        "majority-element"
+      ]
+    }
+  },
+  {
+    "title": "Asked at LinkedIn",
+    "description": "All 26 problems that candidates reported from LinkedIn in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "LinkedIn",
+      "asOf": "2026-12-20",
+      "reported": 26,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 42,
+          "before": 46
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 31,
+          "before": 17
+        },
+        {
+          "topic": "Hash Table",
+          "share": 27,
+          "before": 21
+        },
+        {
+          "topic": "String",
+          "share": 23,
+          "before": 20
+        },
+        {
+          "topic": "Tree",
+          "share": 19,
+          "before": 15
+        },
+        {
+          "topic": "Binary Tree",
+          "share": 15,
+          "before": 14
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 15,
+          "before": 19
+        },
+        {
+          "topic": "Design",
+          "share": 15,
+          "before": 8
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "repeated-dna-sequences"
+      ],
+      "Last 3 months": [
+        "valid-parentheses",
+        "shortest-word-distance-ii",
+        "find-k-pairs-with-smallest-sums",
+        "can-place-flowers",
+        "nested-list-weight-sum-ii",
+        "find-leaves-of-binary-tree",
+        "maximum-subarray",
+        "valid-number",
+        "lru-cache",
+        "max-stack",
+        "letter-combinations-of-a-phone-number"
+      ],
+      "Last 6 months": [
+        "bulb-switcher",
+        "maximum-product-subarray",
+        "insert-delete-getrandom-o1-duplicates-allowed",
+        "maximum-depth-of-binary-tree",
+        "search-in-rotated-sorted-array-ii",
+        "closest-binary-search-tree-value-ii",
+        "course-schedule-ii",
+        "max-consecutive-ones-iii",
+        "max-points-on-a-line",
+        "shortest-path-in-a-hidden-grid",
+        "kth-largest-element-in-an-array",
+        "maximize-sum-of-weights-after-edge-removals",
+        "maximum-number-of-occurrences-of-a-substring",
+        "second-minimum-node-in-a-binary-tree"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Salesforce",
+    "description": "All 25 problems that candidates reported from Salesforce in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Salesforce",
+      "asOf": "2026-12-20",
+      "reported": 25,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 44,
+          "before": 58
+        },
+        {
+          "topic": "Hash Table",
+          "share": 28,
+          "before": 23
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 24,
+          "before": 9
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 24,
+          "before": 13
+        },
+        {
+          "topic": "String",
+          "share": 24,
+          "before": 26
+        },
+        {
+          "topic": "Graph",
+          "share": 20,
+          "before": 6
+        },
+        {
+          "topic": "Backtracking",
+          "share": 16,
+          "before": 4
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 16,
+          "before": 23
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "minimum-operations-to-reduce-an-integer-to-0",
+        "put-marbles-in-bags"
+      ],
+      "Last 3 months": [
+        "meeting-rooms-ii",
+        "integer-to-english-words"
+      ],
+      "Last 6 months": [
+        "merge-intervals",
+        "string-compression",
+        "rotting-oranges",
+        "course-schedule-ii",
+        "asteroid-collision",
+        "palindrome-partitioning",
+        "minimum-window-substring",
+        "path-with-maximum-probability",
+        "course-schedule",
+        "path-sum-ii",
+        "lfu-cache",
+        "sum-of-matrix-after-queries",
+        "minimum-absolute-difference",
+        "optimal-account-balancing",
+        "fruit-into-baskets",
+        "amount-of-time-for-binary-tree-to-be-infected",
+        "maximum-team-size-with-overlapping-intervals",
+        "generate-parentheses",
+        "distance-to-a-cycle-in-undirected-graph",
+        "minimize-malware-spread",
+        "count-vowel-substrings-of-a-string"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Ola Cabs",
+    "description": "All 24 problems that candidates reported from Ola Cabs in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Ola Cabs",
+      "asOf": "2026-12-20",
+      "reported": 24,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 50
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 29
+        },
+        {
+          "topic": "String",
+          "share": 29
+        },
+        {
+          "topic": "Hash Table",
+          "share": 25
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 21
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 17
+        },
+        {
+          "topic": "Math",
+          "share": 17
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 17
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "longest-substring-without-repeating-characters",
+        "add-two-numbers",
+        "trapping-rain-water",
+        "binary-tree-maximum-path-sum",
+        "group-anagrams",
+        "two-sum",
+        "validate-binary-search-tree",
+        "3sum",
+        "alien-dictionary",
+        "all-nodes-distance-k-in-binary-tree",
+        "best-time-to-buy-and-sell-stock",
+        "climbing-stairs",
+        "container-with-most-water",
+        "decode-string",
+        "delete-node-in-a-linked-list",
+        "excel-sheet-column-title",
+        "find-minimum-in-rotated-sorted-array",
+        "find-pivot-index",
+        "first-missing-positive",
+        "house-robber",
+        "longest-palindromic-substring",
+        "number-of-islands",
+        "unique-paths",
+        "word-ladder"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Oracle",
+    "description": "All 22 problems that candidates reported from Oracle in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Oracle",
+      "asOf": "2026-12-20",
+      "reported": 22,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 55
+        },
+        {
+          "topic": "String",
+          "share": 36
+        },
+        {
+          "topic": "Hash Table",
+          "share": 27
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 18
+        },
+        {
+          "topic": "Heap (Priority Queue)",
+          "share": 18
+        },
+        {
+          "topic": "Sorting",
+          "share": 18
+        },
+        {
+          "topic": "Stack",
+          "share": 18
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 18
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "split-array-largest-sum"
+      ],
+      "Last 3 months": [
+        "longest-substring-without-repeating-characters",
+        "find-all-anagrams-in-a-string",
+        "implement-trie-prefix-tree",
+        "evaluate-reverse-polish-notation",
+        "decode-string",
+        "remove-all-adjacent-duplicates-in-string-ii",
+        "number-of-islands",
+        "merge-strings-alternately"
+      ],
+      "Last 6 months": [
+        "meeting-rooms-ii",
+        "search-in-rotated-sorted-array",
+        "cheapest-flights-within-k-stops",
+        "longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit",
+        "merge-intervals",
+        "next-permutation",
+        "lru-cache",
+        "valid-parenthesis-string",
+        "merge-k-sorted-lists",
+        "two-sum",
+        "accounts-merge",
+        "maximum-subarray",
+        "4sum"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Uber",
+    "description": "All 20 problems that candidates reported from Uber in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Uber",
+      "asOf": "2026-12-20",
+      "reported": 20,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 75
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 40
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 35
+        },
+        {
+          "topic": "Matrix",
+          "share": 30
+        },
+        {
+          "topic": "Heap (Priority Queue)",
+          "share": 25
+        },
+        {
+          "topic": "Sorting",
+          "share": 25
+        },
+        {
+          "topic": "Union Find",
+          "share": 25
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 20
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "course-schedule-ii",
+        "first-unique-number",
+        "bus-routes",
+        "kth-largest-element-in-an-array"
+      ],
+      "Last 3 months": [
+        "the-earliest-moment-when-everyone-become-friends",
+        "minimum-operations-to-reduce-an-integer-to-0",
+        "word-search",
+        "number-of-islands"
+      ],
+      "Last 6 months": [
+        "number-of-islands-ii",
+        "find-the-safest-path-in-a-grid",
+        "alien-dictionary",
+        "maximize-sum-of-weights-after-edge-removals",
+        "minimum-edge-reversals-so-every-node-is-reachable",
+        "making-a-large-island",
+        "construct-quad-tree",
+        "my-calendar-i",
+        "find-median-from-data-stream",
+        "minimum-number-of-refueling-stops",
+        "the-skyline-problem",
+        "escape-the-spreading-fire"
+      ]
+    }
+  },
+  {
+    "title": "Asked at EPAM",
+    "description": "All 18 problems that candidates reported from EPAM in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "EPAM",
+      "asOf": "2026-12-20",
+      "reported": 18,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 56
+        },
+        {
+          "topic": "String",
+          "share": 44
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 33
+        },
+        {
+          "topic": "Hash Table",
+          "share": 28
+        },
+        {
+          "topic": "Sorting",
+          "share": 22
+        },
+        {
+          "topic": "Binary Search",
+          "share": 11
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 11
+        },
+        {
+          "topic": "Linked List",
+          "share": 11
+        }
+      ]
+    },
+    "sections": {
+      "Last 3 months": [
+        "valid-parentheses",
+        "linked-list-cycle",
+        "max-consecutive-ones-iii",
+        "find-missing-observations",
+        "move-zeroes",
+        "container-with-most-water",
+        "shortest-palindrome"
+      ],
+      "Last 6 months": [
+        "decode-ways",
+        "query-kth-smallest-trimmed-number",
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "group-anagrams",
+        "merge-sorted-array",
+        "longest-increasing-path-in-a-matrix",
+        "reverse-string",
+        "reverse-vowels-of-a-string",
+        "lru-cache",
+        "two-sum",
+        "valid-anagram"
+      ]
+    }
+  },
+  {
+    "title": "Asked at D. E. Shaw",
+    "description": "All 17 problems that candidates reported from D. E. Shaw in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "D. E. Shaw",
+      "asOf": "2026-12-20",
+      "reported": 17,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 59
+        },
+        {
+          "topic": "Greedy",
+          "share": 35
+        },
+        {
+          "topic": "String",
+          "share": 29
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 24
+        },
+        {
+          "topic": "Hash Table",
+          "share": 24
+        },
+        {
+          "topic": "Heap (Priority Queue)",
+          "share": 24
+        },
+        {
+          "topic": "Prefix Sum",
+          "share": 18
+        },
+        {
+          "topic": "Sliding Window",
+          "share": 18
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "split-array-largest-sum"
+      ],
+      "Last 3 months": [
+        "insert-delete-getrandom-o1",
+        "binary-tree-cameras"
+      ],
+      "Last 6 months": [
+        "removing-minimum-number-of-magic-beans",
+        "count-binary-substrings",
+        "count-vowel-substrings-of-a-string",
+        "asteroid-collision",
+        "sliding-window-maximum",
+        "longest-repeating-character-replacement",
+        "distinct-subsequences",
+        "create-maximum-number",
+        "furthest-building-you-can-reach",
+        "reorganize-string",
+        "shortest-path-in-a-grid-with-obstacles-elimination",
+        "max-consecutive-ones-iii",
+        "k-th-symbol-in-grammar",
+        "minimum-number-of-refueling-stops"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Visa",
+    "description": "All 17 problems that candidates reported from Visa in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Visa",
+      "asOf": "2026-12-20",
+      "reported": 17,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 65
+        },
+        {
+          "topic": "Hash Table",
+          "share": 35
+        },
+        {
+          "topic": "Stack",
+          "share": 29
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 24
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 24
+        },
+        {
+          "topic": "Graph",
+          "share": 24
+        },
+        {
+          "topic": "String",
+          "share": 24
+        },
+        {
+          "topic": "Greedy",
+          "share": 18
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "minimum-operations-to-make-array-palindromic"
+      ],
+      "Last 3 months": [
+        "count-subarrays-with-fixed-bounds",
+        "minimum-deletions-to-make-array-beautiful",
+        "exclusive-time-of-functions",
+        "minimum-cost-to-move-between-indices",
+        "minimum-length-of-string-after-operations",
+        "longest-increasing-path-in-a-matrix"
+      ],
+      "Last 6 months": [
+        "longest-substring-without-repeating-characters",
+        "merge-intervals",
+        "minimize-malware-spread-ii",
+        "course-schedule-ii",
+        "top-k-frequent-elements",
+        "longest-valid-parentheses",
+        "using-a-robot-to-print-the-lexicographically-smallest-string",
+        "number-of-perfect-pairs",
+        "minimize-malware-spread",
+        "asteroid-collision"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Yandex",
+    "description": "All 17 problems that candidates reported from Yandex in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Yandex",
+      "asOf": "2026-12-20",
+      "reported": 17,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 65
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 41
+        },
+        {
+          "topic": "Sliding Window",
+          "share": 35
+        },
+        {
+          "topic": "String",
+          "share": 29
+        },
+        {
+          "topic": "Hash Table",
+          "share": 24
+        },
+        {
+          "topic": "Binary Search",
+          "share": 18
+        },
+        {
+          "topic": "Sorting",
+          "share": 12
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "maximize-distance-to-closest-person",
+        "permutation-in-string"
+      ],
+      "Last 6 months": [
+        "valid-palindrome-ii",
+        "longest-subarray-of-1s-after-deleting-one-element",
+        "string-compression",
+        "longest-strictly-increasing-or-strictly-decreasing-subarray",
+        "summary-ranges",
+        "interval-list-intersections",
+        "longest-substring-without-repeating-characters",
+        "find-k-closest-elements",
+        "insert-delete-getrandom-o1",
+        "max-consecutive-ones-iii",
+        "search-in-rotated-sorted-array",
+        "symmetric-tree",
+        "squares-of-a-sorted-array",
+        "move-zeroes",
+        "longest-repeating-character-replacement"
+      ]
+    }
+  },
+  {
+    "title": "Asked at NVIDIA",
+    "description": "All 16 problems that candidates reported from NVIDIA in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "NVIDIA",
+      "asOf": "2026-12-20",
+      "reported": 16,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 56
+        },
+        {
+          "topic": "Hash Table",
+          "share": 31
+        },
+        {
+          "topic": "Linked List",
+          "share": 25
+        },
+        {
+          "topic": "String",
+          "share": 25
+        },
+        {
+          "topic": "Heap (Priority Queue)",
+          "share": 19
+        },
+        {
+          "topic": "Binary Search",
+          "share": 13
+        },
+        {
+          "topic": "Divide and Conquer",
+          "share": 13
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 13
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "number-of-islands"
+      ],
+      "Last 3 months": [
+        "lru-cache",
+        "decode-string",
+        "reverse-linked-list-ii",
+        "read-n-characters-given-read4-ii-call-multiple-times"
+      ],
+      "Last 6 months": [
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "group-anagrams",
+        "merge-k-sorted-lists",
+        "top-k-frequent-elements",
+        "restore-ip-addresses",
+        "linked-list-cycle",
+        "koko-eating-bananas",
+        "best-time-to-buy-and-sell-stock",
+        "longest-substring-without-repeating-characters",
+        "trapping-rain-water",
+        "sliding-window-maximum"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Accenture",
+    "description": "All 15 problems that candidates reported from Accenture in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Accenture",
+      "asOf": "2026-12-20",
+      "reported": 15,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 53
+        },
+        {
+          "topic": "Hash Table",
+          "share": 47
+        },
+        {
+          "topic": "Database",
+          "share": 20
+        },
+        {
+          "topic": "String",
+          "share": 20
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 20
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 13
+        },
+        {
+          "topic": "Sorting",
+          "share": 13
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "second-highest-salary"
+      ],
+      "Last 3 months": [
+        "trapping-rain-water",
+        "remove-duplicates-from-sorted-array",
+        "two-sum"
+      ],
+      "Last 6 months": [
+        "group-anagrams",
+        "lru-cache",
+        "contiguous-array",
+        "average-time-of-process-per-machine",
+        "longest-substring-without-repeating-characters",
+        "container-with-most-water",
+        "majority-element",
+        "reverse-integer",
+        "students-and-examinations",
+        "isomorphic-strings",
+        "best-time-to-buy-and-sell-stock"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Anduril",
+    "description": "All 15 problems that candidates reported from Anduril in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Anduril",
+      "asOf": "2026-12-20",
+      "reported": 15,
+      "patterns": [
+        {
+          "topic": "Breadth-First Search",
+          "share": 53
+        },
+        {
+          "topic": "Array",
+          "share": 47
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 40
+        },
+        {
+          "topic": "Graph",
+          "share": 27
+        },
+        {
+          "topic": "Matrix",
+          "share": 27
+        },
+        {
+          "topic": "Sorting",
+          "share": 27
+        },
+        {
+          "topic": "Topological Sort",
+          "share": 20
+        },
+        {
+          "topic": "Directed Acyclic Graph",
+          "share": 13
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "minimum-number-of-vertices-to-reach-all-nodes",
+        "number-of-distinct-islands"
+      ],
+      "Last 3 months": [
+        "number-of-islands",
+        "heaters",
+        "lru-cache",
+        "course-schedule-ii",
+        "shortest-path-in-binary-matrix",
+        "push-dominoes"
+      ],
+      "Last 6 months": [
+        "rotting-oranges",
+        "maximum-number-of-visible-points",
+        "queries-on-number-of-points-inside-a-circle",
+        "longest-cycle-in-a-graph",
+        "course-schedule",
+        "binary-tree-coloring-game",
+        "brace-expansion"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Capital One",
+    "description": "All 14 problems that candidates reported from Capital One in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Capital One",
+      "asOf": "2026-12-20",
+      "reported": 14,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 79
+        },
+        {
+          "topic": "Sorting",
+          "share": 29
+        },
+        {
+          "topic": "String",
+          "share": 29
+        },
+        {
+          "topic": "Hash Table",
+          "share": 21
+        },
+        {
+          "topic": "Simulation",
+          "share": 21
+        },
+        {
+          "topic": "Design",
+          "share": 14
+        },
+        {
+          "topic": "Enumeration",
+          "share": 14
+        },
+        {
+          "topic": "Ordered Set",
+          "share": 14
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "brightest-position-on-street"
+      ],
+      "Last 3 months": [
+        "count-almost-equal-pairs-ii",
+        "block-placement-queries",
+        "number-of-subarrays-that-match-a-pattern-i",
+        "simplify-path"
+      ],
+      "Last 6 months": [
+        "minimize-result-by-adding-parentheses-to-expression",
+        "simple-bank-system",
+        "count-positions-on-street-with-required-brightness",
+        "design-memory-allocator",
+        "alternating-groups-ii",
+        "rotting-oranges",
+        "employee-free-time",
+        "calculate-digit-sum-of-a-string",
+        "minimum-time-difference"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Adobe",
+    "description": "All 13 problems that candidates reported from Adobe in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Adobe",
+      "asOf": "2026-12-20",
+      "reported": 13,
+      "patterns": [
+        {
+          "topic": "Linked List",
+          "share": 38
+        },
+        {
+          "topic": "Array",
+          "share": 31
+        },
+        {
+          "topic": "Design",
+          "share": 31
+        },
+        {
+          "topic": "Doubly-Linked List",
+          "share": 31
+        },
+        {
+          "topic": "Hash Table",
+          "share": 23
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 23
+        },
+        {
+          "topic": "Binary Search",
+          "share": 15
+        },
+        {
+          "topic": "Sorting",
+          "share": 15
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "design-authentication-manager",
+        "find-peak-element"
+      ],
+      "Last 6 months": [
+        "count-subarrays-with-fixed-bounds",
+        "building-boxes",
+        "find-median-from-data-stream",
+        "lru-cache",
+        "lfu-cache",
+        "sort-colors",
+        "flatten-a-multilevel-doubly-linked-list",
+        "merge-two-sorted-lists",
+        "longest-palindromic-substring",
+        "second-highest-salary",
+        "maximize-distance-to-closest-person"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Roblox",
+    "description": "All 13 problems that candidates reported from Roblox in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Roblox",
+      "asOf": "2026-12-20",
+      "reported": 13,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 54
+        },
+        {
+          "topic": "Hash Table",
+          "share": 31
+        },
+        {
+          "topic": "Binary Search",
+          "share": 23
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 23
+        },
+        {
+          "topic": "Matrix",
+          "share": 23
+        },
+        {
+          "topic": "String",
+          "share": 23
+        },
+        {
+          "topic": "Binary Tree",
+          "share": 15
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 15
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "rotting-oranges"
+      ],
+      "Last 3 months": [
+        "candy-crush"
+      ],
+      "Last 6 months": [
+        "number-of-ways-to-wear-different-hats-to-each-other",
+        "diameter-of-binary-tree",
+        "block-placement-queries",
+        "simplify-path",
+        "closest-binary-search-tree-value",
+        "number-of-flowers-in-full-bloom",
+        "course-schedule-ii",
+        "logger-rate-limiter",
+        "design-memory-allocator",
+        "match-alphanumerical-pattern-in-matrix-i",
+        "rotate-string"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Atlassian",
+    "description": "All 12 problems that candidates reported from Atlassian in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Atlassian",
+      "asOf": "2026-12-20",
+      "reported": 12,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 50
+        },
+        {
+          "topic": "Hash Table",
+          "share": 42
+        },
+        {
+          "topic": "Sorting",
+          "share": 25
+        },
+        {
+          "topic": "String",
+          "share": 25
+        },
+        {
+          "topic": "Binary Lifting",
+          "share": 17
+        },
+        {
+          "topic": "Binary Tree",
+          "share": 17
+        },
+        {
+          "topic": "Data Stream",
+          "share": 17
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 17
+        }
+      ]
+    },
+    "sections": {
+      "Last 3 months": [
+        "lowest-common-ancestor-of-a-binary-tree-iv",
+        "lowest-common-ancestor-of-a-binary-tree",
+        "stock-price-fluctuation",
+        "guess-the-word",
+        "shortest-distance-from-all-buildings",
+        "merge-intervals",
+        "logger-rate-limiter",
+        "meeting-rooms-ii"
+      ],
+      "Last 6 months": [
+        "minimum-difficulty-of-a-job-schedule",
+        "maximum-xor-product",
+        "alphabet-board-path",
+        "rank-teams-by-votes"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Pinterest",
+    "description": "All 12 problems that candidates reported from Pinterest in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Pinterest",
+      "asOf": "2026-12-20",
+      "reported": 12,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 58
+        },
+        {
+          "topic": "String",
+          "share": 50
+        },
+        {
+          "topic": "Backtracking",
+          "share": 33
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 33
+        },
+        {
+          "topic": "Hash Table",
+          "share": 25
+        },
+        {
+          "topic": "Binary Search",
+          "share": 17
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 17
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 17
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "shortest-way-to-form-string"
+      ],
+      "Last 3 months": [
+        "coin-change",
+        "bus-routes",
+        "optimal-account-balancing",
+        "reconstruct-itinerary"
+      ],
+      "Last 6 months": [
+        "expression-add-operators",
+        "split-array-largest-sum",
+        "target-sum",
+        "sparse-matrix-multiplication",
+        "letter-combinations-of-a-phone-number",
+        "design-search-autocomplete-system",
+        "multiply-strings"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Snowflake",
+    "description": "All 12 problems that candidates reported from Snowflake in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Snowflake",
+      "asOf": "2026-12-20",
+      "reported": 12,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 42
+        },
+        {
+          "topic": "Hash Table",
+          "share": 42
+        },
+        {
+          "topic": "String",
+          "share": 42
+        },
+        {
+          "topic": "Two Pointers",
+          "share": 33
+        },
+        {
+          "topic": "Design",
+          "share": 25
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 17
+        },
+        {
+          "topic": "Sorting",
+          "share": 17
+        },
+        {
+          "topic": "Stack",
+          "share": 17
+        }
+      ]
+    },
+    "sections": {
+      "Last 3 months": [
+        "minimum-window-substring",
+        "count-vowel-substrings-of-a-string",
+        "parallel-courses-iii"
+      ],
+      "Last 6 months": [
+        "design-in-memory-file-system",
+        "min-stack",
+        "time-based-key-value-store",
+        "shortest-distance-to-a-character",
+        "sort-colors",
+        "boundary-of-binary-tree",
+        "happy-number",
+        "trapping-rain-water",
+        "calculate-amount-paid-in-taxes"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Flipkart",
+    "description": "All 10 problems that candidates reported from Flipkart in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Flipkart",
+      "asOf": "2026-12-20",
+      "reported": 10,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 80
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 30
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 30
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 30
+        },
+        {
+          "topic": "Graph",
+          "share": 20
+        },
+        {
+          "topic": "Greedy",
+          "share": 20
+        },
+        {
+          "topic": "Monotonic Stack",
+          "share": 20
+        },
+        {
+          "topic": "Stack",
+          "share": 20
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "container-with-most-water"
+      ],
+      "Last 6 months": [
+        "contain-virus",
+        "next-greater-element-i",
+        "daily-temperatures",
+        "binary-tree-zigzag-level-order-traversal",
+        "minimum-number-of-days-to-make-m-bouquets",
+        "jump-game-ii",
+        "loud-and-rich",
+        "cheapest-flights-within-k-stops",
+        "best-time-to-buy-and-sell-stock"
+      ]
+    }
+  },
+  {
+    "title": "Asked at PhonePe",
+    "description": "All 10 problems that candidates reported from PhonePe in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "PhonePe",
+      "asOf": "2026-12-20",
+      "reported": 10,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 80
+        },
+        {
+          "topic": "Depth-First Search",
+          "share": 40
+        },
+        {
+          "topic": "Graph",
+          "share": 40
+        },
+        {
+          "topic": "Breadth-First Search",
+          "share": 20
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 20
+        },
+        {
+          "topic": "Heap (Priority Queue)",
+          "share": 20
+        },
+        {
+          "topic": "Math",
+          "share": 20
+        },
+        {
+          "topic": "Monotonic Queue",
+          "share": 20
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "minimum-number-of-days-to-make-m-bouquets"
+      ],
+      "Last 6 months": [
+        "most-stones-removed-with-same-row-or-column",
+        "count-subarrays-with-fixed-bounds",
+        "detonate-the-maximum-bombs",
+        "serialize-and-deserialize-binary-tree",
+        "make-lexicographically-smallest-array-by-swapping-elements",
+        "predict-the-winner",
+        "longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit",
+        "minimum-cost-to-reach-destination-in-time",
+        "reconstruct-itinerary"
+      ]
+    }
+  },
+  {
+    "title": "Asked at Walmart",
+    "description": "All 10 problems that candidates reported from Walmart in the six months before December 20, 2026. The latest and most frequent come first.",
+    "recent": {
+      "company": "Walmart",
+      "asOf": "2026-12-20",
+      "reported": 10,
+      "patterns": [
+        {
+          "topic": "Array",
+          "share": 80
+        },
+        {
+          "topic": "Hash Table",
+          "share": 50
+        },
+        {
+          "topic": "Sorting",
+          "share": 50
+        },
+        {
+          "topic": "String",
+          "share": 30
+        },
+        {
+          "topic": "Counting",
+          "share": 20
+        },
+        {
+          "topic": "Dynamic Programming",
+          "share": 20
+        },
+        {
+          "topic": "Heap (Priority Queue)",
+          "share": 20
+        }
+      ]
+    },
+    "sections": {
+      "Last 30 days": [
+        "delete-and-earn",
+        "top-k-frequent-elements"
+      ],
+      "Last 3 months": [
+        "sliding-window-maximum"
+      ],
+      "Last 6 months": [
+        "minimum-absolute-difference",
+        "merge-intervals",
+        "group-anagrams",
+        "course-schedule-ii",
+        "valid-parentheses",
+        "word-break",
+        "least-number-of-unique-integers-after-k-removals"
+      ]
+    }
+  }
+]
