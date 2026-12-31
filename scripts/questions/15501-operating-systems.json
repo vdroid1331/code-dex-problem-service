@@ -1,0 +1,664 @@
+{
+  "questions": [
+    {
+      "title": "The Average Wait, First Come First Served",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Scheduling"
+      ],
+      "description": "Three processes arrive at the same time, in this order. They run for 24 ms, 3 ms and 3 ms. The CPU takes them **first come, first served**.\n\nWhat is the average waiting time?",
+      "question": {
+        "type": "number",
+        "answer": 17,
+        "tolerance": 0.01,
+        "unit": "ms"
+      },
+      "editorial": "The first one waits 0 ms, the second 24 ms and the third 27 ms: `(0 + 24 + 27) / 3 = 17`. If the short ones went first, it would only be 3 ms. That a long process holds up all the short ones behind it is called the convoy effect."
+    },
+    {
+      "title": "The Average Wait, Shortest First",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Scheduling"
+      ],
+      "description": "Four processes arrive at the same time. They run for 6, 8, 7 and 3 ms. The CPU always takes the **shortest** one next.\n\nWhat is the average waiting time?",
+      "question": {
+        "type": "number",
+        "answer": 7,
+        "tolerance": 0.01,
+        "unit": "ms"
+      },
+      "editorial": "The order is 3, 6, 7, 8. They wait 0, 3, 9 and 16 ms, together 28 ms, so 7 ms on average. No other order has a lower average, because each long process that goes first makes more others wait."
+    },
+    {
+      "title": "Taking Turns",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Scheduling"
+      ],
+      "description": "Three processes arrive at the same time, in the order A, B, C. A needs 5 ms, B 3 ms and C 1 ms. The CPU uses **round robin** with a time slice of 2 ms, and switching takes no time.\n\nWhen does A finish?",
+      "question": {
+        "type": "number",
+        "answer": 9,
+        "tolerance": 0.01,
+        "unit": "ms"
+      },
+      "editorial": "The CPU runs A (0–2), B (2–4), C (4–5), A (5–7), B (7–8) and A (8–9). C needs only half of its slice, so the next one starts at once."
+    },
+    {
+      "title": "Shortest Remaining Time",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Scheduling"
+      ],
+      "description": "The CPU always runs the process with the **shortest remaining time**, and takes the CPU away when a shorter one arrives.\n\n| Process | Arrives at | Needs |\n|---|---|---|\n| A | 0 ms | 8 ms |\n| B | 1 ms | 4 ms |\n| C | 2 ms | 9 ms |\n| D | 3 ms | 5 ms |\n\nWhat is the average waiting time?",
+      "question": {
+        "type": "number",
+        "answer": 6.5,
+        "tolerance": 0.01,
+        "unit": "ms"
+      },
+      "editorial": "The order is A (0–1), B (1–5), D (5–10), A (10–17), C (17–26). Waiting is the finish, minus the arrival, minus the work: A 17 − 0 − 8 = 9, B 5 − 1 − 4 = 0, C 26 − 2 − 9 = 15, D 10 − 3 − 5 = 2. Together 26 ms, so 6.5 ms on average."
+    },
+    {
+      "title": "A Very Large Time Slice",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Scheduling"
+      ],
+      "description": "What does round robin become when the time slice is longer than every process needs?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "First come, first served",
+            "isRight": true
+          },
+          {
+            "text": "Shortest job first",
+            "isRight": false
+          },
+          {
+            "text": "Priority scheduling",
+            "isRight": false
+          },
+          {
+            "text": "Nothing changes",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Every process finishes within its first slice, so nobody is ever interrupted and they simply run in the order they came. With a very small slice, on the other hand, the CPU spends much of its time on switching."
+    },
+    {
+      "title": "Waiting Forever",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Scheduling"
+      ],
+      "description": "With priorities, a process with a low priority may never run, because more important ones keep arriving. What helps against that?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Raising the priority of a process the longer it waits",
+            "isRight": true
+          },
+          {
+            "text": "A longer time slice",
+            "isRight": false
+          },
+          {
+            "text": "Giving new processes the highest priority",
+            "isRight": false
+          },
+          {
+            "text": "Running all processes in kernel mode",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "This is called aging. Sooner or later the process that waits has the highest priority of all, so it has to get its turn."
+    },
+    {
+      "title": "Page Faults With FIFO",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "A process uses its pages in this order:\n\n`7 0 1 2 0 3 0 4 2 3`\n\nIt has **3** frames, empty at the start. When they are full, the page that has been there **longest** has to go (FIFO). How many page faults are there?",
+      "question": {
+        "type": "number",
+        "answer": 9,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "Only one of the ten finds its page in memory: the second `0`. After `7 0 1`, page 2 replaces 7, `0` is a hit, 3 replaces 0, `0` replaces 1, 4 replaces 2, 2 replaces 3, and 3 replaces 0."
+    },
+    {
+      "title": "Page Faults With LRU",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "A process uses its pages in this order:\n\n`7 0 1 2 0 3 0 4 2 3`\n\nIt has **3** frames, empty at the start. When they are full, the page that hasn't been used for the **longest** time has to go (LRU). How many page faults are there?",
+      "question": {
+        "type": "number",
+        "answer": 8,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "The two later uses of `0` are hits, because each use makes a page new again. All other eight are faults: 7, 0, 1, 2 (replaces 7), 3 (replaces 1), 4 (replaces 2), 2 (replaces 3), 3 (replaces 0)."
+    },
+    {
+      "title": "More Memory, More Faults",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "A process gets **more** frames, and has **more** page faults than before. With which rule for replacing pages can that happen?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "FIFO: the page that has been there longest goes",
+            "isRight": true
+          },
+          {
+            "text": "LRU: the page that wasn't used for the longest time goes",
+            "isRight": false
+          },
+          {
+            "text": "Optimal: the page that is needed last goes",
+            "isRight": false
+          },
+          {
+            "text": "With none of them",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "This is Belady's anomaly. With LRU and the optimal rule, the pages in 3 frames are always among the pages in 4 frames, so more frames can't hurt. FIFO doesn't have this property. An example is `1 2 3 4 1 2 5 1 2 3 4 5`: 9 faults with 3 frames, but 10 with 4."
+    },
+    {
+      "title": "Which Page Is It On",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "Pages have a size of 4 KB, which is 4,096 bytes. On which page is the address **20,000**? The first page has the number 0.",
+      "question": {
+        "type": "number",
+        "answer": 4,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "20,000 / 4,096 = 4.88…, so it is on page 4, at the offset 20,000 − 4 · 4,096 = 3,616."
+    },
+    {
+      "title": "The Physical Address",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "Pages and frames have a size of 1,024 bytes. The page table says:\n\n| Page | Frame |\n|---|---|\n| 0 | 5 |\n| 1 | 2 |\n| 2 | 7 |\n| 3 | 0 |\n\nWhich physical address belongs to the logical address **2,100**?",
+      "question": {
+        "type": "number",
+        "answer": 7220,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "2,100 = 2 · 1,024 + 52: page 2, offset 52. Page 2 is in frame 7, so the physical address is 7 · 1,024 + 52 = 7,220. The offset never changes."
+    },
+    {
+      "title": "With a TLB",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "A look into the TLB takes 10 ns, and one access to memory 100 ns. The page table is in memory, with a single level. The TLB knows the page in **90 %** of all cases.\n\nHow long does reading one value take on average?",
+      "question": {
+        "type": "number",
+        "answer": 120,
+        "tolerance": 0.01,
+        "unit": "ns"
+      },
+      "editorial": "With a hit: 10 + 100 = 110 ns. With a miss, the page table has to be read first: 10 + 100 + 100 = 210 ns. On average `0.9 · 110 + 0.1 · 210 = 120` ns."
+    },
+    {
+      "title": "The Hole That Is Left",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "There is enough free memory in total for a new process, but it is split into many small pieces, and none of them is large enough. What is this called?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "External fragmentation",
+            "isRight": true
+          },
+          {
+            "text": "Internal fragmentation",
+            "isRight": false
+          },
+          {
+            "text": "Thrashing",
+            "isRight": false
+          },
+          {
+            "text": "A memory leak",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "External: the holes are between the blocks. Internal fragmentation is the unused rest inside a block, for example when a process needs 1 KB and gets a page of 4 KB. With pages there is no external fragmentation, since any free frame will do."
+    },
+    {
+      "title": "Lost Inside the Page",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "Pages have a size of 4 KB. A process needs 10 KB. How much memory does it get, but not use?",
+      "question": {
+        "type": "number",
+        "answer": 2,
+        "tolerance": 0.0,
+        "unit": "KB"
+      },
+      "editorial": "It gets 3 pages, so 12 KB, and uses 10 KB of them. The other 2 KB are internal fragmentation."
+    },
+    {
+      "title": "How Many Processes",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Processes"
+      ],
+      "description": "```c\nint main(void) {\n    fork();\n    fork();\n    fork();\n    printf(\"Hi\\n\");\n}\n```\n\nHow often is `Hi` printed? Every `fork` works.",
+      "question": {
+        "type": "number",
+        "answer": 8,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "Each `fork` turns one process into two, and both go on after it. So there are 2, then 4, then 8 processes, and each of them prints once."
+    },
+    {
+      "title": "The Child That Finished",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Processes"
+      ],
+      "description": "A child process has ended, but its parent hasn't called `wait` yet. What is the child now?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A zombie",
+            "isRight": true
+          },
+          {
+            "text": "An orphan",
+            "isRight": false
+          },
+          {
+            "text": "A daemon",
+            "isRight": false
+          },
+          {
+            "text": "It is gone, there is nothing left of it",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Its memory is free, but its entry in the process table stays, because the parent may still ask how it ended. An orphan is the opposite case: the parent ended first, and another process adopts the child."
+    },
+    {
+      "title": "What Threads Share",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Processes"
+      ],
+      "description": "Which of these do two threads of the same process **not** share?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The stack",
+            "isRight": true
+          },
+          {
+            "text": "The heap",
+            "isRight": false
+          },
+          {
+            "text": "Global variables",
+            "isRight": false
+          },
+          {
+            "text": "Open files",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Each thread has its own stack, registers and program counter, since each is at another place in the code. All the rest belongs to the process. That is why threads need locks for shared data."
+    },
+    {
+      "title": "From Running to Blocked",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Processes"
+      ],
+      "description": "Which of these moves a process from *running* to *blocked*?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "It reads from a file, and the data isn't there yet",
+            "isRight": true
+          },
+          {
+            "text": "Its time slice is over",
+            "isRight": false
+          },
+          {
+            "text": "A process with a higher priority arrives",
+            "isRight": false
+          },
+          {
+            "text": "It is created",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Blocked means it couldn't go on even if it got the CPU. After the end of a time slice it could go on at once, so it is *ready*."
+    },
+    {
+      "title": "Is There a Deadlock",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Deadlocks"
+      ],
+      "description": "A system has **12** tapes of the same kind. Three processes have said how many they need at most:\n\n| Process | Needs at most | Has now |\n|---|---|---|\n| A | 10 | 5 |\n| B | 4 | 2 |\n| C | 9 | 2 |\n\nIn which order can all of them finish for sure?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "B, A, C",
+            "isRight": true
+          },
+          {
+            "text": "A, B, C",
+            "isRight": false
+          },
+          {
+            "text": "C, B, A",
+            "isRight": false
+          },
+          {
+            "text": "B, C, A",
+            "isRight": false
+          },
+          {
+            "text": "There is no such order",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "12 − 9 = 3 are free. Only B can be served with 3, as it needs 2 more. When it is done, 3 + 2 = 5 are free, just enough for A, which needs 5 more. Then 10 are free, and C needs 7 more. This is what the banker's algorithm checks before it gives anything away: a state with such an order is called safe."
+    },
+    {
+      "title": "Tapes for Everyone",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Deadlocks"
+      ],
+      "description": "Several processes share **6** resources of the same kind. Each process needs at most **2** of them, and takes them one at a time. What is the largest number of processes for which a deadlock is impossible?",
+      "question": {
+        "type": "number",
+        "answer": 5,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "The worst case is that every process holds one and waits for its second. With 5 processes, 5 are taken, so one is still free, and somebody can finish. With 6 processes, all 6 could be taken, and everybody waits."
+    },
+    {
+      "title": "Always in the Same Order",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Deadlocks"
+      ],
+      "description": "Every thread takes the locks it needs in the same order: always A before B. Which condition of a deadlock can no longer happen?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Circular wait",
+            "isRight": true
+          },
+          {
+            "text": "Mutual exclusion",
+            "isRight": false
+          },
+          {
+            "text": "Hold and wait",
+            "isRight": false
+          },
+          {
+            "text": "No preemption",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "For a circle, somebody would have to hold B and wait for A. The other three are still there, but a deadlock needs all four. This is the usual way in practice, because it costs nothing."
+    },
+    {
+      "title": "The Value of the Semaphore",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Synchronization"
+      ],
+      "description": "A counting semaphore starts at **7**. Then there are 20 `wait` (also called P) and 15 `signal` (also called V) operations, and all of them have finished. What is its value now?",
+      "question": {
+        "type": "number",
+        "answer": 2,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "`wait` takes one away and `signal` adds one: 7 − 20 + 15 = 2."
+    },
+    {
+      "title": "Who May Open the Lock",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Synchronization"
+      ],
+      "description": "What is the difference between a mutex and a semaphore that starts at 1?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Only the thread that locked a mutex may unlock it, but any thread can signal a semaphore",
+            "isRight": true
+          },
+          {
+            "text": "A mutex works between threads, and a semaphore only between processes",
+            "isRight": false
+          },
+          {
+            "text": "A semaphore can't be used for mutual exclusion",
+            "isRight": false
+          },
+          {
+            "text": "A mutex can let several threads in at once",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A mutex has an owner. That is why a semaphore is the right one when a thread tells another that something has happened, and a mutex is the right one for protecting data."
+    },
+    {
+      "title": "One Added Twice",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Synchronization"
+      ],
+      "description": "```c\nint count = 0;           // shared\n\nvoid *work(void *arg) {\n    for (int i = 0; i < 1000; i++)\n        count++;         // no lock\n    return NULL;\n}\n```\n\nTwo threads run `work` at the same time, and then the program prints `count`. What is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "It is often less than 2000, because increments can get lost",
+            "isRight": true
+          },
+          {
+            "text": "It is always 2000, because `count++` is a single statement",
+            "isRight": false
+          },
+          {
+            "text": "It can be more than 2000",
+            "isRight": false
+          },
+          {
+            "text": "It is always 1000",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`count++` reads, adds and writes. If both threads read the same number, they also write the same number, and one increment is lost. Strictly speaking, C doesn't promise anything at all here: it is a data race. A lock or an atomic counter fixes it."
+    },
+    {
+      "title": "The Disk Arm",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Files and Disks"
+      ],
+      "description": "The arm of a disk is at track **50**. These tracks are asked for, in this order: 82, 170, 43, 140, 24, 16, 190.\n\nThe disk serves them **first come, first served**. Over how many tracks does the arm move in total?",
+      "question": {
+        "type": "number",
+        "answer": 642,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "32 + 88 + 127 + 97 + 116 + 8 + 174 = 642. If it always went to the nearest track next, it would only be 208."
+    },
+    {
+      "title": "The Nearest Track First",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Files and Disks"
+      ],
+      "description": "The arm of a disk is at track **50**. These tracks are asked for: 82, 170, 43, 140, 24, 16, 190.\n\nThe disk always goes to the track that is **nearest** next. Over how many tracks does the arm move in total?",
+      "question": {
+        "type": "number",
+        "answer": 208,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "The order is 43, 24, 16, 82, 140, 170, 190: 7 + 19 + 8 + 66 + 58 + 30 + 20 = 208. It is quick, but tracks far away may wait forever if new ones near the arm keep coming."
+    },
+    {
+      "title": "Two Names for a File",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Files and Disks"
+      ],
+      "description": "A file has the name `a`. You run `ln a b`, which makes a **hard link**, and then delete `a`. What happens when you read `b`?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "You get the content as before",
+            "isRight": true
+          },
+          {
+            "text": "You get an error, because `a` is gone",
+            "isRight": false
+          },
+          {
+            "text": "You get an empty file",
+            "isRight": false
+          },
+          {
+            "text": "`a` comes back",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Both names point to the same inode, and the data is only deleted when no name is left. A symbolic link (`ln -s a b`) only stores the path `a`, so that one would lead nowhere now."
+    },
+    {
+      "title": "Memory of the Cache",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems",
+        "Memory"
+      ],
+      "description": "The cache answers in 2 ns, and the memory in 100 ns. After a miss, the time for the look into the cache is lost, and comes on top. The average is **7 ns**. How many percent of the accesses are hits?",
+      "question": {
+        "type": "number",
+        "answer": 95,
+        "tolerance": 0.01,
+        "unit": "%"
+      },
+      "editorial": "With the share of misses m, the average is 2 + 100 · m = 7, so m = 0.05. That means 95 % are hits. Even a small share of misses costs a lot."
+    }
+  ]
+}

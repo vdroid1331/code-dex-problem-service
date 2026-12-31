@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 26 [questions](#questions) in `scripts/questions`, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), and 22 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 923 [questions](#questions) in `scripts/questions`, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), and 31 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. A token is only valid for 15 minutes, and checking all takes longer, so check them in parts: `npm run seed:check -- 1/5`, and so on. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -61,7 +61,33 @@ A problem has a `kind`: `code`, `choice` or `written`. The last two have a `ques
 
 Questions are never the problem of the day and not in contests or practice interviews, and don't count as solved problems in a profile.
 
-`scripts/questions` has the ones that `seed` adds, as JSON. The admin panel takes the same format:
+### Other numbers for everyone
+
+With a `generator` in its `question`, a problem is made by a program in `src/generators`. The name of the generator, the user and the day are the seed, so everyone has numbers of their own, which stay the same until midnight (IST). Nothing about them is saved: the same seed always gives the same question. What is in the database is an example, which only the admin panel shows. Guests share the same numbers.
+
+`question.day` tells the browser that a question is like this. It sends the day back with the answer, so somebody who starts before midnight can still finish. The submission service keeps the day with the answer, and asks for the question of that day when it is looked at later. A timed test uses the day it began.
+
+A generator gets the random numbers `r`, and returns the text, the right answer, wrong ones, the explanation, and a function that proves the answer in another way. For a number, `number` takes the answer and its unit instead of options:
+
+    q('Two Dice', 'easy', PROB, r => {
+        const target = r.int(4, 10);
+        …
+        return options(text, right, wrong, why, () => countAllCases(target) === hits);
+    })
+
+The tests make 300 of each, and find every answer in a second way, for example by counting all cases. A wrong formula doesn't pass, nor does a question with the same option twice.
+
+### Charts
+
+A code block with the language `chart` is drawn as a chart, of the type `bar`, `line` or `pie`:
+
+    ```chart
+    { "type": "bar", "title": "Visitors, in thousands", "unit": "", "labels": ["2024", "2025"], "series": [{ "name": "Visitors", "values": [30, 45] }] }
+    ```
+
+### Questions that come with CodeDex
+
+`scripts/questions` has the ones that `seed` adds, as JSON, and the generated ones. [LICENSES.md](scripts/questions/LICENSES.md) says which files come from other projects. The admin panel takes the same format:
 
     { "questions": [{ "title": "Hosts in a subnet", "difficulty": "easy", "tags": ["Networks"], "description": "…",
       "question": { "type": "number", "answer": 62 }, "editorial": "…" }] }
@@ -137,7 +163,7 @@ and a `pagination` object with `page`, `limit`, `total` and `totalPages`. `limit
 
 These narrow the list, and can be combined:
 
-- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001, and problems from the admin panel at 20001. In a contest it isn't shown
+- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), and problems from the admin panel at 20001. In a contest it isn't shown
 - `difficulty`: `easy`, `medium` or `hard`
 - `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each, with `kind` only of one kind
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`

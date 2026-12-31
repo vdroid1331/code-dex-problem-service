@@ -2,9 +2,10 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { answerSchema, checkedAnswersSchema, DEFAULT_SETTINGS, importQuestionsSchema, pickedQuestionsSchema } = require('codedex-shared/contracts');
+const { answerSchema, checkedAnswersSchema, DEFAULT_SETTINGS, importQuestionsSchema, pickedQuestionsSchema, toDay } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
+const { generate } = require('../generators');
 const { Problem, ProblemVersion, TestSet } = require('../models');
 const { DailyProblemRepository, ProblemListRepository, ProblemRepository, ProblemVersionRepository } = require('../repositories');
 const { AdminProblemService, ProblemListService, ProblemService, QuestionService } = require('.');
@@ -106,6 +107,27 @@ test('questions without code', { skip: !url && 'set TEST_DB_URL' }, async t => {
         assert.deepStrictEqual(review, { explanation: 'It says so', rightIds: [right] });
         const { _id: code } = await Problem.create({ title: 'Code', description: 'x', status: 'published' });
         await assert.rejects(service.show({ userId: 'ann', ids: [String(code)] }), { statusCode: 400 });
+    });
+
+    await t.test('a question with a generator has other numbers for each user and day, and is checked with these', async () => {
+        const generated = { title: 'Two Dice', difficulty: 'easy', ...generate('two-dice', ''), editorial: 'The example' };
+        await add([generated]);
+        const id = await idOf('Two Dice');
+        const [today, yesterday] = [toDay(), toDay(Date.now() - 24 * 60 * 60 * 1000)];
+        const seen = await problems.getProblem('two-dice', { id: 'ann' });
+        assert.strictEqual(seen.question.day, today);
+        assert.doesNotMatch(JSON.stringify(seen), /isRight|tolerance|The example/);
+        const show = async (userId, day) => (await service.show({ userId, ids: [id], hasReview: true, day }))[0];
+        const mine = await show('ann');
+        assert.deepStrictEqual([mine.description, mine.question], [seen.description, seen.question]);
+        const others = await Promise.all(Array.from({ length: 8 }, (_, i) => show(`user-${i}`)));
+        assert.ok(new Set(others.map(({ description, question }) => JSON.stringify([description, question]))).size > 3);
+
+        const toAnswer = ({ review }) => review.number ? { type: 'number', value: review.number.answer } : { type: 'options', ids: review.rightIds };
+        const isRight = async (userId, answer, day) => (await service.check({ userId, answers: [{ problemId: id, answer }], day }))[0].isRight;
+        for(const day of [today, yesterday]) assert.strictEqual(await isRight('ann', toAnswer(await show('ann', day)), day), true);
+        // Admins see the example, not numbers of their own
+        assert.strictEqual((await admin.get(ADMIN, id)).content.description.trim(), generated.description.trim());
     });
 
     await t.test('timed tests prefer new questions, and only take those that can be marked', async () => {

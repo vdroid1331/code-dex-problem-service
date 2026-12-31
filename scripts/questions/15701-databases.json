@@ -1,0 +1,712 @@
+{
+  "questions": [
+    {
+      "title": "The Smallest Key",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Keys"
+      ],
+      "description": "The table `enrolment(student, course, year, grade)` has one row for each student, course and year. Which columns form a candidate key?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "student, course, year",
+            "isRight": true
+          },
+          {
+            "text": "student, course",
+            "isRight": false
+          },
+          {
+            "text": "student, course, year, grade",
+            "isRight": false
+          },
+          {
+            "text": "student",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A candidate key has to be unique, and no column may be left out. Without the year, somebody who takes a course again has two rows. With the grade, it would still be unique, but no longer the smallest."
+    },
+    {
+      "title": "How Many Super Keys",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Keys"
+      ],
+      "description": "A table has the columns A, B, C and D, and its only candidate key is **A**. How many super keys does it have?",
+      "question": {
+        "type": "number",
+        "answer": 8,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "Each set of columns that contains A is a super key. B, C and D can each be in or out: 2^3 = 8."
+    },
+    {
+      "title": "Find the Key",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Keys"
+      ],
+      "description": "A table R(A, B, C, D, E) has these dependencies:\n\n- A → B\n- B → C\n- C, D → E\n\nWhat is its candidate key?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A, D",
+            "isRight": true
+          },
+          {
+            "text": "A",
+            "isRight": false
+          },
+          {
+            "text": "C, D",
+            "isRight": false
+          },
+          {
+            "text": "A, B, D",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Nothing on the right side gives A or D, so both must be in every key. And they are enough: A gives B, B gives C, and C with D gives E. As A already gives B, it isn't needed."
+    },
+    {
+      "title": "Which Normal Form Is Broken",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Normal Forms"
+      ],
+      "description": "`order_line(order_id, product_id, amount, product_name)` has the key (order_id, product_id). The name only depends on the product. Which is the first normal form that this breaks?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Second normal form",
+            "isRight": true
+          },
+          {
+            "text": "First normal form",
+            "isRight": false
+          },
+          {
+            "text": "Third normal form",
+            "isRight": false
+          },
+          {
+            "text": "Boyce-Codd normal form",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`product_name` depends on only a part of the key. That is a partial dependency, and the second normal form forbids it. The name belongs in a table of products."
+    },
+    {
+      "title": "By Way of Another Column",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Normal Forms"
+      ],
+      "description": "`employee(id, name, department_id, department_city)` has the key `id`. The city depends on the department. Which normal form does this break, while it keeps the second?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Third normal form",
+            "isRight": true
+          },
+          {
+            "text": "First normal form",
+            "isRight": false
+          },
+          {
+            "text": "Second normal form",
+            "isRight": false
+          },
+          {
+            "text": "None, it is fine",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`id → department_id → department_city` is a transitive dependency. If a department moves, many rows have to change, and one that is forgotten makes the data contradict itself."
+    },
+    {
+      "title": "A List in One Field",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Normal Forms"
+      ],
+      "description": "A table has a column `phones` with values such as `\"0123, 0456\"`. Which normal form does this break?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "First normal form",
+            "isRight": true
+          },
+          {
+            "text": "Second normal form",
+            "isRight": false
+          },
+          {
+            "text": "Third normal form",
+            "isRight": false
+          },
+          {
+            "text": "None, text can hold anything",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Each field should hold a single value. With a list you can't search well, can't set an index for one number, and can't delete one without editing text. The numbers belong in a table of their own."
+    },
+    {
+      "title": "Can Both Be True",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Normal Forms"
+      ],
+      "description": "Which table is in third normal form, but **not** in Boyce-Codd normal form?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "R(A, B, C) with the key (A, B), and the dependencies A, B → C and C → B",
+            "isRight": true
+          },
+          {
+            "text": "R(A, B, C) with the key A, and the dependencies A → B and B → C",
+            "isRight": false
+          },
+          {
+            "text": "R(A, B, C) with the key (A, B), and the dependency B → C",
+            "isRight": false
+          },
+          {
+            "text": "R(A, B, C) with the key A, and the dependencies A → B and A → C",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "In C → B, the left side is no super key, so BCNF is broken. The third normal form allows it, as B is part of a key. The second table breaks 3NF, the third breaks 2NF, and the last one is in BCNF."
+    },
+    {
+      "title": "The Money Is Gone",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Transactions"
+      ],
+      "description": "A transfer takes money from one account, and then the server crashes before it adds it to the other. After the restart, the first account has its money again. Which property of transactions is this?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Atomicity",
+            "isRight": true
+          },
+          {
+            "text": "Consistency",
+            "isRight": false
+          },
+          {
+            "text": "Isolation",
+            "isRight": false
+          },
+          {
+            "text": "Durability",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "All or nothing: half a transfer is undone. Durability is the opposite promise, that a transaction which was committed is still there after the crash."
+    },
+    {
+      "title": "Read Before the Commit",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Transactions"
+      ],
+      "description": "Transaction A changes a row. Transaction B reads the new value. Then A is rolled back. What did B do?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A dirty read",
+            "isRight": true
+          },
+          {
+            "text": "A phantom read",
+            "isRight": false
+          },
+          {
+            "text": "A non-repeatable read",
+            "isRight": false
+          },
+          {
+            "text": "A lost update",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "B has a value that officially never existed. The level *read committed*, which is the default of PostgreSQL, already prevents this."
+    },
+    {
+      "title": "Rows Out of Nowhere",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Transactions"
+      ],
+      "description": "A transaction counts all orders over 100 €, and later counts them again. In between, another transaction inserted such an order and committed it, so the count is now higher. What is this called?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A phantom read",
+            "isRight": true
+          },
+          {
+            "text": "A dirty read",
+            "isRight": false
+          },
+          {
+            "text": "A lost update",
+            "isRight": false
+          },
+          {
+            "text": "A deadlock",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "New **rows** appear that fit the condition. If the same row had another value the second time, it would be a non-repeatable read. By the SQL standard, only *serializable* rules phantoms out."
+    },
+    {
+      "title": "Two Doctors on Call",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Transactions"
+      ],
+      "description": "At least one doctor has to be on call. Two are. Both ask for leave at the same moment: each transaction sees two doctors on call, and takes its own one off. With snapshot isolation, both commit, and nobody is on call. What is this called?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Write skew",
+            "isRight": true
+          },
+          {
+            "text": "A dirty read",
+            "isRight": false
+          },
+          {
+            "text": "A lost update",
+            "isRight": false
+          },
+          {
+            "text": "A phantom read",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Both read the same data, but write **different** rows, so the database sees no conflict. Lost updates write to the same row. *Serializable* prevents it, or locking the rows that were read with `SELECT … FOR UPDATE`."
+    },
+    {
+      "title": "Can They Be Swapped",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Transactions"
+      ],
+      "description": "Two operations of different transactions on the same row follow each other. In which case can they be swapped without changing anything?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Both are reads",
+            "isRight": true
+          },
+          {
+            "text": "The first reads, the second writes",
+            "isRight": false
+          },
+          {
+            "text": "The first writes, the second reads",
+            "isRight": false
+          },
+          {
+            "text": "Both are writes",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Two reads don't disturb each other. All other pairs are in conflict. If a schedule can be sorted into one transaction after the other by only swapping pairs without a conflict, it is called conflict serializable."
+    },
+    {
+      "title": "Locks in Two Phases",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Transactions"
+      ],
+      "description": "What is the rule of two-phase locking?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "After a transaction has released its first lock, it may not take any more",
+            "isRight": true
+          },
+          {
+            "text": "Every lock has to be taken twice",
+            "isRight": false
+          },
+          {
+            "text": "First all reads are done, then all writes",
+            "isRight": false
+          },
+          {
+            "text": "A transaction may hold two locks at most",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "First the locks grow, then they shrink. This is enough to make the result the same as running the transactions one after the other. It doesn't prevent deadlocks, though."
+    },
+    {
+      "title": "An Index That Helps",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Indexes"
+      ],
+      "description": "There is one index, on `(country, city)`. Which query can't use it to **find** its rows quickly?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "WHERE city = 'Pune'",
+            "isRight": true
+          },
+          {
+            "text": "WHERE country = 'India'",
+            "isRight": false
+          },
+          {
+            "text": "WHERE country = 'India' AND city = 'Pune'",
+            "isRight": false
+          },
+          {
+            "text": "WHERE city = 'Pune' AND country = 'India'",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The index is sorted by country first, like a phone book by last name. Without the country, the rows with that city are spread all over it. The order of the conditions in the query doesn't matter."
+    },
+    {
+      "title": "A Function in the Way",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Indexes"
+      ],
+      "description": "There is an index on `email`. This query is slow, though:\n\n`SELECT * FROM users WHERE LOWER(email) = 'a@b.com'`\n\nWhat makes it fast?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "An index on LOWER(email)",
+            "isRight": true
+          },
+          {
+            "text": "A second index on email",
+            "isRight": false
+          },
+          {
+            "text": "SELECT email instead of SELECT *",
+            "isRight": false
+          },
+          {
+            "text": "LIMIT 1",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The index holds the emails as they are, not in lowercase, so the database has to look at every row. An index on the expression holds just what the query asks for. Another way is to store all emails in lowercase."
+    },
+    {
+      "title": "The Price of an Index",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Indexes"
+      ],
+      "description": "Why not put an index on every column?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Every insert and update has to change all of the indexes, too",
+            "isRight": true
+          },
+          {
+            "text": "A table can have one index at most",
+            "isRight": false
+          },
+          {
+            "text": "Indexes make every SELECT slower",
+            "isRight": false
+          },
+          {
+            "text": "Indexes only work for numbers",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Indexes also take up room, on the disk and in memory. An index that no query uses only costs. A column with very few different values rarely profits from one."
+    },
+    {
+      "title": "How High Is the Tree",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Indexes"
+      ],
+      "description": "Each node of a B+ tree has up to **100** children, and each leaf holds up to **100** keys. How many levels, leaves included, does the tree need at least for **one million** keys?",
+      "question": {
+        "type": "number",
+        "answer": 3,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "One million keys need 10,000 leaves. Above them are 100 nodes, and above those a single root: 3 levels. So three pages are enough to find any key, which is why databases use wide trees."
+    },
+    {
+      "title": "Good for Equal Only",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Indexes"
+      ],
+      "description": "For which condition is a **hash** index of no use?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "price BETWEEN 10 AND 20",
+            "isRight": true
+          },
+          {
+            "text": "id = 42",
+            "isRight": false
+          },
+          {
+            "text": "email = 'a@b.com'",
+            "isRight": false
+          },
+          {
+            "text": "id IN (1, 2, 3)",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A hash scatters neighbours all over the table, so there is no order to walk along. A B+ tree can do both. `IN` is just a few lookups for equal values."
+    },
+    {
+      "title": "The Row That Is Needed Elsewhere",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Keys"
+      ],
+      "description": "`orders.customer_id` is a foreign key to `customers.id`, without any further options. You delete a customer who has orders. What happens?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The database refuses, with an error",
+            "isRight": true
+          },
+          {
+            "text": "The orders are deleted, too",
+            "isRight": false
+          },
+          {
+            "text": "The orders get NULL as their customer",
+            "isRight": false
+          },
+          {
+            "text": "The customer is gone, and the orders keep the old id",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A foreign key promises that the row it points to exists. The two in the middle can be chosen: `ON DELETE CASCADE` and `ON DELETE SET NULL`."
+    },
+    {
+      "title": "Written to the Log First",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Recovery"
+      ],
+      "description": "Why does a database write changes to a log before it writes them to the tables?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "After a crash, it can finish what was committed, and undo the rest",
+            "isRight": true
+          },
+          {
+            "text": "The log can be read faster by queries",
+            "isRight": false
+          },
+          {
+            "text": "The tables can't be written while somebody reads",
+            "isRight": false
+          },
+          {
+            "text": "To know who changed what",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Writing at the end of one file is also much faster than writing pages all over the disk. So a commit only has to wait for the log, and the tables can follow later."
+    },
+    {
+      "title": "Quorum",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Distributed Databases"
+      ],
+      "description": "Each value is stored on **5** nodes. A write has to be confirmed by **3** of them. From how many nodes does a read have to get an answer at least, so that it is sure to see the newest value?",
+      "question": {
+        "type": "number",
+        "answer": 3,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "The nodes that were read and those that were written have to overlap: R + W > N, so R > 5 − 3 = 2. With 3 and 3 of 5, at least one node is in both groups."
+    },
+    {
+      "title": "When the Network Splits",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Distributed Databases"
+      ],
+      "description": "The CAP theorem: the network between two halves of a database breaks. What does a system do that chooses **consistency**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "At least one half refuses requests until the network is back",
+            "isRight": true
+          },
+          {
+            "text": "Both halves go on, and are compared later",
+            "isRight": false
+          },
+          {
+            "text": "It deletes the data of one half",
+            "isRight": false
+          },
+          {
+            "text": "It chooses both, and only becomes slower",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "If both went on, one half wouldn't know what the other wrote. A bank refuses, and a shopping cart goes on and sorts it out later. As long as the network works, you don't have to choose."
+    },
+    {
+      "title": "A Key for the Shards",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Distributed Databases"
+      ],
+      "description": "Orders are split across 8 servers by their **date**, each server with a range of dates. What goes wrong?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "All new orders go to the same server",
+            "isRight": true
+          },
+          {
+            "text": "Orders of one day can't be read together",
+            "isRight": false
+          },
+          {
+            "text": "Dates can't be a key",
+            "isRight": false
+          },
+          {
+            "text": "Each server has to know all orders",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Today's orders all have today's date, so one server does all the work: a hot spot. Splitting by a hash of the order's id spreads them evenly, but then a range of dates has to be asked for on all servers."
+    },
+    {
+      "title": "Hash and Move",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "Distributed Databases"
+      ],
+      "description": "Keys are spread over **4** servers with `hash(key) % 4`. A fifth server is added, so it is now `hash(key) % 5`. How many percent of all keys have to move to another server?",
+      "question": {
+        "type": "number",
+        "answer": 80,
+        "tolerance": 0.5,
+        "unit": "%"
+      },
+      "editorial": "A key only stays if `h % 4 = h % 5`. Of each 20 hashes in a row, these are just 0, 1, 2 and 3, so 4 of 20 stay, and 80 % move. With consistent hashing it would only be about a fifth, namely the keys the new server takes over."
+    }
+  ]
+}

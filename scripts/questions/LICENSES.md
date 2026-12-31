@@ -1,0 +1,37 @@
+# Where questions come from
+
+These files have questions from other projects. All of them have the MIT license, which is below. All other files here are our own work.
+
+| File | From | What we took |
+|---|---|---|
+| `14401-word-problems.json` | [GSM8K-Platinum](https://huggingface.co/datasets/madrylab/gsm8k-platinum), a corrected version of [GSM8K](https://github.com/openai/grade-school-math) | The longest of its 1,209 problems, where a program could follow every step to the answer. We added titles. |
+| `14601-logic-puzzles.json` | [BIG-Bench Hard](https://github.com/suzgunmirac/BIG-Bench-Hard) | 80 of its logical deductions, each solved by a program that tries all orders. The explanations are ours. |
+| `14801-words-and-sayings.json` | [CSE Aptitude Test Practice Hub](https://github.com/rohanmistry231/CSE-Aptitude-Test-Practice-Hub) | Only the words and sayings that we checked by hand. Its other parts have too many mistakes. |
+| `15201-cs-interview.json` | [CS Fundamentals Interview Questions](https://github.com/Ralpberry-Labs/cs-fundamentals-interview-questions) | All 74 questions and answers. The titles and checklists are ours. |
+| `15301-javascript.json` | [JavaScript Questions](https://github.com/lydiahallie/javascript-questions) | 145 of 155 questions. We ran the code of each, and left out those that need a browser, an image, or gave something else. |
+
+## MIT License
+
+- `14401-word-problems.json`: Copyright (c) 2021 OpenAI, and the authors of GSM8K-Platinum (Madry Lab)
+- `14601-logic-puzzles.json`: Copyright (c) 2022 suzgunmirac
+- `14801-words-and-sayings.json`: Copyright (c) 2025 rohanmistry231
+- `15201-cs-interview.json`: Copyright (c) 2026 Ralpberry Labs
+- `15301-javascript.json`: Copyright (c) 2019 Lydia Hallie
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

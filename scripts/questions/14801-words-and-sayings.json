@@ -1,0 +1,2308 @@
+{
+  "questions": [
+    {
+      "title": "Another Word for Abundant",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **abundant**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Scarce",
+            "isRight": false
+          },
+          {
+            "text": "Plentiful",
+            "isRight": true
+          },
+          {
+            "text": "Limited",
+            "isRight": false
+          },
+          {
+            "text": "Rare",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Abundant means existing in large quantities. Plentiful is the closest synonym."
+    },
+    {
+      "title": "Another Word for Candid",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **candid**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Deceptive",
+            "isRight": false
+          },
+          {
+            "text": "Honest",
+            "isRight": true
+          },
+          {
+            "text": "Reserved",
+            "isRight": false
+          },
+          {
+            "text": "Shy",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Candid means truthful and straightforward. Honest is the closest synonym."
+    },
+    {
+      "title": "Another Word for Eloquent",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **eloquent**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Silent",
+            "isRight": false
+          },
+          {
+            "text": "Articulate",
+            "isRight": true
+          },
+          {
+            "text": "Hesitant",
+            "isRight": false
+          },
+          {
+            "text": "Vague",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Eloquent means fluent or persuasive in speech. Articulate is the closest synonym."
+    },
+    {
+      "title": "Another Word for Fragile",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **fragile**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Sturdy",
+            "isRight": false
+          },
+          {
+            "text": "Delicate",
+            "isRight": true
+          },
+          {
+            "text": "Strong",
+            "isRight": false
+          },
+          {
+            "text": "Robust",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Fragile means easily broken. Delicate is the closest synonym."
+    },
+    {
+      "title": "Another Word for Zealous",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **zealous**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Indifferent",
+            "isRight": false
+          },
+          {
+            "text": "Enthusiastic",
+            "isRight": true
+          },
+          {
+            "text": "Lazy",
+            "isRight": false
+          },
+          {
+            "text": "Apathetic",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Zealous means passionate or fervent. Enthusiastic is the closest synonym."
+    },
+    {
+      "title": "Another Word for Obscure",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **obscure**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Clear",
+            "isRight": false
+          },
+          {
+            "text": "Hidden",
+            "isRight": true
+          },
+          {
+            "text": "Obvious",
+            "isRight": false
+          },
+          {
+            "text": "Transparent",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Obscure means unclear or concealed. Hidden is the closest synonym."
+    },
+    {
+      "title": "Another Word for Meticulous",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **meticulous**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Careless",
+            "isRight": false
+          },
+          {
+            "text": "Precise",
+            "isRight": true
+          },
+          {
+            "text": "Hasty",
+            "isRight": false
+          },
+          {
+            "text": "Negligent",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Meticulous means showing great attention to detail. Precise is the closest synonym."
+    },
+    {
+      "title": "Another Word for Vivid",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **vivid**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Dull",
+            "isRight": false
+          },
+          {
+            "text": "Bright",
+            "isRight": true
+          },
+          {
+            "text": "Faint",
+            "isRight": false
+          },
+          {
+            "text": "Pale",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Vivid means clear and striking. Bright is the closest synonym."
+    },
+    {
+      "title": "Another Word for Prudent",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **prudent**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Reckless",
+            "isRight": false
+          },
+          {
+            "text": "Cautious",
+            "isRight": true
+          },
+          {
+            "text": "Impulsive",
+            "isRight": false
+          },
+          {
+            "text": "Rash",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Prudent means careful and sensible. Cautious is the closest synonym."
+    },
+    {
+      "title": "Another Word for Amicable",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **amicable**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Hostile",
+            "isRight": false
+          },
+          {
+            "text": "Friendly",
+            "isRight": true
+          },
+          {
+            "text": "Cold",
+            "isRight": false
+          },
+          {
+            "text": "Distant",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Amicable means characterized by friendliness. Friendly is the closest synonym."
+    },
+    {
+      "title": "The Saying “Break the ice”",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Break the ice” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Cause trouble",
+            "isRight": false
+          },
+          {
+            "text": "Start a conversation",
+            "isRight": true
+          },
+          {
+            "text": "End a fight",
+            "isRight": false
+          },
+          {
+            "text": "Make a mistake",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Break the ice means to initiate conversation."
+    },
+    {
+      "title": "The Saying “Piece of cake”",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Piece of cake” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Difficult task",
+            "isRight": false
+          },
+          {
+            "text": "Easy task",
+            "isRight": true
+          },
+          {
+            "text": "Expensive item",
+            "isRight": false
+          },
+          {
+            "text": "Rare event",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Piece of cake means something easy."
+    },
+    {
+      "title": "The Saying “Spill the beans”",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Spill the beans” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Reveal a secret",
+            "isRight": true
+          },
+          {
+            "text": "Cook food",
+            "isRight": false
+          },
+          {
+            "text": "Make a mess",
+            "isRight": false
+          },
+          {
+            "text": "Share money",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Spill the beans means to disclose a secret."
+    },
+    {
+      "title": "The Saying “Bite the bullet”",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Bite the bullet” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Avoid pain",
+            "isRight": false
+          },
+          {
+            "text": "Face a challenge",
+            "isRight": true
+          },
+          {
+            "text": "Run away",
+            "isRight": false
+          },
+          {
+            "text": "Eat quickly",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Bite the bullet means to endure a difficult situation."
+    },
+    {
+      "title": "The Saying “Under the weather”",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Under the weather” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Feeling well",
+            "isRight": false
+          },
+          {
+            "text": "Feeling unwell",
+            "isRight": true
+          },
+          {
+            "text": "Traveling",
+            "isRight": false
+          },
+          {
+            "text": "Working hard",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Under the weather means feeling sick."
+    },
+    {
+      "title": "The Saying “Let the cat out of the bag”",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Let the cat out of the bag” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Buy a pet",
+            "isRight": false
+          },
+          {
+            "text": "Reveal a secret",
+            "isRight": true
+          },
+          {
+            "text": "Start a project",
+            "isRight": false
+          },
+          {
+            "text": "End a meeting",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Let the cat out of the bag means to reveal a secret."
+    },
+    {
+      "title": "The Saying “Hit the nail on the head”",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Hit the nail on the head” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Make a mistake",
+            "isRight": false
+          },
+          {
+            "text": "Be exactly right",
+            "isRight": true
+          },
+          {
+            "text": "Start a fight",
+            "isRight": false
+          },
+          {
+            "text": "Build something",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Hit the nail on the head means to be precise."
+    },
+    {
+      "title": "Another Word for Ephemeral",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **ephemeral**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Permanent",
+            "isRight": false
+          },
+          {
+            "text": "Transient",
+            "isRight": true
+          },
+          {
+            "text": "Enduring",
+            "isRight": false
+          },
+          {
+            "text": "Lasting",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Ephemeral means short-lived. Transient is the closest synonym."
+    },
+    {
+      "title": "Another Word for Perspicuous",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **perspicuous**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Vague",
+            "isRight": false
+          },
+          {
+            "text": "Clear",
+            "isRight": true
+          },
+          {
+            "text": "Obscure",
+            "isRight": false
+          },
+          {
+            "text": "Complex",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Perspicuous means clearly expressed. Clear is the closest synonym."
+    },
+    {
+      "title": "Another Word for Tenacious",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **tenacious**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Yielding",
+            "isRight": false
+          },
+          {
+            "text": "Persistent",
+            "isRight": true
+          },
+          {
+            "text": "Weak",
+            "isRight": false
+          },
+          {
+            "text": "Flexible",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Tenacious means holding firm. Persistent is the closest synonym."
+    },
+    {
+      "title": "Another Word for Obstreperous",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **obstreperous**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Quiet",
+            "isRight": false
+          },
+          {
+            "text": "Noisy",
+            "isRight": true
+          },
+          {
+            "text": "Calm",
+            "isRight": false
+          },
+          {
+            "text": "Submissive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Obstreperous means difficult to control and noisy. Noisy is the closest synonym."
+    },
+    {
+      "title": "Another Word for Proclivity",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **proclivity**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Aversion",
+            "isRight": false
+          },
+          {
+            "text": "Tendency",
+            "isRight": true
+          },
+          {
+            "text": "Dislike",
+            "isRight": false
+          },
+          {
+            "text": "Opposition",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Proclivity means a natural inclination. Tendency is the closest synonym."
+    },
+    {
+      "title": "Another Word for Ebullient",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **ebullient**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Depressed",
+            "isRight": false
+          },
+          {
+            "text": "Enthusiastic",
+            "isRight": true
+          },
+          {
+            "text": "Reserved",
+            "isRight": false
+          },
+          {
+            "text": "Somber",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Ebullient means cheerful and full of energy. Enthusiastic is the closest synonym."
+    },
+    {
+      "title": "Another Word for Fastidious",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **fastidious**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Careless",
+            "isRight": false
+          },
+          {
+            "text": "Meticulous",
+            "isRight": true
+          },
+          {
+            "text": "Hasty",
+            "isRight": false
+          },
+          {
+            "text": "Negligent",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Fastidious means very attentive to detail. Meticulous is the closest synonym."
+    },
+    {
+      "title": "Another Word for Sagacious",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **sagacious**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Foolish",
+            "isRight": false
+          },
+          {
+            "text": "Wise",
+            "isRight": true
+          },
+          {
+            "text": "Ignorant",
+            "isRight": false
+          },
+          {
+            "text": "Naive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Sagacious means having keen judgment. Wise is the closest synonym."
+    },
+    {
+      "title": "Another Word for Taciturn",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **taciturn**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Talkative",
+            "isRight": false
+          },
+          {
+            "text": "Reserved",
+            "isRight": true
+          },
+          {
+            "text": "Outgoing",
+            "isRight": false
+          },
+          {
+            "text": "Loquacious",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Taciturn means silent or reserved in speech. Reserved is the closest synonym."
+    },
+    {
+      "title": "The Opposite of Candid",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **candid**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Honest",
+            "isRight": false
+          },
+          {
+            "text": "Deceptive",
+            "isRight": true
+          },
+          {
+            "text": "Sincere",
+            "isRight": false
+          },
+          {
+            "text": "Open",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Candid means truthful. Deceptive means misleading, the opposite."
+    },
+    {
+      "title": "The Opposite of Austere",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **austere**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Harsh",
+            "isRight": false
+          },
+          {
+            "text": "Luxurious",
+            "isRight": true
+          },
+          {
+            "text": "Severe",
+            "isRight": false
+          },
+          {
+            "text": "Plain",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Austere means simple or severe. Luxurious is the opposite."
+    },
+    {
+      "title": "The Opposite of Eminent",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **eminent**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Prominent",
+            "isRight": false
+          },
+          {
+            "text": "Obscure",
+            "isRight": true
+          },
+          {
+            "text": "Notable",
+            "isRight": false
+          },
+          {
+            "text": "Distinguished",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Eminent means well-known. Obscure means unknown, the opposite."
+    },
+    {
+      "title": "The Opposite of Prodigal",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **prodigal**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Wasteful",
+            "isRight": false
+          },
+          {
+            "text": "Frugal",
+            "isRight": true
+          },
+          {
+            "text": "Extravagant",
+            "isRight": false
+          },
+          {
+            "text": "Lavish",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Prodigal means wasteful. Frugal means economical, the opposite."
+    },
+    {
+      "title": "The Opposite of Verbose",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **verbose**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Wordy",
+            "isRight": false
+          },
+          {
+            "text": "Concise",
+            "isRight": true
+          },
+          {
+            "text": "Talkative",
+            "isRight": false
+          },
+          {
+            "text": "Loquacious",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Verbose means using too many words. Concise means brief, the opposite."
+    },
+    {
+      "title": "The Opposite of Obsolete",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **obsolete**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Outdated",
+            "isRight": false
+          },
+          {
+            "text": "Modern",
+            "isRight": true
+          },
+          {
+            "text": "Old",
+            "isRight": false
+          },
+          {
+            "text": "Ancient",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Obsolete means no longer in use. Modern is the opposite."
+    },
+    {
+      "title": "The Opposite of Zeal",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **zeal**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Passion",
+            "isRight": false
+          },
+          {
+            "text": "Apathy",
+            "isRight": true
+          },
+          {
+            "text": "Enthusiasm",
+            "isRight": false
+          },
+          {
+            "text": "Fervor",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Zeal means great enthusiasm. Apathy means lack of interest, the opposite."
+    },
+    {
+      "title": "The Opposite of Vindictive",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **vindictive**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Spiteful",
+            "isRight": false
+          },
+          {
+            "text": "Forgiving",
+            "isRight": true
+          },
+          {
+            "text": "Malicious",
+            "isRight": false
+          },
+          {
+            "text": "Revengeful",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Vindictive means seeking revenge. Forgiving is the opposite."
+    },
+    {
+      "title": "The Opposite of Transient",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **transient**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Fleeting",
+            "isRight": false
+          },
+          {
+            "text": "Permanent",
+            "isRight": true
+          },
+          {
+            "text": "Temporary",
+            "isRight": false
+          },
+          {
+            "text": "Brief",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Transient means short-lived. Permanent is the opposite."
+    },
+    {
+      "title": "The Saying “Burn the midnight oil”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Burn the midnight oil” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Waste time",
+            "isRight": false
+          },
+          {
+            "text": "Work late",
+            "isRight": true
+          },
+          {
+            "text": "Start early",
+            "isRight": false
+          },
+          {
+            "text": "Avoid work",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Burn the midnight oil means working late into the night."
+    },
+    {
+      "title": "The Saying “Beat around the bush”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Beat around the bush” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Speak directly",
+            "isRight": false
+          },
+          {
+            "text": "Avoid the main topic",
+            "isRight": true
+          },
+          {
+            "text": "Solve quickly",
+            "isRight": false
+          },
+          {
+            "text": "Act boldly",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Beat around the bush means avoiding the main issue."
+    },
+    {
+      "title": "The Saying “The apple doesn’t fall far from the tree”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “The apple doesn’t fall far from the tree” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Children are independent",
+            "isRight": false
+          },
+          {
+            "text": "Children resemble parents",
+            "isRight": true
+          },
+          {
+            "text": "Family is distant",
+            "isRight": false
+          },
+          {
+            "text": "Parents are strict",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means children are similar to parents."
+    },
+    {
+      "title": "The Saying “Put your best foot forward”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Put your best foot forward” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Make a mistake",
+            "isRight": false
+          },
+          {
+            "text": "Make a strong effort",
+            "isRight": true
+          },
+          {
+            "text": "Run away",
+            "isRight": false
+          },
+          {
+            "text": "Ignore tasks",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means to make your best effort."
+    },
+    {
+      "title": "The Saying “Bite off more than you can chew”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Bite off more than you can chew” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Take small tasks",
+            "isRight": false
+          },
+          {
+            "text": "Take on too much",
+            "isRight": true
+          },
+          {
+            "text": "Eat quickly",
+            "isRight": false
+          },
+          {
+            "text": "Share work",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means taking on more than you can handle."
+    },
+    {
+      "title": "The Saying “Cry over spilt milk”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Cry over spilt milk” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Plan ahead",
+            "isRight": false
+          },
+          {
+            "text": "Regret the past",
+            "isRight": true
+          },
+          {
+            "text": "Celebrate success",
+            "isRight": false
+          },
+          {
+            "text": "Ignore mistakes",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means regretting something unchangeable."
+    },
+    {
+      "title": "The Saying “Every cloud has a silver lining”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Every cloud has a silver lining” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Problems are unsolvable",
+            "isRight": false
+          },
+          {
+            "text": "Every problem has a positive aspect",
+            "isRight": true
+          },
+          {
+            "text": "Storms are dangerous",
+            "isRight": false
+          },
+          {
+            "text": "Optimism is foolish",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means every difficulty has a hopeful aspect."
+    },
+    {
+      "title": "The Saying “Throw in the towel”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Throw in the towel” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Keep fighting",
+            "isRight": false
+          },
+          {
+            "text": "Give up",
+            "isRight": true
+          },
+          {
+            "text": "Start over",
+            "isRight": false
+          },
+          {
+            "text": "Work harder",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means to surrender or quit."
+    },
+    {
+      "title": "The Saying “Cut corners”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Cut corners” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Work thoroughly",
+            "isRight": false
+          },
+          {
+            "text": "Take shortcuts",
+            "isRight": true
+          },
+          {
+            "text": "Plan carefully",
+            "isRight": false
+          },
+          {
+            "text": "Be honest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means to do something in a cheaper or easier way."
+    },
+    {
+      "title": "The Saying “On the ball”",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “On the ball” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Confused",
+            "isRight": false
+          },
+          {
+            "text": "Alert and efficient",
+            "isRight": true
+          },
+          {
+            "text": "Lazy",
+            "isRight": false
+          },
+          {
+            "text": "Distracted",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means being quick and competent."
+    },
+    {
+      "title": "Another Word for Acerbic",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **acerbic**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Sweet",
+            "isRight": false
+          },
+          {
+            "text": "Caustic",
+            "isRight": true
+          },
+          {
+            "text": "Mild",
+            "isRight": false
+          },
+          {
+            "text": "Gentle",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Acerbic means sharp or biting in tone. Caustic, meaning harshly critical, is the closest synonym."
+    },
+    {
+      "title": "Another Word for Esoteric",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **esoteric**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Common",
+            "isRight": false
+          },
+          {
+            "text": "Arcane",
+            "isRight": true
+          },
+          {
+            "text": "Accessible",
+            "isRight": false
+          },
+          {
+            "text": "Obvious",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Esoteric means understood by few. Arcane, meaning mysterious or secret, is the closest synonym."
+    },
+    {
+      "title": "Another Word for Nefarious",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **nefarious**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Virtuous",
+            "isRight": false
+          },
+          {
+            "text": "Wicked",
+            "isRight": true
+          },
+          {
+            "text": "Honorable",
+            "isRight": false
+          },
+          {
+            "text": "Ethical",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Nefarious means despicable or evil. Wicked is the closest synonym."
+    },
+    {
+      "title": "Another Word for Obfuscate",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **obfuscate**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Clarify",
+            "isRight": false
+          },
+          {
+            "text": "Confuse",
+            "isRight": true
+          },
+          {
+            "text": "Simplify",
+            "isRight": false
+          },
+          {
+            "text": "Illuminate",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Obfuscate means to make unclear. Confuse is the closest synonym."
+    },
+    {
+      "title": "Another Word for Propinquity",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **propinquity**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Distance",
+            "isRight": false
+          },
+          {
+            "text": "Proximity",
+            "isRight": true
+          },
+          {
+            "text": "Isolation",
+            "isRight": false
+          },
+          {
+            "text": "Separation",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Propinquity means nearness or kinship. Proximity is the closest synonym."
+    },
+    {
+      "title": "Another Word for Recalcitrant",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **recalcitrant**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Compliant",
+            "isRight": false
+          },
+          {
+            "text": "Defiant",
+            "isRight": true
+          },
+          {
+            "text": "Obedient",
+            "isRight": false
+          },
+          {
+            "text": "Submissive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Recalcitrant means stubbornly resistant. Defiant is the closest synonym."
+    },
+    {
+      "title": "Another Word for Supercilious",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **supercilious**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Humble",
+            "isRight": false
+          },
+          {
+            "text": "Arrogant",
+            "isRight": true
+          },
+          {
+            "text": "Modest",
+            "isRight": false
+          },
+          {
+            "text": "Courteous",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Supercilious means haughty or disdainful. Arrogant is the closest synonym."
+    },
+    {
+      "title": "Another Word for Temerity",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **temerity**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Caution",
+            "isRight": false
+          },
+          {
+            "text": "Audacity",
+            "isRight": true
+          },
+          {
+            "text": "Prudence",
+            "isRight": false
+          },
+          {
+            "text": "Restraint",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Temerity means reckless boldness. Audacity is the closest synonym."
+    },
+    {
+      "title": "Another Word for Ubiquitous",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **ubiquitous**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Rare",
+            "isRight": false
+          },
+          {
+            "text": "Omnipresent",
+            "isRight": true
+          },
+          {
+            "text": "Scarce",
+            "isRight": false
+          },
+          {
+            "text": "Limited",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Ubiquitous means present everywhere. Omnipresent is the closest synonym."
+    },
+    {
+      "title": "Another Word for Vituperative",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means nearly the same as **vituperative**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Complimentary",
+            "isRight": false
+          },
+          {
+            "text": "Abusive",
+            "isRight": true
+          },
+          {
+            "text": "Flattering",
+            "isRight": false
+          },
+          {
+            "text": "Kind",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Vituperative means bitterly critical. Abusive is the closest synonym."
+    },
+    {
+      "title": "The Opposite of Aplomb",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **aplomb**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Confidence",
+            "isRight": false
+          },
+          {
+            "text": "Fluster",
+            "isRight": true
+          },
+          {
+            "text": "Poise",
+            "isRight": false
+          },
+          {
+            "text": "Assurance",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Aplomb means self-confidence. Fluster, meaning nervous agitation, is the opposite."
+    },
+    {
+      "title": "The Opposite of Cacophony",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **cacophony**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Discord",
+            "isRight": false
+          },
+          {
+            "text": "Harmony",
+            "isRight": true
+          },
+          {
+            "text": "Noise",
+            "isRight": false
+          },
+          {
+            "text": "Clamor",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Cacophony means harsh sound. Harmony, meaning pleasant sound, is the opposite."
+    },
+    {
+      "title": "The Opposite of Magnanimous",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **magnanimous**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Generous",
+            "isRight": false
+          },
+          {
+            "text": "Petty",
+            "isRight": true
+          },
+          {
+            "text": "Noble",
+            "isRight": false
+          },
+          {
+            "text": "Charitable",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Magnanimous means generous in spirit. Petty, meaning small-minded, is the opposite."
+    },
+    {
+      "title": "The Opposite of Pernicious",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **pernicious**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Harmful",
+            "isRight": false
+          },
+          {
+            "text": "Beneficial",
+            "isRight": true
+          },
+          {
+            "text": "Destructive",
+            "isRight": false
+          },
+          {
+            "text": "Toxic",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Pernicious means harmful. Beneficial, meaning helpful, is the opposite."
+    },
+    {
+      "title": "The Opposite of Quell",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **quell**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Suppress",
+            "isRight": false
+          },
+          {
+            "text": "Incite",
+            "isRight": true
+          },
+          {
+            "text": "Pacify",
+            "isRight": false
+          },
+          {
+            "text": "Subdue",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Quell means to calm or suppress. Incite, meaning to stir up, is the opposite."
+    },
+    {
+      "title": "The Opposite of Reticent",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **reticent**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Reserved",
+            "isRight": false
+          },
+          {
+            "text": "Talkative",
+            "isRight": true
+          },
+          {
+            "text": "Silent",
+            "isRight": false
+          },
+          {
+            "text": "Restrained",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Reticent means reluctant to speak. Talkative is the opposite."
+    },
+    {
+      "title": "The Opposite of Soporific",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **soporific**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Sleep-inducing",
+            "isRight": false
+          },
+          {
+            "text": "Stimulating",
+            "isRight": true
+          },
+          {
+            "text": "Sedative",
+            "isRight": false
+          },
+          {
+            "text": "Lulling",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Soporific means causing sleep. Stimulating, meaning energizing, is the opposite."
+    },
+    {
+      "title": "The Opposite of Turgid",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **turgid**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Swollen",
+            "isRight": false
+          },
+          {
+            "text": "Concise",
+            "isRight": true
+          },
+          {
+            "text": "Inflated",
+            "isRight": false
+          },
+          {
+            "text": "Bloated",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Turgid means overly complex or swollen. Concise, meaning brief, is the opposite."
+    },
+    {
+      "title": "The Opposite of Voracious",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word means the opposite of **voracious**?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Greedy",
+            "isRight": false
+          },
+          {
+            "text": "Restrained",
+            "isRight": true
+          },
+          {
+            "text": "Ravenous",
+            "isRight": false
+          },
+          {
+            "text": "Insatiable",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Voracious means excessively eager. Restrained, meaning controlled, is the opposite."
+    },
+    {
+      "title": "The Saying “Gild the lily”",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Gild the lily” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Improve something simple",
+            "isRight": false
+          },
+          {
+            "text": "Overembellish something already beautiful",
+            "isRight": true
+          },
+          {
+            "text": "Simplify a complex issue",
+            "isRight": false
+          },
+          {
+            "text": "Clarify a misunderstanding",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means adding unnecessary adornment."
+    },
+    {
+      "title": "The Saying “Hobson’s choice”",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Hobson’s choice” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Multiple options",
+            "isRight": false
+          },
+          {
+            "text": "No real choice",
+            "isRight": true
+          },
+          {
+            "text": "Best option",
+            "isRight": false
+          },
+          {
+            "text": "Risky decision",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means a choice where only one option is offered."
+    },
+    {
+      "title": "The Saying “In the doldrums”",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “In the doldrums” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Highly active",
+            "isRight": false
+          },
+          {
+            "text": "In a slump",
+            "isRight": true
+          },
+          {
+            "text": "Full of energy",
+            "isRight": false
+          },
+          {
+            "text": "Making progress",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means in a state of stagnation or depression."
+    },
+    {
+      "title": "The Saying “Take the bull by the horns”",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Take the bull by the horns” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Avoid confrontation",
+            "isRight": false
+          },
+          {
+            "text": "Face a problem directly",
+            "isRight": true
+          },
+          {
+            "text": "Delay action",
+            "isRight": false
+          },
+          {
+            "text": "Delegate responsibility",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means to tackle a challenge head-on."
+    },
+    {
+      "title": "The Saying “A Pyrrhic victory”",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “A Pyrrhic victory” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Decisive win",
+            "isRight": false
+          },
+          {
+            "text": "Victory at great cost",
+            "isRight": true
+          },
+          {
+            "text": "Easy triumph",
+            "isRight": false
+          },
+          {
+            "text": "Shared success",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means a win that inflicts heavy losses."
+    },
+    {
+      "title": "The Saying “Bête noire”",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Bête noire” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Close friend",
+            "isRight": false
+          },
+          {
+            "text": "Object of dislike",
+            "isRight": true
+          },
+          {
+            "text": "Favorite hobby",
+            "isRight": false
+          },
+          {
+            "text": "Trusted ally",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means something or someone strongly disliked."
+    },
+    {
+      "title": "The Saying “Turn a blind eye”",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Turn a blind eye” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Pay close attention",
+            "isRight": false
+          },
+          {
+            "text": "Ignore deliberately",
+            "isRight": true
+          },
+          {
+            "text": "Investigate thoroughly",
+            "isRight": false
+          },
+          {
+            "text": "Act cautiously",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means to pretend not to notice."
+    },
+    {
+      "title": "The Saying “Wear your heart on your sleeve”",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sayings"
+      ],
+      "description": "What does “Wear your heart on your sleeve” mean?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Hide emotions",
+            "isRight": false
+          },
+          {
+            "text": "Show emotions openly",
+            "isRight": true
+          },
+          {
+            "text": "Act rationally",
+            "isRight": false
+          },
+          {
+            "text": "Suppress feelings",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Means to display emotions openly."
+    }
+  ]
+}

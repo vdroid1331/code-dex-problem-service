@@ -1,0 +1,449 @@
+{
+  "questions": [
+    {
+      "title": "Which Part Runs First",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "In which order does a database, by the rules of SQL, work through a query?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY",
+            "isRight": true
+          },
+          {
+            "text": "SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY",
+            "isRight": false
+          },
+          {
+            "text": "FROM, SELECT, WHERE, GROUP BY, HAVING, ORDER BY",
+            "isRight": false
+          },
+          {
+            "text": "FROM, GROUP BY, WHERE, HAVING, SELECT, ORDER BY",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "This explains a lot: `WHERE` can't use an alias from `SELECT`, but `ORDER BY` can. The database may work in another way inside, as long as the result is the same."
+    },
+    {
+      "title": "Before or After Grouping",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "You want the departments with more than 10 employees. Where does the condition `COUNT(*) > 10` go?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "HAVING",
+            "isRight": true
+          },
+          {
+            "text": "WHERE",
+            "isRight": false
+          },
+          {
+            "text": "ORDER BY",
+            "isRight": false
+          },
+          {
+            "text": "GROUP BY",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`WHERE` looks at single rows, before there are any groups. `HAVING` looks at groups. A condition such as `salary > 1000` still belongs in `WHERE`, so that fewer rows have to be grouped."
+    },
+    {
+      "title": "Nothing Equals NULL",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "The table `people` has 10 rows, and in 3 of them `phone` is `NULL`. How many rows does this return?\n\n`SELECT * FROM people WHERE phone = NULL`",
+      "question": {
+        "type": "number",
+        "answer": 0,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "A comparison with `NULL` is never true, but *unknown*, even `NULL = NULL`. The right way is `WHERE phone IS NULL`, which returns 3."
+    },
+    {
+      "title": "NOT IN With a Gap",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "`customers` has the ids 1, 2 and 3. `orders.customer_id` has the values 1 and `NULL`. How many rows does this return?\n\n```sql\nSELECT * FROM customers\nWHERE id NOT IN (SELECT customer_id FROM orders)\n```",
+      "question": {
+        "type": "number",
+        "answer": 0,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "For customer 2 it means `2 <> 1 AND 2 <> NULL`. The second part is unknown, so all of it is, and the row is left out. `NOT EXISTS` does what most people mean here, and returns 2 rows."
+    },
+    {
+      "title": "Rows of a Left Join",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "`authors` has 4 rows. Ann wrote 3 books, Bob wrote 2, Cem and Dia wrote none. `books` has these 5 rows. How many rows does this return?\n\n```sql\nSELECT * FROM authors\nLEFT JOIN books ON books.author_id = authors.id\n```",
+      "question": {
+        "type": "number",
+        "answer": 7,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "There are 3 rows for Ann and 2 for Bob, and one each for Cem and Dia, with `NULL` in all columns of `books`. An inner join would return 5."
+    },
+    {
+      "title": "The Left Join That Wasn't",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "`authors` has 4 rows. Ann wrote 3 books, Bob wrote 2, Cem and Dia wrote none. Ann has one book from 2020, and Bob has none from that year. How many rows does this return?\n\n```sql\nSELECT * FROM authors\nLEFT JOIN books ON books.author_id = authors.id\nWHERE books.year = 2020\n```",
+      "question": {
+        "type": "number",
+        "answer": 1,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "For Cem and Dia, `books.year` is `NULL`, so `WHERE` throws them out again. To keep all authors, the condition has to go into the `ON` part: then it returns 4 rows."
+    },
+    {
+      "title": "Everyone With Everyone",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "`shirts` has 6 rows, and `sizes` has 5. How many rows does `SELECT * FROM shirts CROSS JOIN sizes` return?",
+      "question": {
+        "type": "number",
+        "answer": 30,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "Each shirt with each size: 6 · 5 = 30. The same happens by accident if a join condition is forgotten."
+    },
+    {
+      "title": "With or Without Doubles",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "The first query returns the values 1, 2, 2, 3 and the second 2, 3, 4. How many rows does the first `UNION` the second return?",
+      "question": {
+        "type": "number",
+        "answer": 4,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "`UNION` removes all doubles, also those within one query: 1, 2, 3, 4. `UNION ALL` keeps everything, so 7 rows. It is faster, as it needn't look for doubles."
+    },
+    {
+      "title": "The Average With a Gap",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "The column `rating` has the values 4, 2, `NULL` and 3. What is `AVG(rating)`?",
+      "question": {
+        "type": "number",
+        "answer": 3,
+        "tolerance": 0.001,
+        "unit": ""
+      },
+      "editorial": "`AVG` leaves `NULL` out, so it is 9 / 3 = 3, not 9 / 4. If a missing rating should count as 0, write `AVG(COALESCE(rating, 0))`, which gives 2.25."
+    },
+    {
+      "title": "Three Ways to Rank",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL",
+        "Window Functions"
+      ],
+      "description": "The points are 90, 80, 80 and 70. Which numbers does `RANK() OVER (ORDER BY points DESC)` give?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "1, 2, 2, 4",
+            "isRight": true
+          },
+          {
+            "text": "1, 2, 2, 3",
+            "isRight": false
+          },
+          {
+            "text": "1, 2, 3, 4",
+            "isRight": false
+          },
+          {
+            "text": "1, 3, 3, 4",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`RANK` leaves a gap after a tie, as in sports. `DENSE_RANK` gives 1, 2, 2, 3, and `ROW_NUMBER` gives 1, 2, 3, 4."
+    },
+    {
+      "title": "A Window Isn't a Group",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL",
+        "Window Functions"
+      ],
+      "description": "`employees` has 12 rows in 3 departments. How many rows does this return?\n\n```sql\nSELECT name, AVG(salary) OVER (PARTITION BY department)\nFROM employees\n```",
+      "question": {
+        "type": "number",
+        "answer": 12,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "A window function keeps every row, and just looks at the others of the same department. With `GROUP BY department` there would be 3 rows, but then the names would be gone."
+    },
+    {
+      "title": "A Running Total",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL",
+        "Window Functions"
+      ],
+      "description": "Sales on three days in a row are 10, 20 and 30. What is in the row of the second day?\n\n`SUM(amount) OVER (ORDER BY day)`",
+      "question": {
+        "type": "number",
+        "answer": 30,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "With `ORDER BY`, the window goes from the first row up to the current one: 10, 30, 60. Without it, each row would have the sum of all, 60."
+    },
+    {
+      "title": "Empty the Table",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "Which statement removes all rows of a table, but keeps the table, and usually without looking at each row?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "TRUNCATE",
+            "isRight": true
+          },
+          {
+            "text": "DROP",
+            "isRight": false
+          },
+          {
+            "text": "DELETE",
+            "isRight": false
+          },
+          {
+            "text": "ALTER",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`DELETE` without `WHERE` has the same result, but goes through the rows one by one, and fires their triggers. `DROP` removes the table itself."
+    },
+    {
+      "title": "How Often Does It Run",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "```sql\nSELECT name FROM employees e\nWHERE salary > (SELECT AVG(salary) FROM employees\n                WHERE department = e.department)\n```\n\nWhat is special about this subquery?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "It uses the row of the outer query, so in principle it runs again for each row",
+            "isRight": true
+          },
+          {
+            "text": "It runs once, before the outer query",
+            "isRight": false
+          },
+          {
+            "text": "It isn't allowed, because both use the same table",
+            "isRight": false
+          },
+          {
+            "text": "It returns several rows",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "This is a correlated subquery. Without `e.department` it would run only once. Databases often find a faster way, and you can write it as a join with the averages of all departments, or with a window function."
+    },
+    {
+      "title": "Stored or Not",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "What is the difference between a view and a **materialized** view?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A materialized view stores the result, and has to be refreshed",
+            "isRight": true
+          },
+          {
+            "text": "A view stores the result, and a materialized view doesn't",
+            "isRight": false
+          },
+          {
+            "text": "A materialized view can't have an index",
+            "isRight": false
+          },
+          {
+            "text": "Only views can use joins",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A view is a query with a name, and runs each time. A materialized view is fast to read, but shows the state of its last refresh. It is good for reports that needn't be right to the second."
+    },
+    {
+      "title": "Text From a Stranger",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL",
+        "Security"
+      ],
+      "description": "The code builds a query like this: `\"SELECT * FROM users WHERE name = '\" + name + \"'\"`. What is the right way to make it safe?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Pass the name as a parameter of a prepared statement",
+            "isRight": true
+          },
+          {
+            "text": "Remove all quotes from the name",
+            "isRight": false
+          },
+          {
+            "text": "Check the name in the browser",
+            "isRight": false
+          },
+          {
+            "text": "Use a longer password for the database",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "With a parameter, the database never reads the name as a part of the query. Otherwise the name `' OR '1'='1` returns all users. Checks in the browser can be left out by anybody who sends the request themselves."
+    },
+    {
+      "title": "What Exists Asks",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "What does `EXISTS (SELECT 1 FROM orders WHERE customer_id = c.id)` return for a customer with 5 orders?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "True",
+            "isRight": true
+          },
+          {
+            "text": "1",
+            "isRight": false
+          },
+          {
+            "text": "5",
+            "isRight": false
+          },
+          {
+            "text": "Five rows",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It only asks whether there is a row at all, so the database can stop at the first. What stands after `SELECT` doesn't matter."
+    },
+    {
+      "title": "Filter by Pattern",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases",
+        "SQL"
+      ],
+      "description": "Which of these names does `name LIKE '_a%'` find?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Karl",
+            "isRight": true
+          },
+          {
+            "text": "Anna",
+            "isRight": false
+          },
+          {
+            "text": "Mia",
+            "isRight": false
+          },
+          {
+            "text": "Bo",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`_` stands for exactly one character, and `%` for any number of them. So the second letter has to be an `a`."
+    }
+  ]
+}

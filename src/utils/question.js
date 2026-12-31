@@ -1,5 +1,6 @@
 const { createHash } = require('crypto');
 
+const { GENERATORS } = require('../generators');
 const { useLocalImages } = require('./localImages');
 
 const shorten = text => createHash('sha256').update(text).digest('hex').slice(0, 12);
@@ -8,15 +9,15 @@ const shorten = text => createHash('sha256').update(text).digest('hex').slice(0,
 const toOptionId = (problemId, { text }) => shorten(`${problemId}:${text}`);
 
 /** The question without its key. Each user has the options in another order, so that "B" can't be passed on. */
-function toShown({ _id, question }, userId = '') {
-    if(question.type === 'number') return { type: 'number', unit: question.unit ?? '' };
+function toShown({ _id, question, day }, userId = '') {
+    if(question.type === 'number') return { type: 'number', unit: question.unit ?? '', ...(day && { day }) };
     if(question.type === 'written') return { type: 'written' };
     const options = question.options.map(option => ({ id: toOptionId(_id, option), text: useLocalImages(option.text) }));
     if(question.isShuffled !== false) {
         const place = ({ id }) => shorten(`${userId}:${id}`);
         options.sort((a, b) => place(a) < place(b) ? -1 : 1);
     }
-    return { type: 'options', hasSeveral: Boolean(question.hasSeveral), options };
+    return { type: 'options', hasSeveral: Boolean(question.hasSeveral), options, ...(day && { day }) };
 }
 
 /** What a user may see after they have answered. */
@@ -47,6 +48,7 @@ function check({ _id, kind, question }, answer) {
 /** What has to be done before a question can be published, in words for its author. */
 function findMissingInQuestion({ question, editorial }) {
     const missing = [];
+    if(question.generator && !GENERATORS.has(question.generator)) missing.push('Turn off the numbers for each user: nothing here makes them');
     if(question.type === 'options') {
         const texts = question.options.map(({ text }) => text.trim());
         const right = question.options.filter(({ isRight }) => isRight).length;
