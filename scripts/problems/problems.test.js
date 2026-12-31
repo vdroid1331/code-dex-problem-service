@@ -22,11 +22,11 @@ test('every seeded problem is valid and complete', async () => {
 
 test('every problem about machine learning is valid and complete', async () => {
     const own = problems.filter(({ problem }) => problem.number > 11000);
-    assert.ok(own.length >= 192);
+    assert.ok(own.length >= 373);
     for(const { problem, solutions } of own) {
         await new Problem(problem).validate();
         const languages = problem.codeStubs.map(stub => stub.language);
-        assert.ok(languages[0] === 'PYTHON' && languages.slice(1).every(isTensorLanguage), problem.title);
+        assert.ok(languages.length > 0 && languages.every((language, i) => isTensorLanguage(language) || (language === 'PYTHON' && i === 0)), problem.title);
         assert.deepStrictEqual(Object.keys(solutions), languages);
         assert.ok(problem.tags.includes('Machine Learning')); // see problemState.js
         assert.ok(problem.testCases.length >= 4 && problem.testCases.filter(({ isSample }) => isSample).length === 2, problem.title);

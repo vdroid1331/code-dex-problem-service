@@ -1,5 +1,5 @@
 # Machine Learning
-The classic algorithms from scratch: from distances and linear regression to boosting, clustering and Gaussian processes. In NumPy or PyTorch.
+The classic algorithms from scratch: from distances and linear regression to forests, boosting, clustering, support vector machines and Gaussian processes. In NumPy or PyTorch.
 
 ## Vectors and matrices
 pairwise-euclidean-distances
@@ -11,6 +11,8 @@ gram-schmidt-orthogonalization
 largest-eigenvalue-by-power-iteration
 low-rank-approximation
 principal-component-analysis
+nonnegative-matrix-factorization
+independent-component-analysis
 
 ## Linear models
 linear-regression-in-closed-form
@@ -20,6 +22,10 @@ train-a-logistic-regression
 lasso-by-coordinate-descent
 train-a-perceptron
 support-vector-machine-with-pegasos
+newton-s-method-for-logistic-regression
+linear-discriminant-analysis
+train-a-support-vector-machine-with-smo
+kernel-ridge-regression
 
 ## How good is a model?
 fold-indices-for-cross-validation
@@ -30,6 +36,8 @@ average-precision
 ranking-quality-with-ndcg
 expected-calibration-error
 isotonic-regression
+prediction-intervals-that-hold
+successive-halving
 
 ## Neighbors, Bayes and trees
 k-nearest-neighbors
@@ -39,6 +47,9 @@ mutual-information
 best-split-of-a-decision-tree
 one-round-of-adaboost
 gradient-boosting-with-stumps
+regression-tree-with-the-best-split
+random-forest-vote
+exact-shapley-values
 
 ## Without labels
 k-means-clustering
@@ -47,8 +58,16 @@ responsibilities-of-a-gaussian-mixture
 density-based-clustering
 pagerank
 matrix-factorization-for-recommendations
+merge-the-closest-clusters
+spectral-clustering
+perplexity-of-t-sne
+gradient-step-of-t-sne
+local-outlier-factor
+anomalies-with-an-isolation-forest
+baskets-with-apriori
 
 ## Sequences and uncertainty
 kalman-filter
 most-likely-hidden-states
 gaussian-process-regression
+forward-backward-algorithm

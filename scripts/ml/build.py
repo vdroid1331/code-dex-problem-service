@@ -121,7 +121,9 @@ def build(problem):
     if "torch" in problem: solutions["PYTORCH"] = f"import torch\n\n{problem['torch']}"
     examples = "\n\n".join(example(i + 1, signature[1], inputs[i], outputs[i]) for i in range(SAMPLES))
     source = f"\n\nFrom the paper {problem['paper'].strip()}." if "paper" in problem else ""
-    exact = not re.search(r"\d\.\d", json.dumps(outputs))
+    # Whole numbers in an array may also come back as 2.0, which is no other answer, but another text
+    exact = not re.search(r"array|ints|float|weights", signature[2]) and not re.search(r"\d\.\d", json.dumps(outputs))
+    if exact and second: assert json.dumps(outputs) == json.dumps(shorter(others)), f"{second} finds the same numbers, but writes them differently"
     return {
         "title": problem["title"], "slug": problem["slug"], "difficulty": problem["difficulty"],
         "tags": list(dict.fromkeys(["Machine Learning", *problem["tags"], *(["Research Paper"] if source else [])])),

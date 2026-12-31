@@ -21,6 +21,10 @@ mixture-of-experts
 causal-attention-in-linear-time
 selective-state-space-model
 parameters-of-a-language-model
+multi-head-latent-attention
+scale-the-context-with-yarn
+rwkv-time-mixing
+retention-instead-of-attention
 
 ## Training
 perplexity-of-a-text
@@ -30,12 +34,17 @@ weight-updates-of-muon
 low-rank-adaptation
 weight-decomposed-low-rank-adaptation
 loss-mask-for-instruction-tuning
+compute-optimal-training
+learn-multiple-tokens-ahead
+merge-models
 
 ## Learning from feedback
 reward-model-loss
 direct-preference-optimization
 loss-of-proximal-policy-optimization
 group-relative-policy-optimization
+preferences-without-pairs-kto
+simple-preference-losses
 
 ## Writing text fast
 sample-with-temperature-top-k-and-top-p
@@ -46,6 +55,12 @@ speculative-decoding
 attention-block-by-block
 quantize-weights-to-8-bits
 one-bit-weights-of-bitnet
+min-p-sampling
+contrastive-decoding
+find-a-watermark
+attention-sinks
+predict-several-tokens-at-once-with-medusa
+attention-in-a-ring
 
 ## Search and scores
 bm25-search
@@ -53,3 +68,13 @@ retrieve-documents-with-maximal-marginal-relevance
 combine-search-results
 bleu-score
 rouge-l-score
+late-interaction-of-colbert
+
+## Serve many users
+continuous-batching
+reuse-the-memory-of-earlier-prompts
+
+## Smaller models
+quantize-with-gptq
+move-outliers-with-smoothquant
+prune-weights-with-wanda

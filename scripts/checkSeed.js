@@ -1,7 +1,8 @@
 // Submits the reference solutions of the seeded problems, which all have to be accepted.
 // All services have to be running, and `npm run seed` done. CHECK_TOKEN is an access token:
 //   in codedex-auth-service: npm run --silent cli -- check-token
-// Usage: CHECK_TOKEN=... npm run seed:check
+// Usage: CHECK_TOKEN=... npm run seed:check [-- <part>/<parts>]
+// All of them take longer than the 15 minutes of a token, so check them in parts: 1/5, 2/5, and so on.
 const { isJudged } = require('codedex-shared/contracts');
 
 const { PORT } = require('../src/config/server.config');
@@ -41,8 +42,11 @@ async function check(problem, language, code) {
     throw new Error(`No verdict for "${problem.title}" in ${language}`);
 }
 
-async function main() {
-    const waiting = problems.flatMap(({ problem, solutions }) => Object.entries(solutions).map(([language, code]) => [problem, language, code]));
+async function main([share = '1/1']) {
+    const [part, parts] = share.split('/').map(Number);
+    if(!(part >= 1 && part <= parts)) throw new Error('Usage: seed:check [-- <part>/<parts>], such as 2/5');
+    const all = problems.flatMap(({ problem, solutions }) => Object.entries(solutions).map(([language, code]) => [problem, language, code]));
+    const waiting = all.filter((_, i) => i % parts === part - 1);
     const results = [];
     await Promise.all(Array.from({ length: AT_ONCE }, async () => {
         while(waiting.length > 0) results.push(await check(...waiting.shift()));
@@ -52,7 +56,7 @@ async function main() {
     process.exitCode = accepted === results.length ? 0 : 1;
 }
 
-main().catch(error => {
+main(process.argv.slice(2)).catch(error => {
     console.error(error.message);
     process.exit(1);
 });
