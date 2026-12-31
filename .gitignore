@@ -16,6 +16,7 @@ logs/
 coverage/
 .eslintcache
 .cache/
+__pycache__/
 tmp/
 
 # OS and editor files

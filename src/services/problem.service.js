@@ -8,7 +8,7 @@ const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
 const parseFilter = require("../utils/problemFilter");
 const { parseSort } = parseFilter;
-const { isReadable, isUsable, LISTED, READABLE } = require("../utils/problemState");
+const { isReadable, isUsable, LISTED, NOT_ML, READABLE } = require("../utils/problemState");
 
 // Mongoose's isValidObjectId also accepts any 12 characters, such as "valid-number"
 const OBJECT_ID = /^[0-9a-f]{24}$/i;
@@ -138,7 +138,7 @@ class ProblemService {
     async pick({ kind, count, difficulty, company, solved, exclude }) {
         const toIds = ids => ids.filter(id => OBJECT_ID.test(id)).map(id => new Types.ObjectId(id)); // aggregate doesn't do that
         const filter = {
-            'codeStubs.language': { $in: kind === 'sql' ? TABLE_LANGUAGES : METHOD_LANGUAGES },
+            'codeStubs.language': { $in: kind === 'sql' ? TABLE_LANGUAGES : METHOD_LANGUAGES }, ...NOT_ML,
             ...(difficulty && { difficulty }), ...(company && { companies: company })
         };
         const [known, never] = [toIds(solved), toIds(exclude)];

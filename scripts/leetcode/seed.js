@@ -1,7 +1,7 @@
 // Adds the converted problems to the database in ATLAS_DB_URL. Problems whose title
 // or slug is already there are left alone, so this is safe to run again. With --update, those that
 // were imported before get the tests and languages of the file, and keep their ids. Then come the plans in scripts/plans.
-// Usage: npm run seed:leetcode -- [--update] [--limit 50] [--difficulty easy] [--dry-run]
+// Usage: npm run seed:leetcode -- [--file data/ml.json] [--update] [--limit 50] [--difficulty easy] [--dry-run]
 const fs = require('fs');
 const path = require('path');
 const { parseArgs } = require('util');
@@ -12,17 +12,17 @@ const { Problem, ProblemVersion } = require('../../src/models');
 const { seedPlans } = require('../plans/seedPlans');
 const sanitizeMarkdownContent = require('../../src/utils/markdownSanitizer');
 
-const FILE = path.join(__dirname, '../../data/leetcode.json');
+const FOLDER = path.join(__dirname, '../..');
 
 async function seed() {
     const { values: options } = parseArgs({
-        options: { update: { type: 'boolean' }, limit: { type: 'string' }, difficulty: { type: 'string' }, 'dry-run': { type: 'boolean' } }
+        options: { file: { type: 'string', default: 'data/leetcode.json' }, update: { type: 'boolean' }, limit: { type: 'string' }, difficulty: { type: 'string' }, 'dry-run': { type: 'boolean' } }
     });
     const limit = options.limit === undefined ? Infinity : Number(options.limit);
     if(!(limit > 0)) throw new Error('--limit has to be a positive number');
     if(options.difficulty && !['easy', 'medium', 'hard'].includes(options.difficulty)) throw new Error('--difficulty has to be easy, medium or hard');
 
-    const problems = JSON.parse(fs.readFileSync(FILE, 'utf8'))
+    const problems = JSON.parse(fs.readFileSync(path.resolve(FOLDER, options.file), 'utf8'))
         .filter(problem => !options.difficulty || problem.difficulty === options.difficulty)
         .slice(0, limit)
         .map(problem => new Problem({ ...problem, status: 'published', description: sanitizeMarkdownContent(problem.description) }));

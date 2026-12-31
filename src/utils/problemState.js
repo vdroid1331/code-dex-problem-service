@@ -8,6 +8,8 @@ const slugify = require('./slugify');
 const LISTED = { status: 'published' };
 const READABLE = { $or: [LISTED, { status: 'archived', publishedVersion: { $exists: true } }] };
 const isReadable = ({ status, publishedVersion }) => status === 'published' || (status === 'archived' && publishedVersion !== undefined);
+/** Nobody expects machine learning in an interview about algorithms, or as the problem of the day. All of those have this tag. */
+const NOT_ML = { tags: { $ne: 'Machine Learning' } };
 /** Also by contests, which show a problem that nobody else can read yet. */
 const isUsable = problem => problem.status === 'reserved' || isReadable(problem);
 
@@ -60,4 +62,4 @@ function findMissing({ content, testStats, validation }, enabledLanguages) {
     return missing;
 }
 
-module.exports = { checkMayEdit, findMissing, isReadable, isUsable, LISTED, READABLE, toContent, toTests, withSignature };
+module.exports = { checkMayEdit, findMissing, isReadable, isUsable, LISTED, NOT_ML, READABLE, toContent, toTests, withSignature };

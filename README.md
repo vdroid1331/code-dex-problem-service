@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, and two study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF) in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, 192 about machine learning in [`scripts/ml`](scripts/ml/README.md), and nine study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF) in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -40,6 +40,12 @@ A custom checker must return `False` for output it can't read: if it fails, so d
 
 `GET /internal/problems/:id/judging` returns all of this with a `version`, which changes whenever the rest does. The
 evaluator keeps the tests until then.
+
+## Machine learning problems
+
+Their solutions are functions for NumPy or PyTorch, and they have no signature. [`scripts/ml/README.md`](scripts/ml/README.md) explains how to add one, and how to import those of Deep-ML. All have the tag "Machine Learning": those are never the problem of the day, and not in interviews.
+
+A block ```` ```math ```` in a statement is a formula in LaTeX.
 
 ## Driver code
 
@@ -110,7 +116,7 @@ and a `pagination` object with `page`, `limit`, `total` and `totalPages`. `limit
 
 These narrow the list, and can be combined:
 
-- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), and problems from the admin panel at 20001. In a contest it isn't shown
+- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, and problems from the admin panel at 20001. In a contest it isn't shown
 - `difficulty`: `easy`, `medium` or `hard`
 - `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`
@@ -169,6 +175,7 @@ Below `/api/v1`. What a user keeps is only for them:
 
 - **Daily problem:** the first request of a day picks the one that wasn't used for the longest time. If two requests come at once, the date as a unique id lets only one of them win.
 - **Plans of companies:** `30-` to `59-` in `scripts/plans` are our own selection of up to 50 problems for each company, from the [lists of reported questions](https://github.com/liquidslr/leetcode-company-wise-problems) of December 2026: what was asked often and lately counts most. The plans of LeetCode, NeetCode and takeUforward follow public copies of them. For Dynamic Programming Grandmaster there is only one such copy.
+- **Machine learning:** `60-` to `67-`. The last one only appears after importing the problems of Deep-ML.
 - **Plans of others:** to add one, put a file into `scripts/plans` and run `npm run seed -- --only-new`. Its first line is the title, then comes a line about it, and then sections with the slugs on LeetCode, one per line. The numbers of the files are the order on the page. Plans only name problems, and what CodeDex lacks is shown with a link to LeetCode. `scripts/leetcode/classics` is the place to add those. Seeding again adds problems that came later, but leaves plans alone that somebody changed in the app.
 
   ```

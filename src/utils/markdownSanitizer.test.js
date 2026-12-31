@@ -44,3 +44,15 @@ test('keeps tables', () => {
     assert.equal(html.match(/<tr>/g).length, 3);
     assert.doesNotMatch(render('<table><tr><td onclick="x()">a<script>alert(1)</script></td></tr></table>'), /onclick|<script/);
 });
+
+test('keeps formulas as they are', () => {
+    const formula = '```math\n\\frac{a_1}{b} < \\sum_{i=1}^n x_i^2 \\\\\n\\text{a & b}\n```';
+    assert.ok(sanitize(`Text\n\n${formula}\n\nMore with \`\\(x_1 * x_2\\)\``).includes(formula));
+    assert.match(sanitize('`\\(x_1 * x_2\\)`'), /^`\\\(x_1 \* x_2\\\)`$/);
+    // Not a way to get HTML in
+    assert.doesNotMatch(render('~~~math\n```\n<script>alert(1)</script>\n~~~'), /<script/i);
+});
+
+test('goes on counting after something between two items', () => {
+    assert.match(sanitize('1. One\n\n```math\nx\n```\n\n2. Two\n3. Three'), /^1\. +One[^]*\n2\. +Two\n3\. +Three/);
+});

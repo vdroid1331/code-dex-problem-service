@@ -1,21 +1,36 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { METHOD_LANGUAGES, SCRIPT_LANGUAGES, TABLE_LANGUAGES } = require('codedex-shared/contracts');
+const { isTensorLanguage, METHOD_LANGUAGES, SCRIPT_LANGUAGES, TABLE_LANGUAGES } = require('codedex-shared/contracts');
 
 const Problem = require('../../src/models/problem.model');
 const problems = require('.');
 const studyPlans = require('./studyPlan');
 
 test('every seeded problem is valid and complete', async () => {
-    assert.strictEqual(problems.length, 39);
-    for(const { problem, solutions } of problems) {
+    const own = problems.filter(({ problem }) => problem.number < 11001);
+    assert.strictEqual(own.length, 39);
+    for(const { problem, solutions } of own) {
         await new Problem(problem).validate();
         assert.ok(Array.isArray(problem.companies), `${problem.title}: companies`);
         const languages = problem.tags.includes('Database') ? [...TABLE_LANGUAGES] : problem.tags.includes('Shell') ? [...SCRIPT_LANGUAGES] : METHOD_LANGUAGES;
         assert.deepStrictEqual(problem.codeStubs.map(stub => stub.language), languages);
         assert.deepStrictEqual(Object.keys(solutions), languages);
         assert.ok(problem.testCases.some(({ isSample }) => isSample) && problem.testCases.some(({ isSample }) => !isSample));
+    }
+});
+
+test('every problem about machine learning is valid and complete', async () => {
+    const own = problems.filter(({ problem }) => problem.number > 11000);
+    assert.ok(own.length >= 192);
+    for(const { problem, solutions } of own) {
+        await new Problem(problem).validate();
+        const languages = problem.codeStubs.map(stub => stub.language);
+        assert.ok(languages[0] === 'PYTHON' && languages.slice(1).every(isTensorLanguage), problem.title);
+        assert.deepStrictEqual(Object.keys(solutions), languages);
+        assert.ok(problem.tags.includes('Machine Learning')); // see problemState.js
+        assert.ok(problem.testCases.length >= 4 && problem.testCases.filter(({ isSample }) => isSample).length === 2, problem.title);
+        assert.ok(problem.editorial && !/(^|[^\\$])\$[^$\n]+\$/.test(problem.description), problem.title); // formulas are ```math blocks
     }
 });
 
