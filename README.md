@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 38 problems in `scripts/problems`, 25 of them about databases, and two study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF) in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, and two study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF) in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -66,6 +66,10 @@ They have no signature and no driver code. The input of a test is SQL that makes
 A solution is a query for PostgreSQL or MySQL, or a Pandas function `solve` that takes the tables by their names. For Pandas, the tables are made in SQLite. So if a problem has all three, its inputs can only use SQL that all of them know: `concat` and `WITH RECURSIVE` work, but `||`, `generate_series` and calculating with dates don't. The README of the evaluator says how values are written.
 
 The order of the rows counts, unless the problem has the `unordered` checker.
+
+## Problems about files
+
+They are for Bash, and have no signature. The input of a test is what the file contains, and the output is what a script prints. The code before the solution saves the input as that file: `scriptStart('words.txt')` of codedex-shared makes it. `scripts/problems/bash.js` is an example. Interviews don't ask them.
 
 ## Permissions
 

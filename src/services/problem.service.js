@@ -1,6 +1,6 @@
 const { createHash } = require("crypto");
 
-const { DIFFICULTIES, TABLE_LANGUAGES } = require("codedex-shared/contracts");
+const { DIFFICULTIES, METHOD_LANGUAGES, TABLE_LANGUAGES } = require("codedex-shared/contracts");
 const { ForbiddenError, hasPermission, NotFoundError, UnauthorizedError } = require("codedex-shared/server");
 const { Types } = require("mongoose");
 
@@ -98,7 +98,7 @@ class ProblemService {
     async pick({ kind, count, difficulty, company, solved, exclude }) {
         const toIds = ids => ids.filter(id => OBJECT_ID.test(id)).map(id => new Types.ObjectId(id)); // aggregate doesn't do that
         const filter = {
-            'codeStubs.language': kind === 'sql' ? { $in: TABLE_LANGUAGES } : { $exists: true, $nin: TABLE_LANGUAGES },
+            'codeStubs.language': { $in: kind === 'sql' ? TABLE_LANGUAGES : METHOD_LANGUAGES },
             ...(difficulty && { difficulty }), ...(company && { companies: company })
         };
         const [known, never] = [toIds(solved), toIds(exclude)];

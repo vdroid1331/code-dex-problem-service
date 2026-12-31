@@ -38,5 +38,6 @@ module.exports = {
     'everyone-below-the-boss': 10034,
     'missing-ticket-numbers': 10035,
     'median-rent-of-every-district': 10036,
-    'merge-the-shifts-of-every-worker': 10037
+    'merge-the-shifts-of-every-worker': 10037,
+    'pages-that-fail': 10038
 };

@@ -57,8 +57,9 @@ Then, with Docker running:
     node classics/tablesBuild.js ../../data/sources ../../data/leetcode.json --paid
     node classics/scriptsBuild.js ../../data/sources ../../data/leetcode.json
     node classics/framesBuild.js ../../data/sources ../../data/leetcode.json
+    node classics/shellBuild.js ../../data/sources ../../data/leetcode.json
 
-Each step adds its problems to the file. Together they are 4,152, all with their number on LeetCode:
+Each step adds its problems to the file. Together they are 4,156, all with their number on LeetCode:
 
 | Step | Problems | From |
 |---|---|---|
@@ -70,15 +71,15 @@ Each step adds its problems to the file. Together they are 4,152, all with their
 | `tablesBuild.js --paid` | 218 | The same for those about databases |
 | `scriptsBuild.js` | 67 | Problems about JavaScript itself, for JavaScript and TypeScript. LeetCode sells 30 of them |
 | `framesBuild.js` | 16 | "Introduction to Pandas", only for Pandas, and one that asks for a function in SQL. The statements are our own, from `frameSpecs.js` |
+| `shellBuild.js` | 4 | Problems about files, for Bash |
 
 Add a number to the end of the second command to try only the first few problems, or slugs to the end of
-the others to build only those: separated by commas for `build.js`, and by spaces for `tablesBuild.js`, `scriptsBuild.js` and `framesBuild.js`.
+the others to build only those: separated by commas for `build.js`, and by spaces for `tablesBuild.js`, `scriptsBuild.js`, `framesBuild.js` and `shellBuild.js`.
 
-What is left out: the four problems that want a shell script (192 to 195), because CodeDex has no Bash, and problems that are newer
-than the downloads. `--auto` and `--paid` write what they refuse, and why, to `<file>.refused.json`.
+What is left out: problems that are newer than the downloads. `--auto` and `--paid` write what they refuse, and why, to `<file>.refused.json`.
 
 Almost all problems have all seven languages, or SQL, MySQL and Pandas. The exceptions: those about JavaScript itself, those of
-"Introduction to Pandas", and nine with threads, which have C++, Java and Python. JavaScript has no threads that share
+"Introduction to Pandas", the four for Bash, and nine with threads, which have C++, Java and Python. JavaScript has no threads that share
 variables, and solutions in C and Go can't import what they need for them.
 
 ## Those without tests in the dataset
@@ -107,6 +108,7 @@ variables, and solutions in C and Go can't import what they need for them.
 | `tableSolutions.js` | Our own queries where too few are public |
 | `dynamicTables.js` | Six problems about tables that need more: columns that differ from test to test, parameters, or the order of the rows |
 | `scriptSpecs.js` | The start code, input, calls and tests of the 67 problems about JavaScript itself |
+| `shellSpecs.js` | The files, solutions and wrong attempts of the four problems for Bash |
 | `scriptDriver.js` | The code around their solutions, with a simulated clock |
 | `sources.js` | Finds the files of a problem in the downloads |
 
@@ -132,6 +134,8 @@ If a solution depends on the order of the rows where the statement doesn't say s
 At least two have to agree about every test, and what users start with has to fail. These problems get functions,
 promises and timers: a line of the input is JSON, or code such as `(a, b) => a + b`. All timers and dates come from a clock
 that jumps from one timer to the next. So a test that sleeps for a second takes no time, and a slow computer changes no answer.
+
+`shellBuild.js` runs our solution and the published one in the real Bash of the evaluator. They have to agree about every test, and wrong attempts have to fail.
 
 To add a problem, describe it in `specs.js` and run this. It says which languages still need a solution.
 
