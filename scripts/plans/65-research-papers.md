@@ -1,5 +1,5 @@
 # Research Papers
-Implement the central idea of more than 120 papers that shaped the field, from support vector machines to language models. Each problem links to its paper.
+Implement the central idea of more than 170 papers that shaped the field, from support vector machines to language models. Each problem links to its paper.
 
 ## Before deep learning
 baskets-with-apriori
@@ -22,6 +22,8 @@ gru-layer
 additive-attention
 attention-over-memories
 train-a-byte-pair-encoding
+teach-with-the-right-word-or-its-own
+hide-parts-of-a-sound
 
 ## Training deep networks
 adam-and-adamw
@@ -38,6 +40,20 @@ private-training-with-dp-sgd
 less-memory-with-checkpoints
 add-gradients-in-a-ring
 kolmogorov-arnold-layer
+initialize-weights-like-kaiming-he
+orthogonal-initialization
+decoupled-or-not
+weight-normalization
+networks-of-random-depth
+drop-whole-blocks
+two-dropouts-should-agree
+one-cycle-learning-rate
+huge-batches-with-lars-and-lamb
+grow-and-shrink-the-loss-scale
+average-the-weights-at-the-end
+look-ahead-then-step-back
+several-tasks-with-uncertainty
+gradients-that-fight-each-other
 
 ## Vision
 residual-block
@@ -54,6 +70,17 @@ deformable-convolution
 feature-wise-modulation
 match-predictions-with-objects-like-detr
 positions-in-two-dimensions
+label-smoothing
+pyramid-of-features
+the-u-in-u-net
+look-at-the-picture-in-several-sizes
+pixels-from-channels
+mask-by-shape-and-by-place
+shuffle-between-groups
+wide-in-the-middle
+merge-a-convolution-with-its-normalization
+margins-between-faces
+rare-classes-count-more
 
 ## Transformers
 scaled-dot-product-attention
@@ -67,6 +94,9 @@ rmsnorm-and-swiglu
 grouped-query-attention
 mixture-of-experts
 attention-block-by-block
+hide-words-for-bert
+start-as-the-identity
+remember-patterns-with-a-hopfield-network
 
 ## Beyond attention
 causal-attention-in-linear-time
@@ -84,6 +114,19 @@ masked-autoencoder
 contrastive-loss-of-clip
 sigmoid-loss-of-siglip
 segment-with-prompts-like-sam
+a-queue-of-negatives
+a-teacher-made-of-the-student
+learn-from-unlabeled-pictures
+pull-together-whatever-has-the-same-label
+learn-without-labels-like-dino
+
+## New tasks
+recognize-classes-from-a-few-examples
+learn-to-learn-with-maml
+features-that-hide-where-they-come-from
+smaller-steps-for-early-layers
+adapters-between-frozen-layers
+learn-a-new-task-without-forgetting
 
 ## Generating images
 variational-autoencoder
@@ -97,6 +140,7 @@ sample-with-the-edm-sampler
 faster-diffusion-with-dpm-solver
 add-a-condition-with-controlnet
 consistency-models
+spectral-normalization
 
 ## Graphs
 graph-convolutional-network
@@ -129,6 +173,14 @@ where-did-the-network-look
 exact-shapley-values
 integrated-gradients
 
+## Trust and mathematics
+how-sure-is-the-network
+honest-probabilities-by-temperature
+fool-a-network-then-teach-it
+autoencoder-with-few-active-units
+closest-probabilities
+move-earth-at-the-lowest-cost
+
 ## Search and recommendations
 factorization-machine
 bayesian-personalized-ranking
@@ -155,3 +207,5 @@ prune-weights-with-wanda
 reuse-the-memory-of-earlier-prompts
 attention-in-a-ring
 predict-several-tokens-at-once-with-medusa
+train-as-if-the-weights-were-small
+remove-whole-channels
