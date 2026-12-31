@@ -8,6 +8,7 @@
     "dev": "npx nodemon src/index.js",
     "seed": "node scripts/seed.js",
     "seed:leetcode": "node scripts/leetcode/seed.js",
+    "plans:recent": "node scripts/plans/makeRecent.js",
     "seed:ml": "node scripts/leetcode/seed.js --file data/ml.json",
     "images:leetcode": "node scripts/leetcode/images.js",
     "lint": "eslint .",

@@ -17,9 +17,13 @@ function parsePlan(text) {
     };
 }
 
+/** Of what companies asked lately. makeRecent.js writes the file. */
+const readRecentPlans = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'recent.json'), 'utf8'))
+    .map(({ sections, ...plan }) => ({ ...plan, items: Object.entries(sections).flatMap(([section, slugs]) => slugs.map(slug => ({ slug, section }))) }));
+
 /** In the order of their file names, which is also the order on the page. */
-const readPlans = () => fs.readdirSync(__dirname).filter(file => file.endsWith('.md')).sort()
-    .map(file => parsePlan(fs.readFileSync(path.join(__dirname, file), 'utf8')));
+const readPlans = () => [...fs.readdirSync(__dirname).filter(file => file.endsWith('.md')).sort()
+    .map(file => parsePlan(fs.readFileSync(path.join(__dirname, file), 'utf8'))), ...readRecentPlans()];
 
 /**
  * Adds plans of well-known problems, and brings those up to date that nobody has changed in the panel.
@@ -31,13 +35,13 @@ async function seedPlans(plans = readPlans()) {
     const ids = new Map(problems.map(({ slug, _id }) => [slug, _id]));
     const now = Date.now();
     const leftOut = [];
-    for(const [i, { title, description, items }] of plans.entries()) {
+    for(const [i, { title, description, items, recent }] of plans.entries()) {
         const here = items.filter(({ slug }) => ids.has(slug)).map(({ slug, section }) => ({ problemId: ids.get(slug), section }));
         if(here.length * 2 < items.length) {
             leftOut.push(title);
             continue;
         }
-        const contents = { description, items: here, missing: items.filter(({ slug }) => !ids.has(slug)) };
+        const contents = { description, items: here, missing: items.filter(({ slug }) => !ids.has(slug)), ...(recent && { recent }) };
         const existing = await ProblemList.findOne({ title, ownerId: { $exists: false } }).select('version').lean();
         if(!existing) {
             // The first one is the newest, so it is shown first

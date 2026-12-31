@@ -5,6 +5,11 @@ const parsePagination = require('../utils/pagination');
 const { parseText, escapeRegex } = require('../utils/problemFilter');
 
 const VISIBLE = { isPublic: true, isHidden: false };
+const FILTERS = {
+    public: { ...VISIBLE, isCurated: false },
+    curated: { ...VISIBLE, isCurated: true, recent: { $exists: false } },
+    recent: { ...VISIBLE, isCurated: true, recent: { $exists: true } }
+};
 const OBJECT_ID = /^[0-9a-f]{24}$/;
 
 /** Lists of problems: private, public, or recommended by an admin. */
@@ -21,7 +26,7 @@ class ProblemListService {
         const { kind = 'public', problemId } = query;
         if(!LIST_KINDS.includes(kind)) throw new BadRequestError(`kind has to be one of ${LIST_KINDS.join(', ')}`);
         if(kind === 'mine' && !user) throw new UnauthorizedError('Please log in to see your lists');
-        const filter = kind === 'mine' ? { ownerId: user.id } : { ...VISIBLE, isCurated: kind === 'curated' };
+        const filter = kind === 'mine' ? { ownerId: user.id } : { ...FILTERS[kind] };
         const search = parseText('search', query.search);
         if(search) filter.title = { $regex: escapeRegex(search), $options: 'i' };
 
@@ -137,7 +142,8 @@ class ProblemListService {
                 ...(problems[0]?.progress && { solved: problems.filter(({ progress }) => progress === 'solved').length }),
                 problems: problems.slice((page - 1) * limit, page * limit),
                 sections: toSections(problems),
-                ...(list.missing?.length > 0 && { missing: list.missing })
+                ...(list.missing?.length > 0 && { missing: list.missing }),
+                ...(list.recent && { recent: list.recent })
             },
             pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
         };
