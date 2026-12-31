@@ -1,7 +1,7 @@
 # Machine learning problems
 
-328 problems of our own about data science, machine learning, deep learning, language models, image generation and reinforcement learning, and [45 of a course](#build-an-llm-from-scratch).
-169 of ours are the central idea of a research paper, with a link to it. Their texts, solutions and tests are our own.
+418 problems of our own about maths, data science, machine learning, deep learning, language models, image generation and reinforcement learning, and [45 of a course](#build-an-llm-from-scratch).
+219 of ours are the central idea of a research paper, with a link to it. Their texts, solutions and tests are our own.
 They have the numbers from 11001 on, and `npm run seed` adds them.
 
 A solution is a function in Python with NumPy, or in PyTorch. A test has one argument per line, as JSON. The code around

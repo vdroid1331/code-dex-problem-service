@@ -22,7 +22,7 @@ test('every seeded problem is valid and complete', async () => {
 
 test('every problem about machine learning is valid and complete', async () => {
     const own = problems.filter(({ problem }) => problem.number > 11000);
-    assert.ok(own.length >= 373);
+    assert.ok(own.length >= 463);
     for(const { problem, solutions } of own) {
         await new Problem(problem).validate();
         const languages = problem.codeStubs.map(stub => stub.language);
