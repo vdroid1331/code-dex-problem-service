@@ -42,6 +42,13 @@ function searchFor(text) {
     return { $and: [{ $or: [found, { title }] }] }; // others have an $or of their own
 }
 
+/** ?sort=number or title, with a minus in front for the other direction. */
+function parseSort({ sort = 'number' }) {
+    const [, minus, field] = /^(-?)(number|title)$/.exec(sort) ?? [];
+    if(!field || typeof sort !== 'string') throw new BadRequestError('Invalid structure for sort provided', { sort: 'Has to be number, -number, title or -title' });
+    return { field, direction: minus ? -1 : 1 };
+}
+
 /** Ids separated by commas, to look up the titles of problems. */
 function parseIds(text) {
     const ids = typeof text === 'string' ? text.split(',') : [];
@@ -62,5 +69,6 @@ function parseText(name, value = '') {
 const escapeRegex = (text) => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 
 module.exports = parseFilter;
+module.exports.parseSort = parseSort;
 module.exports.parseText = parseText;
 module.exports.escapeRegex = escapeRegex;

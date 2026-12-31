@@ -17,6 +17,10 @@ problemRouter.get('/companies', problemController.getCompanies);
 
 problemRouter.get('/solved-counts/:userId', problemController.getSolvedCounts);
 
+problemRouter.get('/random', allowGuests, problemController.getRandom);
+
+problemRouter.get('/:id/neighbors', allowGuests, problemController.getNeighbors);
+
 problemRouter.get('/:id/companies', allow('premium:use'), problemController.getCompaniesOf);
 
 problemRouter.get('/:id/similar', allowGuests, problemController.getSimilar);

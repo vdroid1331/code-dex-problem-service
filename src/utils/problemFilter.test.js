@@ -31,6 +31,12 @@ test('refuses bad filters', () => {
     }
 });
 
+test('sorts by number or title', () => {
+    assert.deepStrictEqual(parseFilter.parseSort({}), { field: 'number', direction: 1 });
+    assert.deepStrictEqual(parseFilter.parseSort({ sort: '-title' }), { field: 'title', direction: -1 });
+    for(const sort of ['', 'difficulty', '--number', { $ne: 1 }, ['title']]) assert.throws(() => parseFilter.parseSort({ sort }), { statusCode: 400 });
+});
+
 test('makes slugs', () => {
     assert.strictEqual(slugify('Pow(x, n)'), 'pow-x-n');
     assert.strictEqual(slugify("Pascal's Triangle II"), 'pascals-triangle-ii');

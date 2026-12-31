@@ -104,6 +104,8 @@ const getCompanies = answer(async () => ({ data: await problemService.getCompani
 const getCompaniesOf = answer(async req => ({ data: await problemService.getCompaniesOf(req.user, req.params.id) }));
 const pick = answer(async req => ({ data: await problemService.pick(parseBody(pickProblemsSchema, req.body)) }));
 const getContestProblem = answer(async req => ({ data: await problemService.getContestProblem(req.params.id) }));
+const getNeighbors = answer(async req => ({ data: await problemService.getNeighbors(req.params.id, req.query, req.user) }));
+const getRandom = answer(async req => ({ data: { problem: await problemService.getRandom(req.query, req.user) } }));
 const getSimilar = answer(async req => ({ data: await similarProblemService.getSimilar(req.params.id, req.user) }));
 const getMissingEmbeddings = answer(async req => ({ data: await similarProblemService.getMissing(String(req.query.model)) }));
 const saveEmbeddings = answer(req => similarProblemService.save(parseBody(saveEmbeddingsSchema, req.body)));
@@ -117,6 +119,8 @@ module.exports = {
     getCompaniesOf,
     pick,
     getContestProblem,
+    getNeighbors,
+    getRandom,
     getSimilar,
     getMissingEmbeddings,
     saveEmbeddings,

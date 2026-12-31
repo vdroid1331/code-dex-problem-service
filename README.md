@@ -118,6 +118,10 @@ These narrow the list, and can be combined:
 - `progress`: `solved`, `attempted` or `todo`. Needs an access token
 - `bookmarked`: `true` for the user's bookmarks. Needs an access token
 
+`sort` is `number`, `title`, or one of them with a minus in front for the other direction. `near` is the id of a problem: then the answer is the page where that problem is, instead of `page`. The list on the page of a problem starts there, and adds pages above and below.
+
+`GET /api/v1/problems/:id/neighbors` returns the `previous` and `next` problem, and `GET /api/v1/problems/random` any `problem`, except the one in `exclude`. Both take the same filters, and stay within the list that they make.
+
 With an access token, each problem also has the user's `progress`. It comes from the submission service. Without that service the list still works, but has no `progress`.
 
 `GET /api/v1/problems/solved-counts/:userId` returns how many problems of each difficulty there are, and how many the user has solved.
