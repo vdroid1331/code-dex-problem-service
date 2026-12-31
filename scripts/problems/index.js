@@ -12,6 +12,7 @@ const { parseSignature, toTypeName } = require('../../src/drivers/signature');
 const slugify = require('../../src/utils/slugify');
 const languages = require('../leetcode/languages');
 const { toStdin, toStdout } = require('../leetcode/literals');
+const ml = require('../ml');
 const bash = require('./bash');
 const c = require('./c');
 const companies = require('./companies');
@@ -90,4 +91,4 @@ for(const { problem } of coding) problem.companies = companies[problem.slug] ?? 
 const all = [...coding, ...sql, ...bash];
 for(const { problem } of all) problem.number = numbers[problem.slug];
 
-module.exports = all;
+module.exports = [...all, ...ml]; // which have their numbers already

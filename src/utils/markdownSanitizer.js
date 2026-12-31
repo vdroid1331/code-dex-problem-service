@@ -15,19 +15,31 @@ function sanitizeMarkdownContent(markdownContent) {
         .replace(/>/g, '&gt;');
 
     addTables(turndownService);
+    addFormulas(turndownService);
 
     // 1. Convert markdown to html
     const convertedHtml = marked.parse(markdownContent);
 
     // 2. Sanitize html
     const sanitizedHtml = sanitizeHtmlLibrary(convertedHtml, {
-        allowedTags: sanitizeHtmlLibrary.defaults.allowedTags.concat(['img'])
+        allowedTags: sanitizeHtmlLibrary.defaults.allowedTags.concat(['img']),
+        // `start`, or a list that goes on after a formula would begin at 1 again
+        allowedAttributes: { ...sanitizeHtmlLibrary.defaults.allowedAttributes, ol: ['start'] },
+        allowedClasses: { code: ['language-math'] }
     });
 
     // 3. Convert the sanitized html back to markdown
     const sanitizedMarkdown = turndownService.turndown(sanitizedHtml);
 
     return sanitizedMarkdown;
+}
+
+/** Formulas are written as ```math blocks. Turndown would indent them like other code, and forget what they are. */
+function addFormulas(turndownService) {
+    turndownService.addRule('formula', {
+        filter: node => node.nodeName === 'PRE' && node.firstChild?.className === 'language-math' && !node.textContent.includes('```'),
+        replacement: (content, node) => `\n\n\`\`\`math\n${node.textContent.trim()}\n\`\`\`\n\n`
+    });
 }
 
 /** Turndown would only keep the text of tables. The first row is always the header. */

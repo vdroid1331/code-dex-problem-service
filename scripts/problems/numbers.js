@@ -1,5 +1,5 @@
 // Maximum Subarray has its number on LeetCode. The others start at 10001, far above those of LeetCode.
-// A new problem takes the next one. Never change one that is in use, because people search for them.
+// Those about machine learning are in scripts/ml, from 11001 on. A new problem takes the next one. Never change one that is in use, because people search for them.
 module.exports = {
     'maximum-subarray': 53,
     'pair-with-target-sum': 10001,
