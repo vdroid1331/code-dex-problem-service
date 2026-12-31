@@ -1,0 +1,3204 @@
+{
+  "questions": [
+    {
+      "title": "Birds on a Branch 1",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are five birds: a quail, an owl, a raven, a falcon, and a robin.\n\n- The owl is the leftmost.\n- The robin is to the left of the raven.\n- The quail is the rightmost.\n- The raven is the third from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The quail is the rightmost",
+            "isRight": true
+          },
+          {
+            "text": "The owl is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The raven is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The falcon is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the rightmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- owl → robin → raven → falcon → quail\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 1",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are five vehicles: a hatchback, a bus, a convertible, a tractor, and a minivan.\n\n- The tractor is older than the bus.\n- The minivan is newer than the bus.\n- The hatchback is the second-newest.\n- The minivan is older than the convertible.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The hatchback is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the second-oldest",
+            "isRight": true
+          },
+          {
+            "text": "The convertible is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The tractor is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the second-oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- convertible → hatchback → minivan → bus → tractor\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 1",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a yellow book, a green book, a gray book, a blue book, and an orange book.\n\n- The gray book is to the left of the green book.\n- The gray book is the second from the right.\n- The yellow book is to the right of the orange book.\n- The blue book is the second from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The yellow book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The blue book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the leftmost",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- orange book → blue book → yellow book → gray book → green book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 2",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are five birds: a raven, an owl, a cardinal, a hummingbird, and a robin.\n\n- The cardinal is the rightmost.\n- The raven is to the left of the owl.\n- The robin is to the right of the hummingbird.\n- The hummingbird is the third from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The raven is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The owl is the second from the left",
+            "isRight": true
+          },
+          {
+            "text": "The cardinal is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the second from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- raven → owl → hummingbird → robin → cardinal\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 2",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a green book, an orange book, a gray book, a yellow book, and a purple book.\n\n- The green book is the rightmost.\n- The gray book is to the right of the orange book.\n- The purple book is to the left of the yellow book.\n- The purple book is to the right of the gray book.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The green book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The yellow book is the second from the right",
+            "isRight": true
+          },
+          {
+            "text": "The purple book is the second from the right",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- orange book → gray book → purple book → yellow book → green book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 3",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a white book, a green book, a brown book, a gray book, and an orange book.\n\n- The gray book is to the right of the orange book.\n- The green book is the second from the right.\n- The brown book is to the right of the white book.\n- The brown book is to the left of the orange book.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The white book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The brown book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the third from the left",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- white book → brown book → orange book → green book → gray book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 2",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are five vehicles: a convertible, a bus, a minivan, a truck, and a sedan.\n\n- The convertible is newer than the truck.\n- The minivan is the newest.\n- The bus is the third-newest.\n- The truck is newer than the sedan.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The convertible is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the newest",
+            "isRight": true
+          },
+          {
+            "text": "The truck is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The sedan is the newest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- minivan → convertible → bus → truck → sedan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 1",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Rob, Ada, Dan, Joe, and Mel.\n\n- Ada finished above Mel.\n- Mel finished above Dan.\n- Joe finished below Dan.\n- Ada finished second.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Rob finished last",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished last",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished last",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished last",
+            "isRight": true
+          },
+          {
+            "text": "Mel finished last",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Rob → Ada → Mel → Dan → Joe\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 3",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are five vehicles: a convertible, a sedan, a tractor, a minivan, and a limousine.\n\n- The tractor is newer than the minivan.\n- The tractor is older than the limousine.\n- The convertible is older than the sedan.\n- The convertible is the second-newest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The convertible is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The sedan is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The tractor is the second-oldest",
+            "isRight": true
+          },
+          {
+            "text": "The minivan is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The limousine is the second-oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- sedan → convertible → limousine → tractor → minivan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 1",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells five fruits: kiwis, pears, peaches, loquats, and apples.\n\n- The loquats are more expensive than the kiwis.\n- The pears are more expensive than the peaches.\n- The apples are more expensive than the loquats.\n- The apples are less expensive than the peaches.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The kiwis are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The pears are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The peaches are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The loquats are the second-cheapest",
+            "isRight": true
+          },
+          {
+            "text": "The apples are the second-cheapest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- kiwis → loquats → apples → peaches → pears\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 2",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells five fruits: oranges, cantaloupes, peaches, loquats, and kiwis.\n\n- The peaches are more expensive than the oranges.\n- The cantaloupes are more expensive than the peaches.\n- The kiwis are the third-most expensive.\n- The loquats are the second-cheapest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The oranges are the most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The cantaloupes are the most expensive",
+            "isRight": true
+          },
+          {
+            "text": "The peaches are the most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The loquats are the most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the most expensive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- oranges → loquats → kiwis → peaches → cantaloupes\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 4",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a brown book, a yellow book, an orange book, a green book, and a gray book.\n\n- The green book is to the left of the gray book.\n- The brown book is the third from the left.\n- The gray book is the second from the right.\n- The yellow book is to the left of the green book.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The brown book is the third from the left",
+            "isRight": true
+          },
+          {
+            "text": "The yellow book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the third from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- yellow book → green book → brown book → gray book → orange book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 2",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Ada, Eli, Amy, Joe, and Mel.\n\n- Ada finished above Eli.\n- Amy finished below Mel.\n- Ada finished second.\n- Mel finished below Eli.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Ada finished first",
+            "isRight": false
+          },
+          {
+            "text": "Eli finished first",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished first",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished first",
+            "isRight": true
+          },
+          {
+            "text": "Mel finished first",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Joe → Ada → Eli → Mel → Amy\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 3",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells five fruits: watermelons, oranges, loquats, plums, and kiwis.\n\n- The plums are less expensive than the kiwis.\n- The plums are more expensive than the watermelons.\n- The loquats are more expensive than the kiwis.\n- The oranges are the most expensive.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The watermelons are the cheapest",
+            "isRight": true
+          },
+          {
+            "text": "The oranges are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The loquats are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The plums are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the cheapest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- watermelons → plums → kiwis → loquats → oranges\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 5",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a yellow book, a gray book, a red book, a black book, and a white book.\n\n- The gray book is to the left of the yellow book.\n- The white book is to the left of the red book.\n- The black book is to the right of the red book.\n- The black book is to the left of the gray book.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The yellow book is the rightmost",
+            "isRight": true
+          },
+          {
+            "text": "The gray book is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The red book is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The black book is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The white book is the rightmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- white book → red book → black book → gray book → yellow book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 4",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are five vehicles: a hatchback, a convertible, a tractor, a truck, and a limousine.\n\n- The tractor is newer than the hatchback.\n- The limousine is the second-newest.\n- The truck is older than the hatchback.\n- The convertible is the second-oldest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The hatchback is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The convertible is the second-oldest",
+            "isRight": true
+          },
+          {
+            "text": "The tractor is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The truck is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The limousine is the second-oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- tractor → limousine → hatchback → convertible → truck\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 3",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Mel, Dan, Amy, Joe, and Eve.\n\n- Amy finished below Dan.\n- Mel finished first.\n- Joe finished above Dan.\n- Eve finished last.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Mel finished first",
+            "isRight": true
+          },
+          {
+            "text": "Dan finished first",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished first",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished first",
+            "isRight": false
+          },
+          {
+            "text": "Eve finished first",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Mel → Joe → Dan → Amy → Eve\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 4",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Rob, Amy, Joe, Eve, and Dan.\n\n- Rob finished below Dan.\n- Joe finished second.\n- Joe finished above Eve.\n- Eve finished above Dan.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Rob finished second",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished second",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished second",
+            "isRight": true
+          },
+          {
+            "text": "Eve finished second",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished second",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Amy → Joe → Eve → Dan → Rob\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 4",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells five fruits: watermelons, apples, mangoes, pears, and cantaloupes.\n\n- The watermelons are more expensive than the cantaloupes.\n- The mangoes are less expensive than the pears.\n- The apples are the second-cheapest.\n- The watermelons are less expensive than the mangoes.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The watermelons are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The apples are the second-cheapest",
+            "isRight": true
+          },
+          {
+            "text": "The mangoes are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The pears are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The cantaloupes are the second-cheapest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- cantaloupes → apples → watermelons → mangoes → pears\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 5",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are five vehicles: a truck, a station wagon, a motorcyle, a convertible, and a hatchback.\n\n- The convertible is newer than the truck.\n- The station wagon is newer than the hatchback.\n- The convertible is older than the hatchback.\n- The station wagon is the second-newest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The truck is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The station wagon is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The motorcyle is the newest",
+            "isRight": true
+          },
+          {
+            "text": "The convertible is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The hatchback is the newest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- motorcyle → station wagon → hatchback → convertible → truck\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 5",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Ana, Rob, Amy, Dan, and Joe.\n\n- Rob finished below Dan.\n- Joe finished below Ana.\n- Joe finished above Amy.\n- Dan finished below Amy.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Ana finished last",
+            "isRight": false
+          },
+          {
+            "text": "Rob finished last",
+            "isRight": true
+          },
+          {
+            "text": "Amy finished last",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished last",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished last",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Ana → Joe → Amy → Dan → Rob\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 6",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are five vehicles: a bus, a truck, a motorcyle, a sedan, and a hatchback.\n\n- The sedan is the second-oldest.\n- The hatchback is newer than the motorcyle.\n- The motorcyle is newer than the sedan.\n- The hatchback is older than the truck.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The bus is the oldest",
+            "isRight": true
+          },
+          {
+            "text": "The truck is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The motorcyle is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The sedan is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The hatchback is the oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- truck → hatchback → motorcyle → sedan → bus\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 6",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a yellow book, a brown book, a gray book, a black book, and a purple book.\n\n- The yellow book is to the right of the purple book.\n- The black book is to the left of the purple book.\n- The black book is the third from the left.\n- The brown book is the leftmost.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The yellow book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The brown book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The black book is the third from the left",
+            "isRight": true
+          },
+          {
+            "text": "The purple book is the third from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- brown book → gray book → black book → purple book → yellow book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 5",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells five fruits: watermelons, loquats, pears, plums, and apples.\n\n- The pears are the second-cheapest.\n- The loquats are more expensive than the pears.\n- The plums are the second-most expensive.\n- The watermelons are the most expensive.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The watermelons are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The loquats are the third-most expensive",
+            "isRight": true
+          },
+          {
+            "text": "The pears are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The plums are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The apples are the third-most expensive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- apples → pears → loquats → plums → watermelons\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 6",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Amy, Mel, Rob, Joe, and Ada.\n\n- Joe finished second.\n- Joe finished below Amy.\n- Mel finished second-to-last.\n- Ada finished last.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Amy finished last",
+            "isRight": false
+          },
+          {
+            "text": "Mel finished last",
+            "isRight": false
+          },
+          {
+            "text": "Rob finished last",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished last",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished last",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Amy → Joe → Rob → Mel → Ada\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 7",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Joe, Eve, Mya, Rob, and Dan.\n\n- Joe finished below Dan.\n- Mya finished first.\n- Dan finished below Rob.\n- Eve finished above Rob.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Joe finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Eve finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Mya finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Rob finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished second-to-last",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Mya → Eve → Rob → Dan → Joe\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 3",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are five birds: a quail, a hummingbird, a blue jay, a hawk, and a robin.\n\n- The robin is the second from the left.\n- The quail is the leftmost.\n- The blue jay is to the left of the hummingbird.\n- The hawk is the third from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The quail is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the rightmost",
+            "isRight": true
+          },
+          {
+            "text": "The blue jay is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The hawk is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the rightmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- quail → robin → hawk → blue jay → hummingbird\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 8",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Dan, Mel, Ana, Eli, and Rob.\n\n- Rob finished above Mel.\n- Mel finished second.\n- Ana finished above Eli.\n- Dan finished last.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Dan finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Mel finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Ana finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Eli finished second-to-last",
+            "isRight": true
+          },
+          {
+            "text": "Rob finished second-to-last",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Rob → Mel → Ana → Eli → Dan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 7",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a gray book, a red book, a yellow book, a blue book, and an orange book.\n\n- The gray book is to the right of the yellow book.\n- The orange book is to the right of the red book.\n- The blue book is the rightmost.\n- The gray book is to the left of the red book.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The gray book is the second from the left",
+            "isRight": true
+          },
+          {
+            "text": "The red book is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The yellow book is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The blue book is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the second from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- yellow book → gray book → red book → orange book → blue book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 9",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were five golfers: Eve, Eli, Joe, Rob, and Mya.\n\n- Rob finished above Mya.\n- Eve finished first.\n- Joe finished above Eli.\n- Joe finished below Mya.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Eve finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Eli finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished second-to-last",
+            "isRight": true
+          },
+          {
+            "text": "Rob finished second-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Mya finished second-to-last",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Eve → Rob → Mya → Joe → Eli\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 8",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a green book, a blue book, a brown book, a gray book, and a red book.\n\n- The green book is to the left of the brown book.\n- The gray book is to the left of the blue book.\n- The green book is to the right of the blue book.\n- The red book is the leftmost.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The green book is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The blue book is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The brown book is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the second from the left",
+            "isRight": true
+          },
+          {
+            "text": "The red book is the second from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- red book → gray book → blue book → green book → brown book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 6",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells five fruits: pears, mangoes, kiwis, oranges, and peaches.\n\n- The peaches are more expensive than the mangoes.\n- The oranges are more expensive than the kiwis.\n- The pears are the most expensive.\n- The mangoes are more expensive than the oranges.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The pears are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The mangoes are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the cheapest",
+            "isRight": true
+          },
+          {
+            "text": "The oranges are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The peaches are the cheapest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- kiwis → oranges → mangoes → peaches → pears\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 9",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are five books: a black book, a purple book, a yellow book, an orange book, and a red book.\n\n- The yellow book is the rightmost.\n- The black book is to the left of the orange book.\n- The orange book is to the left of the purple book.\n- The black book is the second from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The black book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The purple book is the second from the right",
+            "isRight": true
+          },
+          {
+            "text": "The yellow book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The red book is the second from the right",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- red book → black book → orange book → purple book → yellow book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 4",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are five birds: an owl, a cardinal, a robin, a hummingbird, and a crow.\n\n- The hummingbird is to the left of the owl.\n- The hummingbird is to the right of the cardinal.\n- The crow is to the left of the robin.\n- The owl is to the left of the crow.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The owl is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The cardinal is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the second from the left",
+            "isRight": true
+          },
+          {
+            "text": "The crow is the second from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- cardinal → hummingbird → owl → crow → robin\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 5",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are five birds: an owl, a crow, a raven, a robin, and a cardinal.\n\n- The raven is to the right of the owl.\n- The raven is the second from the left.\n- The robin is to the left of the crow.\n- The robin is the second from the right.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The owl is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The crow is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The raven is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The cardinal is the third from the left",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- owl → raven → cardinal → robin → crow\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 7",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are five vehicles: a tractor, a station wagon, a bus, a motorcyle, and a minivan.\n\n- The minivan is older than the motorcyle.\n- The bus is the newest.\n- The tractor is the third-newest.\n- The station wagon is the second-oldest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The tractor is the third-newest",
+            "isRight": true
+          },
+          {
+            "text": "The station wagon is the third-newest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the third-newest",
+            "isRight": false
+          },
+          {
+            "text": "The motorcyle is the third-newest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the third-newest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- bus → motorcyle → tractor → station wagon → minivan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 6",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are five birds: a cardinal, a crow, a falcon, a robin, and a blue jay.\n\n- The robin is to the right of the cardinal.\n- The cardinal is to the right of the blue jay.\n- The blue jay is the second from the left.\n- The crow is the rightmost.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The cardinal is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The crow is the rightmost",
+            "isRight": true
+          },
+          {
+            "text": "The falcon is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The blue jay is the rightmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- falcon → blue jay → cardinal → robin → crow\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 7",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are five birds: a blue jay, a cardinal, a hawk, a hummingbird, and a quail.\n\n- The quail is to the left of the blue jay.\n- The cardinal is the third from the left.\n- The quail is the second from the left.\n- The blue jay is to the left of the hummingbird.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The blue jay is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The cardinal is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hawk is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The quail is the second from the left",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- hawk → quail → cardinal → blue jay → hummingbird\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 8",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are five vehicles: a convertible, a truck, a bus, a sedan, and a motorcyle.\n\n- The bus is newer than the truck.\n- The truck is newer than the convertible.\n- The sedan is the second-oldest.\n- The motorcyle is newer than the bus.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The convertible is the second-newest",
+            "isRight": false
+          },
+          {
+            "text": "The truck is the second-newest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the second-newest",
+            "isRight": true
+          },
+          {
+            "text": "The sedan is the second-newest",
+            "isRight": false
+          },
+          {
+            "text": "The motorcyle is the second-newest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- motorcyle → bus → truck → sedan → convertible\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 8",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are five birds: a crow, a falcon, a hawk, a robin, and a quail.\n\n- The robin is to the right of the falcon.\n- The quail is to the left of the hawk.\n- The robin is the second from the left.\n- The hawk is the second from the right.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The crow is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The falcon is the leftmost",
+            "isRight": true
+          },
+          {
+            "text": "The hawk is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The quail is the leftmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- falcon → robin → quail → hawk → crow\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 10",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Ana, Eve, Ada, Dan, Rob, Amy, and Joe.\n\n- Dan finished third.\n- Ana finished above Ada.\n- Amy finished last.\n- Dan finished below Rob.\n- Eve finished below Ada.\n- Rob finished below Joe.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Ana finished third",
+            "isRight": false
+          },
+          {
+            "text": "Eve finished third",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished third",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished third",
+            "isRight": true
+          },
+          {
+            "text": "Rob finished third",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished third",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished third",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Joe → Rob → Dan → Ana → Ada → Eve → Amy\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 9",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are seven vehicles: a bus, a motorcyle, a hatchback, a station wagon, a minivan, a truck, and a limousine.\n\n- The station wagon is the fourth-newest.\n- The motorcyle is newer than the truck.\n- The station wagon is older than the hatchback.\n- The minivan is newer than the hatchback.\n- The bus is newer than the minivan.\n- The truck is newer than the limousine.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The bus is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The motorcyle is the third-oldest",
+            "isRight": true
+          },
+          {
+            "text": "The hatchback is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The station wagon is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The truck is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The limousine is the third-oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- bus → minivan → hatchback → station wagon → motorcyle → truck → limousine\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 9",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: a hummingbird, a cardinal, a blue jay, an owl, a raven, a quail, and a robin.\n\n- The hummingbird is to the left of the quail.\n- The robin is to the left of the cardinal.\n- The blue jay is the leftmost.\n- The cardinal is the fourth from the left.\n- The raven is the third from the right.\n- The owl is the third from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The hummingbird is the second from the right",
+            "isRight": true
+          },
+          {
+            "text": "The cardinal is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The blue jay is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The owl is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The raven is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The quail is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the second from the right",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- blue jay → robin → owl → cardinal → raven → hummingbird → quail\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 10",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: a robin, an owl, a quail, a falcon, a hummingbird, a cardinal, and a crow.\n\n- The hummingbird is to the left of the falcon.\n- The crow is to the right of the cardinal.\n- The cardinal is the second from the right.\n- The quail is the third from the right.\n- The falcon is to the left of the robin.\n- The owl is the second from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The robin is the fourth from the left",
+            "isRight": true
+          },
+          {
+            "text": "The owl is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The quail is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The falcon is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The cardinal is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The crow is the fourth from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- hummingbird → owl → falcon → robin → quail → cardinal → crow\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 7",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells seven fruits: kiwis, plums, mangoes, watermelons, pears, peaches, and oranges.\n\n- The pears are the third-cheapest.\n- The kiwis are the second-most expensive.\n- The pears are more expensive than the plums.\n- The oranges are less expensive than the kiwis.\n- The mangoes are the third-most expensive.\n- The peaches are the second-cheapest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The kiwis are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The plums are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The mangoes are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The watermelons are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The pears are the second-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The peaches are the second-cheapest",
+            "isRight": true
+          },
+          {
+            "text": "The oranges are the second-cheapest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- plums → peaches → pears → oranges → mangoes → kiwis → watermelons\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 11",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Eli, Eve, Mel, Joe, Mya, Rob, and Ada.\n\n- Ada finished above Mya.\n- Eli finished below Joe.\n- Eli finished above Eve.\n- Ada finished second-to-last.\n- Mel finished third.\n- Rob finished fourth.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Eli finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Eve finished third-to-last",
+            "isRight": true
+          },
+          {
+            "text": "Mel finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Mya finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Rob finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished third-to-last",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Joe → Eli → Mel → Rob → Eve → Ada → Mya\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 12",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Amy, Eve, Ada, Rob, Dan, Mel, and Joe.\n\n- Joe finished third.\n- Dan finished last.\n- Eve finished first.\n- Mel finished below Rob.\n- Ada finished above Joe.\n- Rob finished third-to-last.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Amy finished last",
+            "isRight": false
+          },
+          {
+            "text": "Eve finished last",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished last",
+            "isRight": false
+          },
+          {
+            "text": "Rob finished last",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished last",
+            "isRight": true
+          },
+          {
+            "text": "Mel finished last",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished last",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Eve → Ada → Joe → Amy → Rob → Mel → Dan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 8",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells seven fruits: oranges, loquats, apples, kiwis, mangoes, plums, and peaches.\n\n- The apples are the second-cheapest.\n- The peaches are the cheapest.\n- The plums are the fourth-most expensive.\n- The loquats are the third-cheapest.\n- The kiwis are more expensive than the mangoes.\n- The oranges are less expensive than the mangoes.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The oranges are the third-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The loquats are the third-cheapest",
+            "isRight": true
+          },
+          {
+            "text": "The apples are the third-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the third-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The mangoes are the third-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The plums are the third-cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The peaches are the third-cheapest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- peaches → apples → loquats → plums → oranges → mangoes → kiwis\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 10",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are seven vehicles: a limousine, a truck, a minivan, a tractor, a hatchback, a bus, and a convertible.\n\n- The convertible is the second-oldest.\n- The tractor is the fourth-newest.\n- The minivan is older than the truck.\n- The truck is older than the limousine.\n- The hatchback is the third-oldest.\n- The bus is newer than the limousine.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The limousine is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The truck is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the oldest",
+            "isRight": true
+          },
+          {
+            "text": "The tractor is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The hatchback is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The convertible is the oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- bus → limousine → truck → tractor → hatchback → convertible → minivan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 10",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are seven books: a brown book, a yellow book, a black book, a white book, a green book, an orange book, and a purple book.\n\n- The purple book is the rightmost.\n- The yellow book is the leftmost.\n- The orange book is the second from the right.\n- The brown book is to the left of the green book.\n- The brown book is to the right of the black book.\n- The white book is the fourth from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The brown book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The yellow book is the leftmost",
+            "isRight": true
+          },
+          {
+            "text": "The black book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The white book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The purple book is the leftmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- yellow book → black book → brown book → white book → green book → orange book → purple book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 9",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells seven fruits: mangoes, watermelons, peaches, kiwis, oranges, cantaloupes, and plums.\n\n- The watermelons are the cheapest.\n- The peaches are more expensive than the mangoes.\n- The cantaloupes are the second-most expensive.\n- The oranges are more expensive than the cantaloupes.\n- The peaches are less expensive than the plums.\n- The kiwis are the third-cheapest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The mangoes are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The watermelons are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The peaches are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The oranges are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The cantaloupes are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The plums are the third-most expensive",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- watermelons → mangoes → kiwis → peaches → plums → cantaloupes → oranges\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 11",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are seven books: a brown book, a white book, a black book, a yellow book, an orange book, a blue book, and a green book.\n\n- The yellow book is the rightmost.\n- The blue book is to the left of the orange book.\n- The green book is to the right of the white book.\n- The blue book is to the right of the green book.\n- The black book is the fourth from the left.\n- The brown book is the third from the right.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The brown book is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The white book is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The black book is the fourth from the left",
+            "isRight": true
+          },
+          {
+            "text": "The yellow book is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The blue book is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the fourth from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- white book → green book → blue book → black book → brown book → orange book → yellow book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 13",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Joe, Dan, Ana, Mel, Ada, Eve, and Amy.\n\n- Eve finished above Amy.\n- Dan finished second.\n- Ada finished below Ana.\n- Ana finished third-to-last.\n- Mel finished last.\n- Amy finished third.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Joe finished last",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished last",
+            "isRight": false
+          },
+          {
+            "text": "Ana finished last",
+            "isRight": false
+          },
+          {
+            "text": "Mel finished last",
+            "isRight": true
+          },
+          {
+            "text": "Ada finished last",
+            "isRight": false
+          },
+          {
+            "text": "Eve finished last",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished last",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Eve → Dan → Amy → Joe → Ana → Ada → Mel\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 11",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: a raven, a hummingbird, a robin, a crow, a quail, a blue jay, and a cardinal.\n\n- The hummingbird is to the left of the crow.\n- The quail is to the right of the crow.\n- The raven is to the left of the robin.\n- The blue jay is the third from the right.\n- The cardinal is the leftmost.\n- The hummingbird is the fourth from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The raven is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The crow is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The quail is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The blue jay is the third from the right",
+            "isRight": true
+          },
+          {
+            "text": "The cardinal is the third from the right",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- cardinal → raven → robin → hummingbird → blue jay → crow → quail\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 12",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: a raven, a cardinal, a falcon, an owl, a blue jay, a quail, and a robin.\n\n- The owl is the second from the right.\n- The cardinal is the fourth from the left.\n- The falcon is to the left of the blue jay.\n- The quail is to the left of the falcon.\n- The raven is the second from the left.\n- The robin is to the left of the quail.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The raven is the second from the left",
+            "isRight": true
+          },
+          {
+            "text": "The cardinal is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The falcon is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The owl is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The blue jay is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The quail is the second from the left",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the second from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- robin → raven → quail → cardinal → falcon → owl → blue jay\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 12",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are seven books: a black book, a yellow book, a white book, a gray book, a purple book, an orange book, and a green book.\n\n- The green book is to the left of the gray book.\n- The gray book is the third from the right.\n- The white book is the rightmost.\n- The orange book is the second from the left.\n- The black book is to the right of the yellow book.\n- The black book is the third from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The black book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The yellow book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The white book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The purple book is the second from the right",
+            "isRight": true
+          },
+          {
+            "text": "The orange book is the second from the right",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the second from the right",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- yellow book → orange book → black book → green book → gray book → purple book → white book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 10",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells seven fruits: plums, kiwis, cantaloupes, pears, watermelons, apples, and loquats.\n\n- The watermelons are more expensive than the cantaloupes.\n- The apples are less expensive than the cantaloupes.\n- The watermelons are the second-most expensive.\n- The loquats are less expensive than the kiwis.\n- The apples are more expensive than the loquats.\n- The loquats are the third-cheapest.\n- The plums are the cheapest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The plums are the most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the most expensive",
+            "isRight": true
+          },
+          {
+            "text": "The cantaloupes are the most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The pears are the most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The watermelons are the most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The apples are the most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The loquats are the most expensive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- plums → pears → loquats → apples → cantaloupes → watermelons → kiwis\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 13",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are seven books: a green book, a brown book, a white book, a black book, an orange book, a purple book, and a yellow book.\n\n- The purple book is to the left of the yellow book.\n- The green book is to the left of the white book.\n- The brown book is to the right of the yellow book.\n- The white book is the fourth from the left.\n- The green book is to the right of the orange book.\n- The black book is the second from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The green book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The brown book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The white book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The black book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the leftmost",
+            "isRight": true
+          },
+          {
+            "text": "The purple book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The yellow book is the leftmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- orange book → black book → green book → white book → purple book → yellow book → brown book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 11",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are seven vehicles: a truck, a hatchback, a minivan, a bus, a tractor, a station wagon, and a convertible.\n\n- The station wagon is the fourth-newest.\n- The minivan is the third-newest.\n- The tractor is the second-oldest.\n- The convertible is older than the station wagon.\n- The truck is newer than the bus.\n- The hatchback is older than the convertible.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The truck is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The hatchback is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The tractor is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The station wagon is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The convertible is the third-oldest",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- truck → bus → minivan → station wagon → convertible → tractor → hatchback\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 13",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: a hawk, a hummingbird, a quail, an owl, a crow, a robin, and a cardinal.\n\n- The cardinal is the second from the right.\n- The hawk is the rightmost.\n- The owl is to the left of the hummingbird.\n- The robin is to the left of the quail.\n- The owl is to the right of the crow.\n- The robin is the fourth from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The hawk is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The quail is the third from the right",
+            "isRight": true
+          },
+          {
+            "text": "The owl is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The crow is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The cardinal is the third from the right",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- crow → owl → hummingbird → robin → quail → cardinal → hawk\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 14",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: an owl, a crow, a falcon, a cardinal, a hummingbird, a quail, and a hawk.\n\n- The falcon is to the left of the crow.\n- The quail is to the right of the cardinal.\n- The hummingbird is to the right of the quail.\n- The falcon is the second from the right.\n- The hummingbird is to the left of the hawk.\n- The owl is the third from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The owl is the third from the left",
+            "isRight": true
+          },
+          {
+            "text": "The crow is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The falcon is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The cardinal is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The quail is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hawk is the third from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- cardinal → quail → owl → hummingbird → hawk → falcon → crow\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 11",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells seven fruits: watermelons, mangoes, kiwis, pears, cantaloupes, oranges, and peaches.\n\n- The oranges are more expensive than the peaches.\n- The cantaloupes are the fourth-most expensive.\n- The pears are less expensive than the cantaloupes.\n- The peaches are the second-most expensive.\n- The mangoes are the cheapest.\n- The kiwis are the third-cheapest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The watermelons are the fourth-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The mangoes are the fourth-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the fourth-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The pears are the fourth-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The cantaloupes are the fourth-most expensive",
+            "isRight": true
+          },
+          {
+            "text": "The oranges are the fourth-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The peaches are the fourth-most expensive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- mangoes → pears → kiwis → cantaloupes → watermelons → peaches → oranges\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 15",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: a cardinal, a blue jay, a robin, a falcon, a quail, a hummingbird, and a raven.\n\n- The falcon is to the right of the quail.\n- The robin is to the right of the hummingbird.\n- The raven is to the left of the quail.\n- The blue jay is the second from the left.\n- The robin is the third from the left.\n- The cardinal is the third from the right.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The cardinal is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The blue jay is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The robin is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The falcon is the rightmost",
+            "isRight": true
+          },
+          {
+            "text": "The quail is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The raven is the rightmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- hummingbird → blue jay → robin → raven → cardinal → quail → falcon\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 16",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: a blue jay, an owl, a falcon, a hawk, a raven, a crow, and a hummingbird.\n\n- The falcon is the second from the left.\n- The crow is the rightmost.\n- The hummingbird is to the right of the blue jay.\n- The hawk is to the right of the hummingbird.\n- The blue jay is to the right of the owl.\n- The raven is to the left of the falcon.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The blue jay is the fourth from the left",
+            "isRight": true
+          },
+          {
+            "text": "The owl is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The falcon is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hawk is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The raven is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The crow is the fourth from the left",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the fourth from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- raven → falcon → owl → blue jay → hummingbird → hawk → crow\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 12",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are seven vehicles: a sedan, a minivan, a motorcyle, a limousine, a hatchback, a truck, and a tractor.\n\n- The motorcyle is older than the tractor.\n- The hatchback is older than the limousine.\n- The hatchback is newer than the truck.\n- The truck is newer than the tractor.\n- The minivan is the second-newest.\n- The sedan is the third-newest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The sedan is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The motorcyle is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The limousine is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The hatchback is the third-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The truck is the third-oldest",
+            "isRight": true
+          },
+          {
+            "text": "The tractor is the third-oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- limousine → minivan → sedan → hatchback → truck → tractor → motorcyle\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 14",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Eve, Rob, Dan, Mel, Ana, Eli, and Ada.\n\n- Ada finished above Rob.\n- Eve finished below Rob.\n- Mel finished above Eli.\n- Ada finished below Dan.\n- Ana finished third.\n- Eli finished second.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Eve finished fourth",
+            "isRight": false
+          },
+          {
+            "text": "Rob finished fourth",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished fourth",
+            "isRight": true
+          },
+          {
+            "text": "Mel finished fourth",
+            "isRight": false
+          },
+          {
+            "text": "Ana finished fourth",
+            "isRight": false
+          },
+          {
+            "text": "Eli finished fourth",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished fourth",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Mel → Eli → Ana → Dan → Ada → Rob → Eve\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 13",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are seven vehicles: a limousine, a convertible, a station wagon, a minivan, a bus, a tractor, and a truck.\n\n- The minivan is the oldest.\n- The truck is older than the station wagon.\n- The truck is newer than the limousine.\n- The bus is newer than the convertible.\n- The bus is older than the tractor.\n- The limousine is newer than the tractor.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The limousine is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The convertible is the second-oldest",
+            "isRight": true
+          },
+          {
+            "text": "The station wagon is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The tractor is the second-oldest",
+            "isRight": false
+          },
+          {
+            "text": "The truck is the second-oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- station wagon → truck → limousine → tractor → bus → convertible → minivan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 14",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are seven books: a blue book, a yellow book, a brown book, a gray book, a green book, a purple book, and an orange book.\n\n- The blue book is to the right of the brown book.\n- The gray book is the rightmost.\n- The purple book is to the left of the green book.\n- The green book is to the left of the yellow book.\n- The brown book is the second from the left.\n- The purple book is to the right of the blue book.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The blue book is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The yellow book is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The brown book is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the third from the right",
+            "isRight": true
+          },
+          {
+            "text": "The purple book is the third from the right",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the third from the right",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- orange book → brown book → blue book → purple book → green book → yellow book → gray book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 14",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are seven vehicles: a station wagon, a limousine, a truck, a minivan, a motorcyle, a hatchback, and a bus.\n\n- The motorcyle is older than the truck.\n- The station wagon is older than the hatchback.\n- The motorcyle is newer than the hatchback.\n- The bus is the second-newest.\n- The minivan is the oldest.\n- The limousine is older than the station wagon.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The station wagon is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The limousine is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The truck is the newest",
+            "isRight": true
+          },
+          {
+            "text": "The minivan is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The motorcyle is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The hatchback is the newest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the newest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- truck → bus → motorcyle → hatchback → station wagon → limousine → minivan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 15",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Joe, Dan, Ada, Amy, Rob, Mya, and Mel.\n\n- Ada finished below Amy.\n- Joe finished below Dan.\n- Dan finished below Ada.\n- Mel finished third-to-last.\n- Amy finished third.\n- Rob finished below Mya.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Joe finished third",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished third",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished third",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished third",
+            "isRight": true
+          },
+          {
+            "text": "Rob finished third",
+            "isRight": false
+          },
+          {
+            "text": "Mya finished third",
+            "isRight": false
+          },
+          {
+            "text": "Mel finished third",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Mya → Rob → Amy → Ada → Mel → Dan → Joe\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 16",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Eli, Ada, Amy, Ana, Eve, Mel, and Dan.\n\n- Ada finished above Mel.\n- Dan finished above Ada.\n- Amy finished last.\n- Ana finished third-to-last.\n- Dan finished below Eli.\n- Eve finished third.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Eli finished last",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished last",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished last",
+            "isRight": true
+          },
+          {
+            "text": "Ana finished last",
+            "isRight": false
+          },
+          {
+            "text": "Eve finished last",
+            "isRight": false
+          },
+          {
+            "text": "Mel finished last",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished last",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Eli → Dan → Eve → Ada → Ana → Mel → Amy\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 17",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Ada, Ana, Rob, Amy, Dan, Joe, and Eli.\n\n- Eli finished below Amy.\n- Ada finished third.\n- Amy finished below Rob.\n- Dan finished last.\n- Rob finished second.\n- Ana finished fourth.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Ada finished third",
+            "isRight": true
+          },
+          {
+            "text": "Ana finished third",
+            "isRight": false
+          },
+          {
+            "text": "Rob finished third",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished third",
+            "isRight": false
+          },
+          {
+            "text": "Dan finished third",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished third",
+            "isRight": false
+          },
+          {
+            "text": "Eli finished third",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Joe → Rob → Ada → Ana → Amy → Eli → Dan\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 15",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are seven books: a red book, a purple book, a green book, a white book, an orange book, a blue book, and a gray book.\n\n- The green book is to the left of the white book.\n- The red book is to the left of the purple book.\n- The red book is to the right of the orange book.\n- The gray book is the second from the left.\n- The purple book is to the left of the green book.\n- The blue book is the fourth from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The red book is the third from the left",
+            "isRight": true
+          },
+          {
+            "text": "The purple book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The white book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The orange book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The blue book is the third from the left",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the third from the left",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- orange book → gray book → red book → blue book → purple book → green book → white book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 12",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells seven fruits: loquats, cantaloupes, watermelons, apples, oranges, pears, and mangoes.\n\n- The oranges are the second-cheapest.\n- The apples are less expensive than the pears.\n- The mangoes are more expensive than the cantaloupes.\n- The mangoes are the third-cheapest.\n- The watermelons are the second-most expensive.\n- The loquats are the third-most expensive.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The loquats are the second-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The cantaloupes are the second-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The watermelons are the second-most expensive",
+            "isRight": true
+          },
+          {
+            "text": "The apples are the second-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The oranges are the second-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The pears are the second-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The mangoes are the second-most expensive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- cantaloupes → oranges → mangoes → apples → loquats → watermelons → pears\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Antique Car Show 15",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In an antique car show, there are seven vehicles: a station wagon, a sedan, a bus, a motorcyle, a hatchback, a tractor, and a minivan.\n\n- The sedan is the third-oldest.\n- The tractor is newer than the motorcyle.\n- The bus is older than the motorcyle.\n- The bus is newer than the hatchback.\n- The minivan is the newest.\n- The station wagon is the oldest.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The station wagon is the oldest",
+            "isRight": true
+          },
+          {
+            "text": "The sedan is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The bus is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The motorcyle is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The hatchback is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The tractor is the oldest",
+            "isRight": false
+          },
+          {
+            "text": "The minivan is the oldest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from newest to oldest:\n\n- minivan → tractor → motorcyle → bus → sedan → hatchback → station wagon\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Golf Tournament 18",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "In a golf tournament, there were seven golfers: Ana, Eli, Mya, Amy, Joe, Mel, and Ada.\n\n- Ada finished above Mel.\n- Ada finished third-to-last.\n- Amy finished above Ana.\n- Mya finished second-to-last.\n- Joe finished above Amy.\n- Eli finished below Ana.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Ana finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Eli finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Mya finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Amy finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Joe finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Mel finished third-to-last",
+            "isRight": false
+          },
+          {
+            "text": "Ada finished third-to-last",
+            "isRight": true
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from first to last:\n\n- Joe → Amy → Ana → Eli → Ada → Mya → Mel\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 13",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells seven fruits: apples, plums, mangoes, watermelons, oranges, kiwis, and loquats.\n\n- The watermelons are less expensive than the plums.\n- The watermelons are more expensive than the oranges.\n- The kiwis are less expensive than the oranges.\n- The apples are more expensive than the loquats.\n- The plums are less expensive than the mangoes.\n- The mangoes are the third-most expensive.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The apples are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The plums are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The mangoes are the third-most expensive",
+            "isRight": true
+          },
+          {
+            "text": "The watermelons are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The oranges are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the third-most expensive",
+            "isRight": false
+          },
+          {
+            "text": "The loquats are the third-most expensive",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- kiwis → oranges → watermelons → plums → mangoes → loquats → apples\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Books on a Shelf 16",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a shelf, there are seven books: a white book, a gray book, a yellow book, a purple book, a red book, a black book, and a green book.\n\n- The black book is the second from the right.\n- The red book is to the left of the green book.\n- The red book is the second from the left.\n- The gray book is the third from the right.\n- The yellow book is the third from the left.\n- The white book is the fourth from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The white book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The gray book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The yellow book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The purple book is the leftmost",
+            "isRight": true
+          },
+          {
+            "text": "The red book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The black book is the leftmost",
+            "isRight": false
+          },
+          {
+            "text": "The green book is the leftmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- purple book → red book → yellow book → white book → gray book → black book → green book\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "The Fruit Stand 14",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "A fruit stand sells seven fruits: mangoes, kiwis, oranges, watermelons, apples, pears, and loquats.\n\n- The loquats are less expensive than the oranges.\n- The oranges are the third-most expensive.\n- The apples are the cheapest.\n- The kiwis are more expensive than the pears.\n- The mangoes are more expensive than the watermelons.\n- The loquats are more expensive than the kiwis.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The mangoes are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The kiwis are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The oranges are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The watermelons are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The apples are the cheapest",
+            "isRight": true
+          },
+          {
+            "text": "The pears are the cheapest",
+            "isRight": false
+          },
+          {
+            "text": "The loquats are the cheapest",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from cheapest to most expensive:\n\n- apples → pears → kiwis → loquats → oranges → watermelons → mangoes\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    },
+    {
+      "title": "Birds on a Branch 17",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Logic",
+        "Arrangements"
+      ],
+      "description": "On a branch, there are seven birds: a blue jay, a falcon, a raven, a crow, a robin, an owl, and a hummingbird.\n\n- The robin is to the left of the owl.\n- The crow is the rightmost.\n- The hummingbird is the fourth from the left.\n- The owl is the third from the right.\n- The blue jay is to the left of the robin.\n- The raven is the second from the left.\n\nWhich statement is true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The blue jay is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The falcon is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The raven is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The crow is the rightmost",
+            "isRight": true
+          },
+          {
+            "text": "The robin is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The owl is the rightmost",
+            "isRight": false
+          },
+          {
+            "text": "The hummingbird is the rightmost",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only one order fits all the statements, from left to right:\n\n- blue jay → raven → robin → hummingbird → owl → falcon → crow\n\nStart with the statements that name a place, and then fit in the ones that only compare two."
+    }
+  ]
+}

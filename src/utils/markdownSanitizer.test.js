@@ -53,6 +53,12 @@ test('keeps formulas as they are', () => {
     assert.doesNotMatch(render('~~~math\n```\n<script>alert(1)</script>\n~~~'), /<script/i);
 });
 
+test('keeps charts as they are', () => {
+    const chart = '```chart\n{"type":"bar","title":"Sales <2025>","unit":"%","labels":["2024","2025"],"series":[{"name":"A_1 & B","values":[10,20]}]}\n```';
+    assert.ok(sanitize(`Look:\n\n${chart}\n\nHow much?`).includes(chart));
+    assert.doesNotMatch(render('~~~chart\n<script>alert(1)</script>\n~~~'), /<script/i);
+});
+
 test('goes on counting after something between two items', () => {
     assert.match(sanitize('1. One\n\n```math\nx\n```\n\n2. Two\n3. Three'), /^1\. +One[^]*\n2\. +Two\n3\. +Three/);
 });

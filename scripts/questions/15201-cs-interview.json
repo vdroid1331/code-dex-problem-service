@@ -1,0 +1,1407 @@
+{
+  "questions": [
+    {
+      "title": "What an Operating System Does",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What does an operating system do?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Hides the hardware behind processes, files and sockets",
+          "Shares CPU, memory and devices",
+          "Protects processes from each other",
+          "Names system calls"
+        ]
+      },
+      "editorial": "It virtualizes hardware (each process thinks it has its own CPU and memory), manages shared resources fairly and safely (scheduling, memory, devices), and provides abstractions like files, sockets and processes through system calls. It also protects processes from each other and the kernel from processes."
+    },
+    {
+      "title": "Process or Thread",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "Process vs thread?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Own address space or a shared one",
+          "What a thread has for itself, such as a stack",
+          "What it costs to start one",
+          "What happens to the others after a crash",
+          "An example of when to use which"
+        ]
+      },
+      "editorial": "| | Process | Thread |\n|---|---|---|\n| Memory | Own address space | Shares the process's address space |\n| Creation cost | Higher (new page tables, resources) | Lower |\n| Communication | IPC: pipes, sockets, shared memory | Shared variables (needs synchronization) |\n| Failure isolation | A crash usually affects only that process | A crash takes down the whole process |\n| Has its own | PID, address space, file descriptor table | Stack, registers, program counter, thread-local storage |\n\nExample: browsers run sites in separate processes for isolation, while a web server uses threads or async tasks within a process for cheap concurrency."
+    },
+    {
+      "title": "Context Switches",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What is a context switch and why is it expensive?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "What is saved and loaded",
+          "Caches and the TLB are cold afterwards",
+          "Why too many threads slow a program down"
+        ]
+      },
+      "editorial": "The kernel saves one thread's CPU state (registers, program counter, stack pointer) and loads another's. Switching between processes may also change the address space, which can flush or invalidate TLB entries. The direct cost is microseconds; the bigger indirect cost is cold caches. Too many runnable threads means time lost to switching instead of work."
+    },
+    {
+      "title": "User Mode and Kernel Mode",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "User mode vs kernel mode? What is a system call?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "What user mode can't do",
+          "A system call is a controlled way into the kernel",
+          "Two examples of system calls",
+          "Why they cost more than a function call"
+        ]
+      },
+      "editorial": "The CPU runs application code in a restricted mode that can't touch hardware or other processes' memory. A system call (`read`, `write`, `open`, `fork`, `mmap`) is a controlled trap into the kernel, which checks arguments, does the privileged work, and returns. System calls cost far more than a normal function call, which is why buffered I/O batches many small writes into one `write` call."
+    },
+    {
+      "title": "What fork and exec Do",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What happens on fork() and exec()?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "fork makes a copy of the process",
+          "Copy-on-write makes that cheap",
+          "exec replaces the program",
+          "How a shell uses both"
+        ]
+      },
+      "editorial": "`fork()` creates a child process that is a copy of the parent. Modern kernels use **copy-on-write**: parent and child share physical pages marked read-only until one writes, so fork is cheap. `exec()` replaces the current process image with a new program. Shells do fork, then exec in the child."
+    },
+    {
+      "title": "The States of a Process",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "Explain the process states.\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "New, ready, running, blocked and terminated",
+          "What makes a process blocked",
+          "What a zombie is",
+          "What an orphan is"
+        ]
+      },
+      "editorial": "New, ready (waiting for a CPU), running, blocked/waiting (on I/O, a lock, a timer), and terminated. A terminated child whose parent hasn't collected its exit status is a **zombie**; a running process whose parent died is an **orphan** and gets adopted by init."
+    },
+    {
+      "title": "Scheduling Compared",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "Compare CPU scheduling algorithms.\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "At least three algorithms",
+          "The convoy effect of first come, first served",
+          "Why shortest job first has the lowest average waiting time",
+          "What the size of the time slice changes",
+          "Starvation, and aging against it"
+        ]
+      },
+      "editorial": "| Algorithm | Idea | Good | Bad |\n|---|---|---|---|\n| FCFS | Run in arrival order | Simple, fair in order | Convoy effect: short jobs wait behind long ones |\n| SJF / SRTF | Shortest (remaining) job first | Minimizes average waiting time | Needs job length; can starve long jobs |\n| Round robin | Fixed time slice, rotate | Good response time | Too small a quantum wastes time switching |\n| Priority | Highest priority first | Expresses importance | Starvation; fix with aging |\n| Multilevel feedback queue | Jobs move between priority queues based on behavior | Favors interactive jobs without knowing lengths | Complex to tune |\n| CFS / EEVDF (Linux) | Fair share of CPU weighted by niceness; EEVDF replaced CFS as the default in Linux 6.6 | Fairness plus latency control | More complex |\n\nWith jobs A(arrives 0, runs 8), B(1, 4), C(2, 2): FCFS waiting times are A=0, B=7, C=10; non-preemptive SJF gives A=0, B=9, C=6."
+    },
+    {
+      "title": "Virtual Memory",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What is virtual memory?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Each process has its own addresses",
+          "Page tables, and who reads them",
+          "Isolation",
+          "More memory than there is RAM",
+          "Sharing of pages"
+        ]
+      },
+      "editorial": "Each process gets its own large, contiguous-looking address space. The hardware MMU translates virtual addresses to physical ones using **page tables** maintained by the kernel, typically with 4 KiB pages. Benefits: isolation between processes, memory larger than RAM (via swapping), sharing (libraries, copy-on-write), and memory-mapped files."
+    },
+    {
+      "title": "What the TLB Is For",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What is a TLB?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "It caches translations of addresses",
+          "What happens on a miss",
+          "Why huge pages help"
+        ]
+      },
+      "editorial": "The translation lookaside buffer caches recent virtual-to-physical translations so the CPU doesn't walk the page table on every access. TLB misses are expensive, which is one reason huge pages (2 MiB/1 GiB) help memory-heavy workloads like databases."
+    },
+    {
+      "title": "Page Faults",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What is a page fault? Minor vs major?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "A page that isn't mapped leads into the kernel",
+          "Minor: already in memory",
+          "Major: read from disk",
+          "What happens with an address that isn't valid"
+        ]
+      },
+      "editorial": "An access to a virtual page that isn't currently mapped in physical memory traps to the kernel. **Minor:** the page is in memory but not mapped for this process (e.g. shared library, copy-on-write), cheap. **Major:** the page must be read from disk (swap or file), slow. An access to an invalid address raises a segmentation fault instead."
+    },
+    {
+      "title": "Which Page to Replace",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "Compare page replacement policies.\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "FIFO, LRU and the optimal one",
+          "Why the optimal one can't be built",
+          "Belady's anomaly",
+          "Real systems only come close to LRU"
+        ]
+      },
+      "editorial": "FIFO evicts the oldest page and can suffer **Belady's anomaly** (more frames causing more faults). LRU evicts the least recently used and approximates the optimal policy well; real kernels use approximations (clock algorithm, active/inactive lists). OPT (evict the page used furthest in the future) is the theoretical best and is used only as a benchmark. An example of Belady's anomaly: the reference string `1 2 3 4 1 2 5 1 2 3 4 5` gives 9 faults with 3 FIFO frames and 10 with 4."
+    },
+    {
+      "title": "Thrashing",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What is thrashing?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "The working sets don't fit into memory",
+          "The system pages instead of working",
+          "Two ways out"
+        ]
+      },
+      "editorial": "The working sets of running processes don't fit in RAM, so the system spends most of its time paging instead of working. Fixes: add memory, run fewer processes, reduce working sets."
+    },
+    {
+      "title": "Stack and Heap",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "Stack vs heap?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "What is on each of them",
+          "Who frees the memory",
+          "The stack is small, and there is one for each thread",
+          "Fragmentation of the heap"
+        ]
+      },
+      "editorial": "The stack holds function frames (locals, return addresses), grows and shrinks automatically, is per-thread and fast, and is limited in size (deep recursion overflows it). The heap holds dynamically allocated memory with arbitrary lifetimes, managed by an allocator or garbage collector, and can fragment."
+    },
+    {
+      "title": "Leaks Despite a Garbage Collector",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What is a memory leak in a garbage-collected language?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Still reachable, but no longer needed",
+          "Two typical causes",
+          "How you would find one"
+        ]
+      },
+      "editorial": "Memory that is still reachable but no longer needed: a growing cache without eviction, listeners never removed, global collections, closures capturing large objects. The GC can only free unreachable objects."
+    },
+    {
+      "title": "How a File Is Stored",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "How does a file system store a file?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "The inode, and what is in it",
+          "Directories map names to inodes",
+          "The page cache, and fsync",
+          "Journaling or copy-on-write against crashes"
+        ]
+      },
+      "editorial": "Metadata lives in an inode (permissions, size, timestamps, pointers to data blocks or extents); directory entries map names to inode numbers. Writes go to the page cache first and are flushed later, so `fsync` is needed for durability. Journaling (ext4, XFS) or copy-on-write (Btrfs, ZFS) keeps the file system consistent after a crash."
+    },
+    {
+      "title": "Interrupts",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What is an interrupt?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "A signal from hardware stops the CPU",
+          "A handler in the kernel runs",
+          "Two examples",
+          "The timer lets the scheduler take the CPU away"
+        ]
+      },
+      "editorial": "A signal from hardware (a network packet arrived, a disk read completed, a timer fired) that makes the CPU pause and run a handler in the kernel. Timer interrupts are what let the scheduler preempt a running thread."
+    },
+    {
+      "title": "Blocking and Asynchronous I/O",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "Blocking, non-blocking, and asynchronous I/O?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "What blocking does to the thread",
+          "Non-blocking calls and epoll or kqueue",
+          "How one thread serves thousands of connections",
+          "Completion: io_uring or IOCP"
+        ]
+      },
+      "editorial": "Blocking I/O puts the thread to sleep until data is ready. Non-blocking I/O returns immediately with \"would block,\" and readiness APIs (`epoll` on Linux, `kqueue` on BSD/macOS) tell you which of many sockets are ready, letting one thread handle thousands of connections (the event loop model of Node.js, nginx, Python asyncio). Completion-based async I/O (`io_uring` on Linux, IOCP on Windows) submits operations and gets notified when they finish."
+    },
+    {
+      "title": "Direct Memory Access",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What is DMA?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Devices copy without the CPU",
+          "The CPU hears about it by an interrupt",
+          "What the CPU does meanwhile"
+        ]
+      },
+      "editorial": "Direct memory access lets devices copy data to and from memory without the CPU moving every byte; the CPU is interrupted only when the transfer completes."
+    },
+    {
+      "title": "What a Container Really Is",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "What are containers at the OS level?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Ordinary processes",
+          "Namespaces: what they can see",
+          "cgroups: how much they can use",
+          "They share the kernel, unlike virtual machines"
+        ]
+      },
+      "editorial": "Ordinary processes isolated with **namespaces** (what they can see: PIDs, network, mounts, hostname, users) and limited with **cgroups** (how much CPU, memory, I/O they can use). They share the host kernel, unlike VMs."
+    },
+    {
+      "title": "The Layers of a Network",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "Explain the OSI and TCP/IP models.\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Names the layers in order",
+          "A protocol for each layer",
+          "What the transport layer adds",
+          "Where IP is"
+        ]
+      },
+      "editorial": "| OSI layer | TCP/IP layer | Examples |\n|---|---|---|\n| 7 Application, 6 Presentation, 5 Session | Application | HTTP, DNS, TLS (sits between), SSH |\n| 4 Transport | Transport | TCP, UDP, QUIC (over UDP) |\n| 3 Network | Internet | IP, ICMP |\n| 2 Data link, 1 Physical | Link | Ethernet, Wi-Fi |\n\nInterviewers mostly care that you can place a protocol and explain what each layer adds (ports, routing, framing)."
+    },
+    {
+      "title": "From the URL to the Page",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What happens when you type a URL and press Enter?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "DNS",
+          "The TCP or QUIC connection",
+          "The TLS handshake",
+          "The HTTP request, and what is between browser and server",
+          "What the browser does with the answer",
+          "Caches on the way"
+        ]
+      },
+      "editorial": "1. Parse the URL; check HSTS, caches.\n2. **DNS** resolution to an IP (browser cache, OS cache, recursive resolver, then root, TLD and authoritative servers if needed).\n3. **Connection:** TCP three-way handshake, or QUIC for HTTP/3.\n4. **TLS handshake:** certificate verification against trusted CAs, key exchange; TLS 1.3 takes one round trip (zero with resumption, with replay caveats).\n5. **HTTP request**, likely through a CDN, load balancer and reverse proxy to an application server, which may query caches and databases.\n6. **Response:** status, headers, body; browser parses HTML, fetches CSS/JS/images, builds the DOM and render tree, paints.\n\nGo as deep as the interviewer wants on any step."
+    },
+    {
+      "title": "How a TCP Connection Starts and Ends",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "TCP three-way handshake and connection teardown?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "SYN, SYN-ACK, ACK",
+          "Why both sides choose a number",
+          "FIN from both sides",
+          "TIME_WAIT",
+          "It costs a round trip"
+        ]
+      },
+      "editorial": "SYN (client picks initial sequence number), SYN-ACK (server acknowledges and picks its own), ACK. Teardown uses FIN and ACK from each side; the side that closes first enters TIME_WAIT to absorb delayed packets. The handshake costs one round trip before data can flow, which is why connection reuse and QUIC matter for latency."
+    },
+    {
+      "title": "How TCP Is Reliable",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "How does TCP ensure reliable delivery?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Sequence numbers and acknowledgments",
+          "Sending again after a timeout or duplicate ACKs",
+          "Flow control protects the receiver",
+          "Congestion control protects the network"
+        ]
+      },
+      "editorial": "Sequence numbers, acknowledgments, retransmission on timeout or duplicate ACKs, checksums, and ordered reassembly. **Flow control** (receiver's advertised window) stops the sender from overwhelming the receiver; **congestion control** (slow start, congestion avoidance, algorithms like CUBIC and BBR) stops it from overwhelming the network."
+    },
+    {
+      "title": "Choosing TCP or UDP",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "TCP vs UDP?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "TCP: ordered and reliable",
+          "UDP: no connection and little overhead",
+          "What a lost packet does in each",
+          "An example for each"
+        ]
+      },
+      "editorial": "TCP: reliable, ordered, connection-oriented byte stream, with head-of-line blocking (one lost packet stalls later data). UDP: unreliable datagrams, no connection, no ordering, minimal overhead; used for DNS, real-time media, games, and as the base for QUIC."
+    },
+    {
+      "title": "What QUIC Changes",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What is QUIC and HTTP/3?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "It runs on UDP",
+          "TLS is built in",
+          "Several streams that don't wait for each other",
+          "A connection survives a change of the network"
+        ]
+      },
+      "editorial": "QUIC is a transport protocol on UDP that builds in TLS 1.3 encryption, multiple independent streams (no head-of-line blocking across streams), faster connection setup, and connection migration (switching from Wi-Fi to cellular without reconnecting). HTTP/3 is HTTP over QUIC ([RFC 9000](https://www.rfc-editor.org/rfc/rfc9000), [RFC 9114](https://www.rfc-editor.org/rfc/rfc9114))."
+    },
+    {
+      "title": "Three Versions of HTTP",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "HTTP/1.1 vs HTTP/2 vs HTTP/3?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "HTTP/1.1 answers one request after the other",
+          "HTTP/2 has many streams on one connection",
+          "What still blocks in HTTP/2",
+          "HTTP/3 runs on QUIC"
+        ]
+      },
+      "editorial": "| | HTTP/1.1 | HTTP/2 | HTTP/3 |\n|---|---|---|---|\n| Transport | TCP | TCP | QUIC (UDP) |\n| Format | Text | Binary frames | Binary frames |\n| Multiplexing | No (one request at a time per connection; browsers open several) | Yes, many streams on one connection | Yes, without TCP head-of-line blocking |\n| Header compression | No | HPACK | QPACK |"
+    },
+    {
+      "title": "How a Name Becomes an Address",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "How does DNS work? What record types matter?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "The recursive resolver",
+          "Root, TLD and authoritative servers",
+          "Caching and the TTL",
+          "At least three types of records"
+        ]
+      },
+      "editorial": "A stub resolver asks a recursive resolver, which walks from root servers to the TLD servers to the domain's authoritative servers, caching every answer for its TTL. Key records: A, AAAA, CNAME, MX, TXT, NS, SOA, SRV, CAA. DNS mostly uses UDP port 53, falling back to TCP for large responses; DNS over HTTPS/TLS encrypts queries."
+    },
+    {
+      "title": "What TLS Does",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What does TLS provide and how does the handshake work?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Confidentiality, integrity and authentication",
+          "The key exchange",
+          "How the certificate is checked",
+          "Forward secrecy"
+        ]
+      },
+      "editorial": "Confidentiality, integrity and server (optionally client) authentication. In TLS 1.3 the client sends supported cipher suites and a key share; the server replies with its key share, certificate and a signature proving it holds the private key; both derive session keys via (EC)DHE, which gives **forward secrecy**. The client validates the certificate chain up to a trusted root and checks the hostname. Spec: [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446)."
+    },
+    {
+      "title": "Two Kinds of Encryption",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "Symmetric vs asymmetric encryption?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "One shared key, or a pair of keys",
+          "Which one is fast",
+          "How they work together in TLS",
+          "An algorithm for each"
+        ]
+      },
+      "editorial": "Symmetric (AES, ChaCha20) uses one shared key and is fast. Asymmetric (RSA, elliptic curves) uses a public/private key pair and is slow, so it's used to authenticate and agree on a symmetric key, which then encrypts the data."
+    },
+    {
+      "title": "Many Devices, One Address",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What is NAT?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Addresses and ports are rewritten",
+          "The router remembers the connections",
+          "Why port forwarding is needed",
+          "IPv6"
+        ]
+      },
+      "editorial": "Network address translation lets many devices share one public IPv4 address by rewriting source addresses and ports on the way out and tracking connections to map replies back. It's why inbound connections to home devices need port forwarding, and part of why IPv6 adoption matters."
+    },
+    {
+      "title": "Subnets and CIDR",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What are subnets and CIDR?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "What the number after the slash means",
+          "How many addresses that is",
+          "Which two can't be used by hosts",
+          "How to see whether two hosts are in the same subnet"
+        ]
+      },
+      "editorial": "CIDR notation `10.0.1.0/24` means the first 24 bits are the network prefix: 256 addresses, 254 usable hosts in classic IPv4 (network and broadcast reserved). `/26` is 64 addresses. Two hosts are on the same subnet if their addresses match under the mask."
+    },
+    {
+      "title": "From IP Address to MAC Address",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What is ARP?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "ARP asks everyone in the local network",
+          "The one with the address answers",
+          "IPv6 does it in another way"
+        ]
+      },
+      "editorial": "On a local IPv4 network, ARP maps an IP address to a MAC address by broadcasting \"who has 192.168.1.5?\" IPv6 uses Neighbor Discovery instead."
+    },
+    {
+      "title": "Hub, Switch and Router",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What's the difference between a hub, switch and router?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "A hub repeats everything",
+          "A switch uses MAC addresses",
+          "A router connects networks by IP address",
+          "Their layers"
+        ]
+      },
+      "editorial": "A hub repeats frames to every port (obsolete). A switch forwards Ethernet frames by MAC address within a network (layer 2). A router forwards IP packets between networks (layer 3) using routing tables."
+    },
+    {
+      "title": "What a Socket Is",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What is a socket?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "IP address, port and protocol",
+          "What identifies a TCP connection",
+          "bind, listen, accept and connect"
+        ]
+      },
+      "editorial": "An endpoint for communication identified by IP, port and protocol. A TCP connection is identified by the 4-tuple (source IP, source port, destination IP, destination port). Servers `bind`, `listen`, `accept`; clients `connect`. [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) is the classic free reference."
+    },
+    {
+      "title": "REST, gRPC or WebSockets",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "REST vs gRPC vs WebSockets?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "What each is good at",
+          "gRPC uses HTTP/2 and Protocol Buffers",
+          "WebSockets stay open in both directions",
+          "An example for each"
+        ]
+      },
+      "editorial": "REST: resource-oriented HTTP with JSON, simple and cacheable. gRPC: RPC over HTTP/2 with Protocol Buffers, efficient and strongly typed, supports streaming, popular between services. WebSockets: a long-lived, full-duplex connection upgraded from HTTP, used for real-time updates in browsers."
+    },
+    {
+      "title": "What a CDN Does",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What is a CDN?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Copies close to the users",
+          "Less latency",
+          "Less load on the origin",
+          "What else it can do, such as TLS or protection from attacks"
+        ]
+      },
+      "editorial": "A network of edge servers that caches content close to users, cutting latency and origin load, and often adds TLS termination, DDoS protection and edge compute."
+    },
+    {
+      "title": "Waiting Behind the First One",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "What is head-of-line blocking?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "One slow item holds up all behind it",
+          "An example in HTTP/1.1",
+          "An example in TCP",
+          "How QUIC avoids it"
+        ]
+      },
+      "editorial": "When one delayed item holds up everything behind it: HTTP/1.1 pipelining (responses must be in order) and TCP (one lost packet stalls all streams on an HTTP/2 connection). QUIC solves the transport-level version."
+    },
+    {
+      "title": "The Four Letters of ACID",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "What does ACID mean?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Atomicity",
+          "Consistency",
+          "Isolation",
+          "Durability",
+          "How the log makes durability possible"
+        ]
+      },
+      "editorial": "- **Atomicity:** a transaction happens fully or not at all.\n- **Consistency:** a transaction moves the database from one valid state to another (constraints hold).\n- **Isolation:** concurrent transactions don't see each other's partial work (to a degree set by the isolation level).\n- **Durability:** once committed, it survives crashes (write-ahead log flushed to disk)."
+    },
+    {
+      "title": "Isolation Levels",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "Explain isolation levels and the anomalies they prevent.\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "All four levels in order",
+          "Dirty read",
+          "Non-repeatable read",
+          "Phantom read",
+          "Which level a database you know has by default"
+        ]
+      },
+      "editorial": "| Level | Dirty read | Non-repeatable read | Phantom read | Notes |\n|---|---|---|---|---|\n| Read uncommitted | Possible | Possible | Possible | PostgreSQL treats it as read committed |\n| Read committed | Prevented | Possible | Possible | PostgreSQL default |\n| Repeatable read | Prevented | Prevented | Possible per the SQL standard | MySQL InnoDB default; PostgreSQL's implementation (snapshot isolation) also prevents phantoms |\n| Serializable | Prevented | Prevented | Prevented | Results equal some serial order |\n\nAlso know **lost updates** and **write skew** (two transactions read the same data, each makes a decision, and both write different rows, violating an invariant, e.g. two doctors both going off call). Snapshot isolation allows write skew; serializable prevents it. Reference: [PostgreSQL transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html)."
+    },
+    {
+      "title": "Two Users, One Counter",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "How do you prevent a lost update (two users increment a counter)?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Why an update gets lost",
+          "An atomic UPDATE",
+          "Locking with SELECT … FOR UPDATE",
+          "A version column, and trying again"
+        ]
+      },
+      "editorial": "Use an atomic update (`UPDATE t SET n = n + 1 WHERE id = ?`), pessimistic locking (`SELECT ... FOR UPDATE` in a transaction), optimistic concurrency (a version column; update only `WHERE version = ?` and retry if zero rows changed), or serializable isolation with retries."
+    },
+    {
+      "title": "How an Index Works",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "How does an index work?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "A sorted tree, usually a B+ tree",
+          "Few pages for each lookup",
+          "Good for ranges, too",
+          "What it costs when writing"
+        ]
+      },
+      "editorial": "Most relational indexes are **B+ trees**: sorted keys in a shallow, wide tree, so a lookup touches only a few pages and range scans walk leaf pages in order. Indexes speed reads but cost extra storage and slow writes. Hash indexes support only equality. Excellent free book: [Use The Index, Luke](https://use-the-index-luke.com)."
+    },
+    {
+      "title": "An Index on Several Columns",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "What's a composite index and the leftmost prefix rule?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "The leftmost prefix",
+          "A query that can't use it",
+          "Columns with equality first, the range last"
+        ]
+      },
+      "editorial": "An index on `(country, city, created_at)` can serve queries filtering on `country`, `country + city`, or all three, but not on `city` alone. Put equality columns first and the range column last."
+    },
+    {
+      "title": "Clustered and Covering Indexes",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "Clustered vs non-clustered index? Covering index?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Clustered: the rows are in the order of the index",
+          "Why there can be only one",
+          "What a secondary index points to",
+          "Covering: the table isn't read at all"
+        ]
+      },
+      "editorial": "A clustered index stores table rows in index order (InnoDB's primary key); there can be only one. A secondary index stores keys plus a pointer (or the primary key) to the row. A **covering index** contains every column the query needs, so the table itself isn't read."
+    },
+    {
+      "title": "The Index Nobody Uses",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "Why might a query not use an index?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "A function on the column",
+          "A wildcard at the start",
+          "Most rows match anyway",
+          "Old statistics",
+          "EXPLAIN shows it"
+        ]
+      },
+      "editorial": "A function or type cast on the indexed column (`WHERE LOWER(email) = ...` without an expression index), a leading wildcard (`LIKE '%abc'`), low selectivity (the planner prefers a sequential scan when most rows match), outdated statistics, or a composite index used without its leftmost column. Check with `EXPLAIN` / `EXPLAIN ANALYZE`."
+    },
+    {
+      "title": "Normal Forms, and Breaking Them",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "What is normalization? When do you denormalize?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Each fact in one place",
+          "1NF, 2NF and 3NF",
+          "What goes wrong without them",
+          "When to denormalize, and what it costs"
+        ]
+      },
+      "editorial": "Normalization removes redundancy so each fact lives in one place: 1NF (atomic values), 2NF (no partial dependency on a composite key), 3NF (no transitive dependencies). It prevents update anomalies. Denormalize deliberately for read performance (precomputed counts, duplicated fields, materialized views) and accept the cost of keeping copies consistent."
+    },
+    {
+      "title": "Joins and How They Run",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "Explain the types of joins and how databases execute them.\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Inner and outer joins",
+          "Nested loop",
+          "Hash join",
+          "Merge join",
+          "When each is good"
+        ]
+      },
+      "editorial": "INNER, LEFT/RIGHT OUTER, FULL OUTER, CROSS, and self joins. Execution strategies: **nested loop** (good when one side is small and the other is indexed), **hash join** (build a hash table on the smaller side; good for large unsorted inputs), **merge join** (both sides sorted on the key)."
+    },
+    {
+      "title": "The Write-Ahead Log",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "What is a write-ahead log (WAL)?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "The log is written before the data",
+          "What happens after a crash",
+          "Why that is fast: it is written in order",
+          "Replication can use it"
+        ]
+      },
+      "editorial": "Changes are appended to a sequential log and flushed before the corresponding data pages are written. After a crash, the database replays the log to recover committed work and roll back incomplete work. The same log often drives replication. SQLite explains its approach clearly in [Atomic Commit In SQLite](https://www.sqlite.org/atomiccommit.html)."
+    },
+    {
+      "title": "B-Trees or LSM-Trees",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "B-trees vs LSM-trees?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "B-trees change pages in place",
+          "LSM-trees collect writes and sort them later",
+          "Which one writes faster, and which reads faster",
+          "Compaction and Bloom filters"
+        ]
+      },
+      "editorial": "B-trees update pages in place, read fast, and are the default in most relational databases. LSM-trees (RocksDB, Cassandra) buffer writes in memory, flush sorted files, and merge them in the background (compaction): very high write throughput, with more read and space amplification managed by Bloom filters and compaction strategy."
+    },
+    {
+      "title": "Several Versions of a Row",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "What is MVCC?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Readers see a snapshot",
+          "Readers and writers don't block each other",
+          "Old versions have to be cleaned up"
+        ]
+      },
+      "editorial": "Multi-version concurrency control keeps multiple versions of rows, so readers see a consistent snapshot without blocking writers, and writers don't block readers. Old versions are cleaned up later (vacuum in PostgreSQL, purge in InnoDB)."
+    },
+    {
+      "title": "SQL or NoSQL",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "SQL vs NoSQL?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "What relational databases are good at",
+          "Two kinds of NoSQL databases, and what for",
+          "Choosing by how the data is read and written",
+          "That fashion is no reason"
+        ]
+      },
+      "editorial": "Relational databases offer schemas, joins, transactions and a powerful query language; they fit most applications. NoSQL families trade some of that for specific strengths: document stores (flexible schema), key-value stores (simple, fast), wide-column stores (huge write volume, partitioned), graph databases (relationship traversal). Choose by access patterns, consistency needs and scale, not fashion."
+    },
+    {
+      "title": "Copies of a Database",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "Replication: synchronous vs asynchronous? Leader-follower vs multi-leader vs leaderless?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Synchronous: nothing is lost, but it is slower",
+          "Asynchronous: stale reads and lost writes",
+          "One leader, several, or none",
+          "Conflicts"
+        ]
+      },
+      "editorial": "Synchronous replication waits for replicas before acknowledging a write (no data loss on failover, higher latency). Asynchronous acknowledges immediately (fast, but recent writes can be lost and replicas lag, causing stale reads). Leader-follower is the common default; multi-leader and leaderless (quorum-based, e.g. Dynamo-style) improve write availability but must resolve conflicts."
+    },
+    {
+      "title": "Splitting a Database",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "Sharding: how and what goes wrong?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "By range or by hash",
+          "What each does to range queries",
+          "Hot keys",
+          "Queries and transactions across shards",
+          "Consistent hashing"
+        ]
+      },
+      "editorial": "Split data across nodes by a key, using range partitioning (good for range scans, risk of hot spots) or hash partitioning (even spread, no range scans). Problems: cross-shard queries and transactions, rebalancing, and hot keys (one celebrity user). Consistent hashing limits data movement when nodes change."
+    },
+    {
+      "title": "Why Connections Are Pooled",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "What is connection pooling and why does it matter?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Opening one is expensive",
+          "They are used again",
+          "The limit protects the database"
+        ]
+      },
+      "editorial": "Opening a database connection is expensive (TCP, TLS, auth, backend process). Pools reuse a bounded set of connections, protecting the database from too many concurrent connections; poolers like PgBouncer do this for PostgreSQL."
+    },
+    {
+      "title": "One Query Too Many, N Times",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "What is the N+1 query problem?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "One query for the list, one for each item",
+          "A join or IN",
+          "Eager loading of the ORM",
+          "How you would notice it"
+        ]
+      },
+      "editorial": "Loading a list of N items with one query, then running one query per item for related data. Fix with a join, a batched `WHERE id IN (...)`, or the ORM's eager loading."
+    },
+    {
+      "title": "Concurrency and Parallelism",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "Concurrency vs parallelism?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Concurrency: tasks overlap in time",
+          "Parallelism: at the same moment",
+          "An example that is one, but not the other"
+        ]
+      },
+      "editorial": "Concurrency is structuring a program as independent tasks that can make progress in overlapping time periods. Parallelism is executing them at literally the same time on multiple cores. A single-core event loop is concurrent but not parallel."
+    },
+    {
+      "title": "A Race Condition",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "What is a race condition? Give an example.\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "The result depends on the timing",
+          "An example with read, change and write",
+          "A lock or an atomic operation",
+          "Not sharing at all"
+        ]
+      },
+      "editorial": "The outcome depends on the timing of threads. `count += 1` is read, add, write; two threads can both read 5 and both write 6. Fix with a lock, an atomic operation, or by not sharing mutable state."
+    },
+    {
+      "title": "Mutex, Semaphore, Condition Variable",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "Mutex vs semaphore vs condition variable?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "A mutex has one owner",
+          "A semaphore counts",
+          "A condition variable waits for something",
+          "Why the check is in a while loop"
+        ]
+      },
+      "editorial": "- **Mutex:** mutual exclusion; one owner at a time, released by the owner.\n- **Semaphore:** a counter allowing up to N holders (a binary semaphore is like a mutex but without ownership). Good for limiting concurrent access to a pool.\n- **Condition variable:** lets threads wait for a condition while releasing a lock, and be woken by `notify`. Always wait in a `while` loop because of spurious wakeups and competing consumers."
+    },
+    {
+      "title": "How to Prevent a Deadlock",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "What are the four conditions for deadlock, and how do you prevent it?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "All four conditions",
+          "Locks in the same order everywhere",
+          "Another way out, such as a timeout",
+          "The banker's algorithm"
+        ]
+      },
+      "editorial": "Mutual exclusion, hold and wait, no preemption, and circular wait (the Coffman conditions). Break any one: acquire locks in a global order (breaks circular wait, the most common fix), acquire all locks at once or use `try_lock` with backoff (breaks hold and wait), use timeouts. Avoidance algorithms like the **banker's algorithm** grant requests only if the system stays in a safe state."
+    },
+    {
+      "title": "Deadlock, Livelock, Starvation",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "Deadlock vs livelock vs starvation?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Deadlock: all wait",
+          "Livelock: all are busy, but get nowhere",
+          "Starvation: one never gets its turn",
+          "A way out for each"
+        ]
+      },
+      "editorial": "Deadlock: threads wait for each other forever, doing nothing. Livelock: threads keep reacting to each other and changing state without progress (two people stepping aside in a corridor). Starvation: one thread never gets a resource because others keep winning (fix with fairness or aging)."
+    },
+    {
+      "title": "Many Readers, One Writer",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "What is a reader-writer lock?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Readers together, a writer alone",
+          "Good when most only read",
+          "Writers can starve"
+        ]
+      },
+      "editorial": "Allows many concurrent readers or one writer. Good for read-heavy data, but naive versions starve writers; fair implementations queue writers."
+    },
+    {
+      "title": "Waiting in a Loop",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "What is a spinlock and when would you use one?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "It checks again and again instead of sleeping",
+          "Good for very short waits on several cores",
+          "Why it is usually wrong in a normal program"
+        ]
+      },
+      "editorial": "A lock where waiting threads loop checking it instead of sleeping. It avoids context switch costs when the critical section is very short and threads run on separate cores, which is why kernels use them; in user space it usually wastes CPU."
+    },
+    {
+      "title": "Compare and Swap",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "What are atomic operations and compare-and-swap?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "It can't be interrupted",
+          "It only writes if the old value is still there",
+          "Trying again in a loop",
+          "The ABA problem"
+        ]
+      },
+      "editorial": "CPU instructions that read-modify-write memory indivisibly. CAS sets a value only if it still equals an expected value, and is the building block of lock-free data structures. Watch out for the ABA problem (value changed and changed back), solved with version tags."
+    },
+    {
+      "title": "Why Threads See Old Values",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "What is a memory model and why does `volatile` or `atomic` matter?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Compilers and CPUs change the order",
+          "Another thread may see writes late",
+          "What volatile, atomics or locks guarantee",
+          "What a data race is"
+        ]
+      },
+      "editorial": "Compilers and CPUs reorder memory operations for speed. Without proper synchronization (locks, atomics with the right ordering), one thread may see another's writes late or in a different order. Language memory models (Java, C++, Go, Rust) define what's guaranteed; data races in C/C++ are undefined behavior."
+    },
+    {
+      "title": "Threads or async and await",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "Threads vs async/await?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Who decides when to switch",
+          "Threads for work of the CPU",
+          "async for a lot of waiting",
+          "One call that blocks stops everything"
+        ]
+      },
+      "editorial": "Threads are scheduled preemptively by the OS and suit CPU-bound work and blocking libraries. Async tasks are cooperatively scheduled on an event loop and suit many concurrent I/O-bound operations with little memory per task, but one blocking call stalls the whole loop."
+    },
+    {
+      "title": "Python and Its GIL",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "What is Python's GIL and how is it changing?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Only one thread runs bytecode",
+          "Waiting for I/O is fine",
+          "Processes for work of the CPU",
+          "Builds without the GIL"
+        ]
+      },
+      "editorial": "In CPython the global interpreter lock allows only one thread to execute Python bytecode at a time, so threads help I/O-bound but not CPU-bound pure-Python work (use processes or native extensions). Python 3.13 introduced an experimental free-threaded build without the GIL, and Python 3.14 made the free-threaded build officially supported (still optional, not the default). Docs: [threading](https://docs.python.org/3/library/threading.html), [asyncio](https://docs.python.org/3/library/asyncio.html)."
+    },
+    {
+      "title": "How Large Should a Thread Pool Be",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "What is a thread pool and how do you size it?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Why threads are used again",
+          "About the number of cores for work of the CPU",
+          "More when they mostly wait",
+          "Measuring it"
+        ]
+      },
+      "editorial": "A fixed set of worker threads pulling tasks from a queue, avoiding the cost of creating threads per task and bounding concurrency. For CPU-bound work, about the number of cores; for I/O-bound work, more, roughly cores x (1 + wait time / compute time), validated by measurement."
+    },
+    {
+      "title": "A Rate Limiter",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "How would you implement a rate limiter?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "The token bucket, and why it allows bursts",
+          "An alternative, and its weakness",
+          "What several servers need",
+          "Which answer the client gets"
+        ]
+      },
+      "editorial": "A **token bucket**: tokens refill at a fixed rate up to a capacity; each request spends a token or is rejected. It allows short bursts while enforcing the average rate. Alternatives: leaky bucket (smooth output), fixed window counters (simple, bursty at boundaries), sliding window logs or counters (more accurate). Distributed versions keep counters in a shared store such as Redis."
+    },
+    {
+      "title": "How an LRU Cache Is Built",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Concurrency"
+      ],
+      "description": "Implement an LRU cache.\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "A hash map and a doubly linked list",
+          "What a read does",
+          "What happens when it is full",
+          "Everything in O(1)",
+          "Several threads"
+        ]
+      },
+      "editorial": "A hash map for O(1) lookup plus a doubly linked list ordered by recency: move a key to the front on access, evict from the back when full. In Python, `OrderedDict` provides both. With several threads, it also needs a lock."
+    },
+    {
+      "title": "The CAP Theorem",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Distributed Systems"
+      ],
+      "description": "What is the CAP theorem?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "What the three letters mean",
+          "The choice is only there during a partition",
+          "An example of each choice",
+          "Latency or consistency the rest of the time"
+        ]
+      },
+      "editorial": "During a network partition, a distributed data store must choose between consistency (every read sees the latest write) and availability (every request gets a non-error response). Without partitions you can have both. **PACELC** adds: else, choose between latency and consistency."
+    },
+    {
+      "title": "Strong or Eventual Consistency",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Distributed Systems"
+      ],
+      "description": "Strong vs eventual consistency?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Strong: like a single copy",
+          "Eventual: the copies agree in the end",
+          "Something in between, such as reading your own writes",
+          "An example where stale is fine"
+        ]
+      },
+      "editorial": "Strong (linearizable): the system behaves as if there's one copy and operations happen instantly at some point. Eventual: replicas converge if writes stop, but reads may be stale. In between: read-your-writes, monotonic reads, causal consistency. The [Jepsen consistency map](https://jepsen.io/consistency) shows how models relate."
+    },
+    {
+      "title": "Agreeing Despite Failures",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Distributed Systems"
+      ],
+      "description": "What is consensus and why do we need Raft or Paxos?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Several nodes agree on a value or an order",
+          "A majority is enough",
+          "Choosing a leader",
+          "Where it is used"
+        ]
+      },
+      "editorial": "Getting a group of nodes to agree on values (like the order of log entries) despite failures, as long as a majority is up. Used for leader election and replicated state (etcd, ZooKeeper-like systems). [Raft](https://raft.github.io) was designed to be understandable; its site has a visualization."
+    },
+    {
+      "title": "Doing It Twice Without Harm",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Distributed Systems"
+      ],
+      "description": "What is idempotency and why does it matter?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "The same effect once or many times",
+          "Why requests are sent again",
+          "Keys for payments",
+          "Which HTTP methods are idempotent"
+        ]
+      },
+      "editorial": "An operation that has the same effect if done once or many times. Networks force retries, so payment and order APIs use idempotency keys to make retries safe."
+    },
+    {
+      "title": "Exactly Once",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Distributed Systems"
+      ],
+      "description": "Exactly-once delivery?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Why it can't be promised across a network",
+          "At least once, plus idempotent work",
+          "Remembering the ids of messages"
+        ]
+      },
+      "editorial": "Across a network, true exactly-once delivery isn't achievable in general; systems achieve exactly-once *processing* with at-least-once delivery plus idempotent or transactional consumers (deduplicate by message ID)."
+    },
+    {
+      "title": "Clocks That Disagree",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Distributed Systems"
+      ],
+      "description": "Why are clocks a problem in distributed systems?\n\nAnswer as you would in an interview, in two or three minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Clocks drift, and can jump",
+          "Timestamps of two machines give no order",
+          "Logical clocks"
+        ]
+      },
+      "editorial": "Physical clocks drift and can jump, so timestamps from different machines can't reliably order events. Use logical clocks (Lamport clocks, vector clocks) for ordering, or bounded-uncertainty clocks in specialized systems."
+    }
+  ]
+}

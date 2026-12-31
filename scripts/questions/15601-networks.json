@@ -1,0 +1,810 @@
+{
+  "questions": [
+    {
+      "title": "The Layer of the Router",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Layers"
+      ],
+      "description": "On which layer of the OSI model does a router decide where a packet goes?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Network (3)",
+            "isRight": true
+          },
+          {
+            "text": "Data link (2)",
+            "isRight": false
+          },
+          {
+            "text": "Transport (4)",
+            "isRight": false
+          },
+          {
+            "text": "Application (7)",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It looks at the IP address, and IP is on layer 3. A switch looks at MAC addresses, which are on layer 2. A load balancer can also work on layer 4 or 7."
+    },
+    {
+      "title": "Inside Each Other",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Layers"
+      ],
+      "description": "A browser sends an HTTP request. In which order is the data wrapped, from the first to the last header that is added?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "TCP segment, IP packet, Ethernet frame",
+            "isRight": true
+          },
+          {
+            "text": "IP packet, TCP segment, Ethernet frame",
+            "isRight": false
+          },
+          {
+            "text": "Ethernet frame, IP packet, TCP segment",
+            "isRight": false
+          },
+          {
+            "text": "TCP segment, Ethernet frame, IP packet",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The data goes down through the layers: the transport layer adds the ports, the network layer the IP addresses, and the link layer the MAC addresses. The other side unpacks them in the opposite order."
+    },
+    {
+      "title": "Addresses in a Block",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "IP Addresses"
+      ],
+      "description": "How many addresses are in the block `10.0.0.0/22`? Count all of them, also those that no host can use.",
+      "question": {
+        "type": "number",
+        "answer": 1024,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "32 − 22 = 10 bits are left for the hosts, and 2^10 = 1,024."
+    },
+    {
+      "title": "The Last Address",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "IP Addresses"
+      ],
+      "description": "What is the broadcast address of the subnet that the host `192.168.10.77/27` is in?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "192.168.10.95",
+            "isRight": true
+          },
+          {
+            "text": "192.168.10.255",
+            "isRight": false
+          },
+          {
+            "text": "192.168.10.96",
+            "isRight": false
+          },
+          {
+            "text": "192.168.10.64",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "With /27, each subnet has 2^5 = 32 addresses: 0–31, 32–63, 64–95 … The host 77 is in 64–95. The first one, 64, names the network, and the last one, 95, is the broadcast address."
+    },
+    {
+      "title": "Neighbours or Not",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "IP Addresses"
+      ],
+      "description": "Which host is in the same subnet as `172.16.5.130/25`?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "172.16.5.200",
+            "isRight": true
+          },
+          {
+            "text": "172.16.5.100",
+            "isRight": false
+          },
+          {
+            "text": "172.16.6.130",
+            "isRight": false
+          },
+          {
+            "text": "172.16.5.127",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "/25 cuts the last number into two halves: 0–127 and 128–255. 130 is in the upper half, and of these only 200 is there, too. The third number has to be the same."
+    },
+    {
+      "title": "Small Enough for Everyone",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "IP Addresses"
+      ],
+      "description": "An office needs a subnet for **50** computers, and the router needs an address in it, too. What is the longest prefix (the smallest subnet) that is large enough? Give the number after the slash.",
+      "question": {
+        "type": "number",
+        "answer": 26,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "A /26 has 64 addresses, and 62 of them are for hosts, which is enough for 51. A /27 only has 30 for hosts."
+    },
+    {
+      "title": "Which Route Is Taken",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Routing"
+      ],
+      "description": "A router has these entries:\n\n| Destination | Next hop |\n|---|---|\n| 0.0.0.0/0 | A |\n| 10.0.0.0/8 | B |\n| 10.1.0.0/16 | C |\n| 10.1.4.0/22 | D |\n\nWhere does a packet to `10.1.8.9` go?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "C",
+            "isRight": true
+          },
+          {
+            "text": "A",
+            "isRight": false
+          },
+          {
+            "text": "B",
+            "isRight": false
+          },
+          {
+            "text": "D",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The entry with the longest prefix that fits wins. `10.1.4.0/22` goes from 10.1.4.0 to 10.1.7.255, so it doesn't fit. `10.1.0.0/16` does, and is longer than /8 and /0."
+    },
+    {
+      "title": "Addresses for Home Use",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "IP Addresses"
+      ],
+      "description": "Which of these addresses is **private**, so that it isn't routed on the internet?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "172.20.1.5",
+            "isRight": true
+          },
+          {
+            "text": "172.32.1.5",
+            "isRight": false
+          },
+          {
+            "text": "192.169.1.5",
+            "isRight": false
+          },
+          {
+            "text": "11.0.0.5",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The private blocks are 10.0.0.0/8, 172.16.0.0/12 (so 172.16 to 172.31) and 192.168.0.0/16. The others are only close to them."
+    },
+    {
+      "title": "Three Messages to Say Hello",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "TCP"
+      ],
+      "description": "Which messages start a TCP connection, in the right order?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "SYN, SYN-ACK, ACK",
+            "isRight": true
+          },
+          {
+            "text": "SYN, ACK, SYN-ACK",
+            "isRight": false
+          },
+          {
+            "text": "ACK, SYN, SYN-ACK",
+            "isRight": false
+          },
+          {
+            "text": "SYN, ACK, FIN",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The client sends its first sequence number, the server confirms it and sends its own, and the client confirms that. After that, both know that the other one can hear them."
+    },
+    {
+      "title": "The Number in the ACK",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "TCP"
+      ],
+      "description": "A segment has the sequence number **5,000** and carries **1,460** bytes. It arrives, and nothing before it is missing. Which number is in the acknowledgment?",
+      "question": {
+        "type": "number",
+        "answer": 6460,
+        "tolerance": 0.0,
+        "unit": ""
+      },
+      "editorial": "TCP counts bytes, and the acknowledgment names the next byte the receiver waits for: 5,000 + 1,460 = 6,460."
+    },
+    {
+      "title": "Slow Start",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "TCP"
+      ],
+      "description": "A TCP connection is in slow start. The congestion window starts at **1** segment, nothing gets lost, and each segment is acknowledged. How large is the window after **5** round trips?",
+      "question": {
+        "type": "number",
+        "answer": 32,
+        "tolerance": 0.0,
+        "unit": "segments"
+      },
+      "editorial": "Every acknowledgment adds one segment, so the window doubles with each round trip: 1, 2, 4, 8, 16, 32. It is only slow at the very start. Later, congestion avoidance adds about one segment for each round trip."
+    },
+    {
+      "title": "Two Kinds of Brakes",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "TCP"
+      ],
+      "description": "What does the **flow control** of TCP do?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "It keeps a fast sender from flooding a slow receiver",
+            "isRight": true
+          },
+          {
+            "text": "It keeps the senders from overloading the network",
+            "isRight": false
+          },
+          {
+            "text": "It finds the shortest way to the receiver",
+            "isRight": false
+          },
+          {
+            "text": "It encrypts the segments",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The receiver says in each segment how much room it still has: the window. Taking care of the network between them is congestion control. The sender obeys the smaller of the two windows."
+    },
+    {
+      "title": "Good Work for UDP",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "UDP"
+      ],
+      "description": "For which of these is UDP the better choice?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A video call",
+            "isRight": true
+          },
+          {
+            "text": "Sending an email",
+            "isRight": false
+          },
+          {
+            "text": "Downloading a program",
+            "isRight": false
+          },
+          {
+            "text": "A payment",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "In a call, a packet that comes too late is worth nothing, so waiting for a lost one would only make it worse. All others need every byte, in the right order."
+    },
+    {
+      "title": "Who Has This Address",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Local Networks"
+      ],
+      "description": "A computer knows the IP address of another one in the same network, but needs its MAC address. Which protocol finds it?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "ARP",
+            "isRight": true
+          },
+          {
+            "text": "DNS",
+            "isRight": false
+          },
+          {
+            "text": "DHCP",
+            "isRight": false
+          },
+          {
+            "text": "NAT",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It asks everybody in the network \"Who has 192.168.1.5?\", and the one that has it answers. DNS turns names into IP addresses, and DHCP hands IP addresses out."
+    },
+    {
+      "title": "A New Laptop in the Network",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Local Networks"
+      ],
+      "description": "A laptop joins a Wi-Fi network. Who tells it its IP address, the router to use, and the DNS server?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "DHCP",
+            "isRight": true
+          },
+          {
+            "text": "ARP",
+            "isRight": false
+          },
+          {
+            "text": "ICMP",
+            "isRight": false
+          },
+          {
+            "text": "HTTP",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The steps are discover, offer, request and acknowledge. The first one is a broadcast, since the laptop doesn't know anybody yet."
+    },
+    {
+      "title": "Which Record Is It",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "DNS"
+      ],
+      "description": "You want `www.example.com` to be another name for `example.com`, so that a change of its address is only needed in one place. Which DNS record is that?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "CNAME",
+            "isRight": true
+          },
+          {
+            "text": "A",
+            "isRight": false
+          },
+          {
+            "text": "MX",
+            "isRight": false
+          },
+          {
+            "text": "TXT",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "CNAME: this name is an alias for another name. An A record holds an IPv4 address, AAAA an IPv6 address, MX the mail server, and TXT any text."
+    },
+    {
+      "title": "The Old Server Still Gets Visitors",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "DNS"
+      ],
+      "description": "You changed the address of your site in DNS an hour ago. Some visitors still reach the old server. Why?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Resolvers keep the old answer until its TTL is over",
+            "isRight": true
+          },
+          {
+            "text": "DNS changes need a new certificate",
+            "isRight": false
+          },
+          {
+            "text": "Browsers never ask DNS twice",
+            "isRight": false
+          },
+          {
+            "text": "The old server has to be removed from the root servers",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The answer comes with a time to live, and until then nobody asks again. That is why people lower the TTL some time before they move a site."
+    },
+    {
+      "title": "Moved for Good",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "HTTP"
+      ],
+      "description": "A page has a new address, forever. Which status code tells browsers and search engines?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "301",
+            "isRight": true
+          },
+          {
+            "text": "302",
+            "isRight": false
+          },
+          {
+            "text": "304",
+            "isRight": false
+          },
+          {
+            "text": "404",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "301 is *Moved Permanently*. 302 is only for now, 304 says that the copy in the cache is still good, and 404 that there is nothing here."
+    },
+    {
+      "title": "Whose Fault Is It",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "HTTP"
+      ],
+      "description": "A gateway asked the server behind it, and got no answer in time. Which status code fits?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "504",
+            "isRight": true
+          },
+          {
+            "text": "400",
+            "isRight": false
+          },
+          {
+            "text": "404",
+            "isRight": false
+          },
+          {
+            "text": "502",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "504 is *Gateway Timeout*. 502 is *Bad Gateway*: there was an answer, but no valid one. Codes from 400 are the fault of the client, and those from 500 of the server."
+    },
+    {
+      "title": "Not Allowed",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "HTTP"
+      ],
+      "description": "A user is logged in, but opens a page that only admins may see. Which status code fits best?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "403",
+            "isRight": true
+          },
+          {
+            "text": "401",
+            "isRight": false
+          },
+          {
+            "text": "400",
+            "isRight": false
+          },
+          {
+            "text": "405",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "403: we know who you are, and the answer is no. 401 means that we don't know who you are, so logging in could help. 405 is for a method, such as DELETE, that the address doesn't support."
+    },
+    {
+      "title": "Safe and Idempotent",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "HTTP"
+      ],
+      "description": "Which of these methods is idempotent, but **not** safe?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "DELETE",
+            "isRight": true
+          },
+          {
+            "text": "GET",
+            "isRight": false
+          },
+          {
+            "text": "POST",
+            "isRight": false
+          },
+          {
+            "text": "HEAD",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Safe means that nothing changes on the server, as for GET and HEAD. Idempotent means that doing it twice leaves the same state as doing it once. DELETE changes something, but the second one finds nothing left to delete. POST is neither."
+    },
+    {
+      "title": "What the Certificate Proves",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Security"
+      ],
+      "description": "What does the certificate of a website prove to the browser?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "That the server really belongs to this name",
+            "isRight": true
+          },
+          {
+            "text": "That the site is honest and has no malware",
+            "isRight": false
+          },
+          {
+            "text": "That the server is fast enough",
+            "isRight": false
+          },
+          {
+            "text": "That the user is logged in",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "An authority the browser trusts has signed that this public key belongs to this name. A page of a fraudster can have a valid certificate for its own name, too."
+    },
+    {
+      "title": "Both Kinds of Keys",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Security"
+      ],
+      "description": "Why does TLS use public keys only at the start, and then a shared key?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Encrypting with a shared key is much faster",
+            "isRight": true
+          },
+          {
+            "text": "Public keys can only be used once",
+            "isRight": false
+          },
+          {
+            "text": "A shared key is longer, and so it is safer",
+            "isRight": false
+          },
+          {
+            "text": "Public keys don't work over TCP",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Public keys solve the problem of agreeing on a secret with somebody you have never met. For all the data after that, a fast algorithm such as AES is used."
+    },
+    {
+      "title": "The Other Origin",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Security"
+      ],
+      "description": "A page from `https://app.example.com` uses `fetch` to call `https://api.example.com`. The server answers with 200, but the script can't read the answer. What is missing?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The header `Access-Control-Allow-Origin` in the answer",
+            "isRight": true
+          },
+          {
+            "text": "A cookie in the request",
+            "isRight": false
+          },
+          {
+            "text": "The header `Host` in the request",
+            "isRight": false
+          },
+          {
+            "text": "A certificate for the page",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Another host is another origin, and browsers only let a script read such an answer if the server allows it. This rule is called CORS. It is made by browsers: `curl` would show the answer."
+    },
+    {
+      "title": "Time for a Large File",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Speed"
+      ],
+      "description": "A file has **750 MB** (750 million bytes). The line has **50 Mbit/s**, and nothing else is slowing it down. How long does the download take?",
+      "question": {
+        "type": "number",
+        "answer": 120,
+        "tolerance": 0.01,
+        "unit": "s"
+      },
+      "editorial": "750 MB are 750 · 8 = 6,000 Mbit, and 6,000 / 50 = 120 s. Files are measured in bytes, and lines in bits."
+    },
+    {
+      "title": "Data on Its Way",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Speed"
+      ],
+      "description": "A line has **100 Mbit/s**, and a round trip takes **80 ms**. How many **megabytes** does a sender have to send before the first acknowledgment can arrive, if it wants to use the whole line?",
+      "question": {
+        "type": "number",
+        "answer": 1,
+        "tolerance": 0.001,
+        "unit": "MB"
+      },
+      "editorial": "100 Mbit/s · 0.08 s = 8 Mbit, which is 1 MB. This is the bandwidth-delay product. If the window of TCP is smaller, the sender has to stop and wait, however fast the line is."
+    },
+    {
+      "title": "How Ping Works",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Local Networks"
+      ],
+      "description": "Which protocol does `ping` use?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "ICMP",
+            "isRight": true
+          },
+          {
+            "text": "TCP",
+            "isRight": false
+          },
+          {
+            "text": "UDP",
+            "isRight": false
+          },
+          {
+            "text": "ARP",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It sends an ICMP echo request, and waits for the reply. ICMP also carries messages such as \"destination unreachable\". It has no ports, so ping can't tell you whether a web server is running."
+    },
+    {
+      "title": "The TTL of a Packet",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Networks",
+        "Routing"
+      ],
+      "description": "What happens with an IP packet when its TTL gets to 0?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The router drops it, and tells the sender by ICMP",
+            "isRight": true
+          },
+          {
+            "text": "It goes back to the sender",
+            "isRight": false
+          },
+          {
+            "text": "It waits until the next second",
+            "isRight": false
+          },
+          {
+            "text": "The router sets a new TTL",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Every router takes one away, so that a packet can't travel in a circle forever. `traceroute` makes use of this: it sends packets with TTL 1, 2, 3 …, and learns each router on the way from the messages."
+    }
+  ]
+}

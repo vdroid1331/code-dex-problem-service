@@ -2,6 +2,8 @@ const marked = require('marked');
 const sanitizeHtmlLibrary = require('sanitize-html');
 const TurndownService = require('turndown')
 
+const SPECIAL_BLOCKS = ['language-math', 'language-chart'];
+
 
 function sanitizeMarkdownContent(markdownContent) {
     const turndownService = new TurndownService();
@@ -15,7 +17,7 @@ function sanitizeMarkdownContent(markdownContent) {
         .replace(/>/g, '&gt;');
 
     addTables(turndownService);
-    addFormulas(turndownService);
+    addSpecialBlocks(turndownService);
 
     // 1. Convert markdown to html
     const convertedHtml = marked.parse(markdownContent);
@@ -25,7 +27,7 @@ function sanitizeMarkdownContent(markdownContent) {
         allowedTags: sanitizeHtmlLibrary.defaults.allowedTags.concat(['img']),
         // `start`, or a list that goes on after a formula would begin at 1 again
         allowedAttributes: { ...sanitizeHtmlLibrary.defaults.allowedAttributes, ol: ['start'] },
-        allowedClasses: { code: ['language-math'] }
+        allowedClasses: { code: SPECIAL_BLOCKS }
     });
 
     // 3. Convert the sanitized html back to markdown
@@ -34,11 +36,11 @@ function sanitizeMarkdownContent(markdownContent) {
     return sanitizedMarkdown;
 }
 
-/** Formulas are written as ```math blocks. Turndown would indent them like other code, and forget what they are. */
-function addFormulas(turndownService) {
-    turndownService.addRule('formula', {
-        filter: node => node.nodeName === 'PRE' && node.firstChild?.className === 'language-math' && !node.textContent.includes('```'),
-        replacement: (content, node) => `\n\n\`\`\`math\n${node.textContent.trim()}\n\`\`\`\n\n`
+/** Formulas are written as ```math blocks, and charts as ```chart blocks. Turndown would indent them like other code, and forget what they are. */
+function addSpecialBlocks(turndownService) {
+    turndownService.addRule('specialBlock', {
+        filter: node => node.nodeName === 'PRE' && SPECIAL_BLOCKS.includes(node.firstChild?.className) && !node.textContent.includes('```'),
+        replacement: (content, node) => `\n\n\`\`\`${node.firstChild.className.replace('language-', '')}\n${node.textContent.trim()}\n\`\`\`\n\n`
     });
 }
 

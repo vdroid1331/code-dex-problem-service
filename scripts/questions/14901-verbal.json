@@ -1,0 +1,964 @@
+{
+  "questions": [
+    {
+      "title": "One of the Reasons",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which sentence is correct?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "One of the reasons is the price.",
+            "isRight": true
+          },
+          {
+            "text": "One of the reasons are the price.",
+            "isRight": false
+          },
+          {
+            "text": "One of the reason is the price.",
+            "isRight": false
+          },
+          {
+            "text": "One of reasons is the price.",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The subject is *one*, so the verb is singular. After *one of the*, the noun is plural."
+    },
+    {
+      "title": "Neither of Them",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which sentence is correct in formal English?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Neither of the two answers is right.",
+            "isRight": true
+          },
+          {
+            "text": "Neither of the two answers are right.",
+            "isRight": false
+          },
+          {
+            "text": "Neither of the two answer is right.",
+            "isRight": false
+          },
+          {
+            "text": "Neither from the two answers is right.",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "*Neither* means \"not the one and not the other\", so it is singular. In everyday speech, many people say *are*, but tests expect *is*."
+    },
+    {
+      "title": "The List and Its Items",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which word fits?\n\n*The list of open positions ___ on the last page.*",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "is",
+            "isRight": true
+          },
+          {
+            "text": "are",
+            "isRight": false
+          },
+          {
+            "text": "have",
+            "isRight": false
+          },
+          {
+            "text": "were",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The list is on the last page, not the positions. The noun that is nearest to the verb isn't always its subject."
+    },
+    {
+      "title": "Since or For",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which word fits?\n\n*She has worked here ___ 2019.*",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "since",
+            "isRight": true
+          },
+          {
+            "text": "for",
+            "isRight": false
+          },
+          {
+            "text": "from",
+            "isRight": false
+          },
+          {
+            "text": "during",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "*Since* names the point where it began, and *for* names how long it lasts: *for eight years*."
+    },
+    {
+      "title": "If I Were You",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which words fit?\n\n*If I ___ more time, I would learn Spanish.*",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "had",
+            "isRight": true
+          },
+          {
+            "text": "have",
+            "isRight": false
+          },
+          {
+            "text": "would have",
+            "isRight": false
+          },
+          {
+            "text": "had had",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It isn't true now, so the *if* part is in the past tense, and the other part has *would*. *Had had* would be about the past, and then the rest would be *would have learned*."
+    },
+    {
+      "title": "Who Was Reading",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which sentence has **no** mistake in its logic?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Reading the report, she noticed an error.",
+            "isRight": true
+          },
+          {
+            "text": "Reading the report, an error was noticed.",
+            "isRight": false
+          },
+          {
+            "text": "While reading the report, the phone rang.",
+            "isRight": false
+          },
+          {
+            "text": "Having read the report, the error was clear.",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The part before the comma belongs to the subject after it. An error can't read a report, and neither can a phone. This is called a dangling participle."
+    },
+    {
+      "title": "Fewer or Less",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which word fits?\n\n*There were ___ mistakes in the second test than in the first.*",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "fewer",
+            "isRight": true
+          },
+          {
+            "text": "less",
+            "isRight": false
+          },
+          {
+            "text": "lesser",
+            "isRight": false
+          },
+          {
+            "text": "little",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "*Fewer* is for things that you can count, and *less* for those that you can't: *fewer mistakes*, *less time*."
+    },
+    {
+      "title": "The Effect",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which pair of words fits?\n\n*The new rule will ___ everyone, but its ___ is hard to measure.*",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "affect, effect",
+            "isRight": true
+          },
+          {
+            "text": "effect, affect",
+            "isRight": false
+          },
+          {
+            "text": "affect, affect",
+            "isRight": false
+          },
+          {
+            "text": "effect, effect",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "As a rule, *affect* is the verb and *effect* is the noun. The verb *to effect* exists as well, but means to bring something about."
+    },
+    {
+      "title": "The Other Its",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which sentence is correct?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The company changed its name.",
+            "isRight": true
+          },
+          {
+            "text": "The company changed it's name.",
+            "isRight": false
+          },
+          {
+            "text": "The company changed its' name.",
+            "isRight": false
+          },
+          {
+            "text": "Its a new name.",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "*It's* is always short for *it is* or *it has*. The word that shows whom something belongs to has no apostrophe, just like *his*."
+    },
+    {
+      "title": "The Same on Both Sides",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which sentence is built in the same way in all its parts?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "She likes hiking, swimming and cycling.",
+            "isRight": true
+          },
+          {
+            "text": "She likes hiking, to swim and cycling.",
+            "isRight": false
+          },
+          {
+            "text": "She likes to hike, swimming and cycling.",
+            "isRight": false
+          },
+          {
+            "text": "She likes hiking, swimming and to cycle.",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Parts of a list should have the same form. This is called parallel structure, and many tests ask for it."
+    },
+    {
+      "title": "Not Only",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Grammar"
+      ],
+      "description": "Which sentence is correct?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "He not only wrote the code but also tested it.",
+            "isRight": true
+          },
+          {
+            "text": "He not only wrote the code but also testing it.",
+            "isRight": false
+          },
+          {
+            "text": "Not only he wrote the code but also tested it.",
+            "isRight": false
+          },
+          {
+            "text": "He not only wrote the code but also he test it.",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "After *not only* and *but also* comes the same kind of word, here a verb in the past tense. If the sentence starts with *Not only*, the order changes: *Not only did he write the code …*"
+    },
+    {
+      "title": "A Book Is to Read",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Analogies"
+      ],
+      "description": "*Knife* is to *cut* as *pen* is to …",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "write",
+            "isRight": true
+          },
+          {
+            "text": "paper",
+            "isRight": false
+          },
+          {
+            "text": "ink",
+            "isRight": false
+          },
+          {
+            "text": "sharp",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A knife is used for cutting, and a pen for writing. First say the relation as a sentence, and then try each option in it."
+    },
+    {
+      "title": "Part and Whole",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Analogies"
+      ],
+      "description": "*Chapter* is to *book* as *scene* is to …",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "play",
+            "isRight": true
+          },
+          {
+            "text": "actor",
+            "isRight": false
+          },
+          {
+            "text": "stage",
+            "isRight": false
+          },
+          {
+            "text": "curtain",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A chapter is a part of a book, and a scene is a part of a play. The others have to do with the theatre, too, but are not what scenes add up to."
+    },
+    {
+      "title": "How Strong Is It",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Analogies"
+      ],
+      "description": "*Warm* is to *hot* as *amusing* is to …",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "hilarious",
+            "isRight": true
+          },
+          {
+            "text": "boring",
+            "isRight": false
+          },
+          {
+            "text": "serious",
+            "isRight": false
+          },
+          {
+            "text": "pleasant",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "*Hot* is a much stronger *warm*, and *hilarious* a much stronger *amusing*. *Boring* is the opposite."
+    },
+    {
+      "title": "Who Works Where",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Analogies"
+      ],
+      "description": "*Judge* is to *courtroom* as *surgeon* is to …",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "operating theatre",
+            "isRight": true
+          },
+          {
+            "text": "scalpel",
+            "isRight": false
+          },
+          {
+            "text": "patient",
+            "isRight": false
+          },
+          {
+            "text": "medicine",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The relation is a person and the place of their work. The scalpel is a tool, and the patient is a person."
+    },
+    {
+      "title": "The Opposite of Its Aim",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Analogies"
+      ],
+      "description": "*Drought* is to *rain* as *famine* is to …",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "food",
+            "isRight": true
+          },
+          {
+            "text": "hunger",
+            "isRight": false
+          },
+          {
+            "text": "farmer",
+            "isRight": false
+          },
+          {
+            "text": "poverty",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A drought is a lack of rain, and a famine is a lack of food. Hunger is what follows from it, not what is missing."
+    },
+    {
+      "title": "One Doesn't Belong",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word doesn't belong with the others?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "whisper",
+            "isRight": true
+          },
+          {
+            "text": "sprint",
+            "isRight": false
+          },
+          {
+            "text": "jog",
+            "isRight": false
+          },
+          {
+            "text": "stroll",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The others are ways to move on foot, slow or fast. A whisper is a way to speak."
+    },
+    {
+      "title": "Yesterday's Rain",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sentence Order"
+      ],
+      "description": "What is the best order of these sentences?\n\n- P: So the match was moved to the next day.\n- Q: It had rained all night.\n- R: By the morning, the field was under water.\n- S: Then, at last, the sun came out.",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Q R P S",
+            "isRight": true
+          },
+          {
+            "text": "Q P R S",
+            "isRight": false
+          },
+          {
+            "text": "R Q P S",
+            "isRight": false
+          },
+          {
+            "text": "S Q R P",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "*So* needs a reason before it: the field under water. That in turn needs the rain. *Then, at last* closes the story."
+    },
+    {
+      "title": "A Small Shop",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sentence Order"
+      ],
+      "description": "What is the best order of these sentences?\n\n- P: Within a year, she had to rent a second room.\n- Q: Leila began to repair old radios in her kitchen.\n- R: Today, her company has forty employees.\n- S: Word got around that she could fix nearly anything.",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Q S P R",
+            "isRight": true
+          },
+          {
+            "text": "Q P S R",
+            "isRight": false
+          },
+          {
+            "text": "S Q P R",
+            "isRight": false
+          },
+          {
+            "text": "Q R S P",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only Q can start, since the others say *she* or *her* without telling who it is. People have to hear of her (S) before she needs more room (P). *Today* ends the story."
+    },
+    {
+      "title": "Why Bridges Have Gaps",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Sentence Order"
+      ],
+      "description": "What is the best order of these sentences?\n\n- P: To give it room, engineers leave small gaps between its parts.\n- Q: Steel grows a little when it gets warm.\n- R: Without them, the bridge would bend or crack.\n- S: On a hot day, a long bridge can be many centimetres longer than in winter.",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Q S P R",
+            "isRight": true
+          },
+          {
+            "text": "Q P S R",
+            "isRight": false
+          },
+          {
+            "text": "S P Q R",
+            "isRight": false
+          },
+          {
+            "text": "P R Q S",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "First the rule (Q), then what it means for a bridge (S). *It* in P is the bridge of S, and *them* in R are the gaps of P."
+    },
+    {
+      "title": "The Café That Closed Early",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Reading"
+      ],
+      "description": "> *The café on Hill Street used to be open until ten. In March, its owner decided to close at six, as there were hardly any guests in the evening. Since then, she has spent less on wages, and earns nearly as much as before.*\n\nWhy did the owner change the hours?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Few people came in the evening",
+            "isRight": true
+          },
+          {
+            "text": "She wanted to spend more time at home",
+            "isRight": false
+          },
+          {
+            "text": "The rent had gone up",
+            "isRight": false
+          },
+          {
+            "text": "Her employees asked for it",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The text says so: *as there were hardly any guests in the evening*. The other reasons may sound likely, but there is nothing about them in the text."
+    },
+    {
+      "title": "What Follows From the Text",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Reading"
+      ],
+      "description": "> *The café on Hill Street used to be open until ten. In March, its owner decided to close at six, as there were hardly any guests in the evening. Since then, she has spent less on wages, and earns nearly as much as before.*\n\nWhat can be concluded from this text?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The evening hours brought in little of her income",
+            "isRight": true
+          },
+          {
+            "text": "The café has more guests now than before",
+            "isRight": false
+          },
+          {
+            "text": "She will soon close at noon",
+            "isRight": false
+          },
+          {
+            "text": "All cafés should close at six",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "She earns nearly the same without the evenings, so they can't have brought in much. The others go beyond the text: it says nothing about more guests, about the future, or about other cafés."
+    },
+    {
+      "title": "The Library Without Shelves",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Reading"
+      ],
+      "description": "> *When the town moved half of the library's books into a cellar, many readers complained. A year later, the number of visitors had doubled. They came to work at the new tables, to join a language course, or just to be among people. The number of books they borrowed, however, had fallen by a third.*\n\nWhat is the main point of the text?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The library draws more people now, but fewer of them come for books",
+            "isRight": true
+          },
+          {
+            "text": "The readers were wrong to complain",
+            "isRight": false
+          },
+          {
+            "text": "Language courses are more important than books",
+            "isRight": false
+          },
+          {
+            "text": "The town should bring the books back",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The text weighs both sides and doesn't judge. The second and the last are opinions that it never states, and the courses are only one example."
+    },
+    {
+      "title": "The Tone of a Review",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Reading"
+      ],
+      "description": "> *The film lasts three hours, and one feels each of them. Its hero speaks as if he had read about people in a book. Still, the last ten minutes, without a single word, are so good that I wondered who had made the rest.*\n\nHow does the author feel about the film?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Mostly disappointed, but impressed by the end",
+            "isRight": true
+          },
+          {
+            "text": "Delighted from start to finish",
+            "isRight": false
+          },
+          {
+            "text": "Indifferent",
+            "isRight": false
+          },
+          {
+            "text": "Angry that it has no dialogue",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "*One feels each of them* and the hero from a book are criticism. *Still* marks the turn: the end is praised, which makes the rest look even worse."
+    },
+    {
+      "title": "Weak Point of the Argument",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Critical Reasoning"
+      ],
+      "description": "> *Since we painted the office green, fewer people have been ill. So green walls keep people healthy.*\n\nWhich fact weakens this conclusion the most?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The office was painted in spring, when the flu season ended",
+            "isRight": true
+          },
+          {
+            "text": "Some people don't like green",
+            "isRight": false
+          },
+          {
+            "text": "The paint was expensive",
+            "isRight": false
+          },
+          {
+            "text": "Hospitals also have green walls",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "One thing after the other doesn't mean one because of the other. The end of the flu season explains the same facts without the paint. The last one would rather support the claim."
+    },
+    {
+      "title": "What Is Taken for Granted",
+      "difficulty": "hard",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Critical Reasoning"
+      ],
+      "description": "> *Our app has more downloads than any other in its field. So it is the best one.*\n\nWhat does the argument silently assume?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The number of downloads shows how good an app is",
+            "isRight": true
+          },
+          {
+            "text": "The app is free",
+            "isRight": false
+          },
+          {
+            "text": "No other app will ever have more downloads",
+            "isRight": false
+          },
+          {
+            "text": "Users delete apps they don't like",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Without this assumption, the conclusion doesn't follow: there could be many downloads because of advertising. To find an assumption, ask what would break the argument if it were false."
+    },
+    {
+      "title": "Which Helps the Claim",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Critical Reasoning"
+      ],
+      "description": "> *Employees who can work from home stay with a company longer.*\n\nWhich finding supports this claim the most?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "In 40 companies, fewer people left in the two years after working from home was allowed",
+            "isRight": true
+          },
+          {
+            "text": "Many employees say that they like working from home",
+            "isRight": false
+          },
+          {
+            "text": "One company with home office has very loyal employees",
+            "isRight": false
+          },
+          {
+            "text": "Commuting costs time and money",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It compares the same companies before and after, and many of them. Liking something isn't staying, and a single company could be a coincidence. The last one gives a possible reason, but shows nothing."
+    },
+    {
+      "title": "Fill Both Gaps",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which pair of words fits best?\n\n*Although the task looked ___, it turned out to be surprisingly ___.*",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "simple, difficult",
+            "isRight": true
+          },
+          {
+            "text": "simple, easy",
+            "isRight": false
+          },
+          {
+            "text": "hard, complex",
+            "isRight": false
+          },
+          {
+            "text": "long, lengthy",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "*Although* and *surprisingly* promise a contrast. Only the first pair has one."
+    },
+    {
+      "title": "Because or Despite",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which word fits?\n\n*___ the heavy traffic, we arrived on time.*",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Despite",
+            "isRight": true
+          },
+          {
+            "text": "Although",
+            "isRight": false
+          },
+          {
+            "text": "Because of",
+            "isRight": false
+          },
+          {
+            "text": "Even",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It is a contrast, and only a noun follows, so *despite*. *Although* needs a whole sentence: *Although the traffic was heavy, …*"
+    },
+    {
+      "title": "Said More Briefly",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Verbal",
+        "Words"
+      ],
+      "description": "Which one word can replace *a person who can speak many languages*?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "polyglot",
+            "isRight": true
+          },
+          {
+            "text": "linguist",
+            "isRight": false
+          },
+          {
+            "text": "orator",
+            "isRight": false
+          },
+          {
+            "text": "translator",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A linguist studies language, an orator speaks well in public, and a translator needs two languages and makes a living from it."
+    }
+  ]
+}

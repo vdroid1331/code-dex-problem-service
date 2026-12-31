@@ -9,6 +9,7 @@ const parsePagination = require("../utils/pagination");
 const parseFilter = require("../utils/problemFilter");
 const { parseSort } = parseFilter;
 const { isReadable, isUsable, LISTED, NOT_ML, READABLE, takesCode } = require("../utils/problemState");
+const { personalize } = require("../generators");
 const { toShown } = require("../utils/question");
 
 // Mongoose's isValidObjectId also accepts any 12 characters, such as "valid-number"
@@ -224,8 +225,9 @@ function toJudgingData(problem) {
 }
 
 /** Everything users may see. Hidden tests, solutions, the checker and the key of a question would give the answer away. */
-function toPublic(problem, userId) {
-    const { _id, number, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status, kind } = problem.toObject();
+function toPublic(stored, userId) {
+    const problem = personalize(stored.toObject(), userId);
+    const { _id, number, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status, kind } = problem;
     return {
         _id, number, title, slug, difficulty, tags, codeStubs,
         ...(takesCode(problem) ? { editorial } : { kind, question: toShown(problem, userId) }),

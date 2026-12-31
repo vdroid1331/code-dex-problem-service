@@ -1,0 +1,1700 @@
+{
+  "questions": [
+    {
+      "title": "Two Names for One List",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\na = [1, 2]\nb = a\nb += [3]\nprint(a)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`[1, 2, 3]`",
+            "isRight": true
+          },
+          {
+            "text": "`[1, 2]`",
+            "isRight": false
+          },
+          {
+            "text": "`[1, 2, [3]]`",
+            "isRight": false
+          },
+          {
+            "text": "`[3]`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`b = a` makes no copy: both names stand for the same list, and `+=` changes a list in place. With `b = b + [3]`, `b` would become a new list, and `a` would stay as it was."
+    },
+    {
+      "title": "Rows That Move Together",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\ngrid = [[0] * 2] * 3\ngrid[0][0] = 1\nprint(grid)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`[[1, 0], [1, 0], [1, 0]]`",
+            "isRight": true
+          },
+          {
+            "text": "`[[1, 0], [0, 0], [0, 0]]`",
+            "isRight": false
+          },
+          {
+            "text": "`[[1, 1], [0, 0], [0, 0]]`",
+            "isRight": false
+          },
+          {
+            "text": "`[[1, 0, 0], [0, 0, 0]]`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`* 3` repeats the same row three times, it doesn't copy it. The right way is `[[0] * 2 for _ in range(3)]`."
+    },
+    {
+      "title": "Functions From a Loop",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nfs = [lambda: i for i in range(3)]\nprint([f() for f in fs])\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`[2, 2, 2]`",
+            "isRight": true
+          },
+          {
+            "text": "`[0, 1, 2]`",
+            "isRight": false
+          },
+          {
+            "text": "`[0, 0, 0]`",
+            "isRight": false
+          },
+          {
+            "text": "`[3, 3, 3]`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The functions look up `i` when they are called, and by then the loop is over and `i` is 2. `lambda i=i: i` would keep the value of each round."
+    },
+    {
+      "title": "Dividing Down",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nprint(-7 // 2, -7 % 2)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`-4 1`",
+            "isRight": true
+          },
+          {
+            "text": "`-3 -1`",
+            "isRight": false
+          },
+          {
+            "text": "`-4 -1`",
+            "isRight": false
+          },
+          {
+            "text": "`-3 1`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`//` always rounds down, so to −4. The rest has to fit: −4 · 2 + 1 = −7. In Java and C, −7 / 2 is −3, and the rest is −1."
+    },
+    {
+      "title": "True Is a Number",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nprint(True + True, sum([1 > 0, 2 > 5, 3 > 1]))\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`2 2`",
+            "isRight": true
+          },
+          {
+            "text": "`True 2`",
+            "isRight": false
+          },
+          {
+            "text": "`2 True`",
+            "isRight": false
+          },
+          {
+            "text": "`1 1`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`bool` is a kind of `int` in Python, with the values 1 and 0. Adding up conditions is a common way to count how many are true."
+    },
+    {
+      "title": "A Comma Makes It",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\na = (1)\nb = (1,)\nprint(type(a).__name__, type(b).__name__)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`int tuple`",
+            "isRight": true
+          },
+          {
+            "text": "`tuple tuple`",
+            "isRight": false
+          },
+          {
+            "text": "`int int`",
+            "isRight": false
+          },
+          {
+            "text": "`tuple int`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The comma makes a tuple, not the brackets. `(1)` is just the number 1."
+    },
+    {
+      "title": "The Last Word",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\ndef f():\n    try:\n        return \"try\"\n    finally:\n        return \"finally\"\n\nprint(f())\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`finally`",
+            "isRight": true
+          },
+          {
+            "text": "`try`",
+            "isRight": false
+          },
+          {
+            "text": "`try finally`",
+            "isRight": false
+          },
+          {
+            "text": "`None`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`finally` always runs, even after a `return`, and its own `return` replaces the first one. It would also swallow an exception, which is why you shouldn't return there. New versions of Python warn about it."
+    },
+    {
+      "title": "The Loop That Wasn't Broken",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nfor n in [1, 3, 5]:\n    if n % 2 == 0:\n        print(\"found\")\n        break\nelse:\n    print(\"none\")\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`none`",
+            "isRight": true
+          },
+          {
+            "text": "`found`",
+            "isRight": false
+          },
+          {
+            "text": "It prints nothing",
+            "isRight": false
+          },
+          {
+            "text": "`none none none`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The `else` of a loop runs when the loop came to its end without a `break`. It is made for searches like this one."
+    },
+    {
+      "title": "Keys That Are Equal",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nd = {1: \"a\", True: \"b\", 1.0: \"c\"}\nprint(d)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`{1: 'c'}`",
+            "isRight": true
+          },
+          {
+            "text": "`{1: 'a', True: 'b', 1.0: 'c'}`",
+            "isRight": false
+          },
+          {
+            "text": "`{1.0: 'c'}`",
+            "isRight": false
+          },
+          {
+            "text": "`{1: 'a'}`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`1`, `True` and `1.0` are equal and have the same hash, so they are one key. The first key stays, and the last value wins."
+    },
+    {
+      "title": "Slices Beyond the End",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\ns = \"code\"\nprint(s[1:10] + s[::-1][:1])\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`odee`",
+            "isRight": true
+          },
+          {
+            "text": "`ode`",
+            "isRight": false
+          },
+          {
+            "text": "It ends with an IndexError",
+            "isRight": false
+          },
+          {
+            "text": "`odec`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A slice that goes too far just stops at the end: `\"ode\"`. The text backwards is `\"edoc\"`, and its first letter is `\"e\"`. Only a single index such as `s[10]` is an error. So together it is `\"ode\" + \"e\"`."
+    },
+    {
+      "title": "Used Up",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nsquares = (n * n for n in range(3))\nprint(sum(squares), sum(squares))\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`5 0`",
+            "isRight": true
+          },
+          {
+            "text": "`5 5`",
+            "isRight": false
+          },
+          {
+            "text": "`0 5`",
+            "isRight": false
+          },
+          {
+            "text": "`5 None`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A generator can only be walked through once. After the first `sum`, nothing is left in it. A list in square brackets could be used again."
+    },
+    {
+      "title": "Chained Comparison",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nprint(1 < 3 > 2, (1 < 3) > 2)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`True False`",
+            "isRight": true
+          },
+          {
+            "text": "`True True`",
+            "isRight": false
+          },
+          {
+            "text": "`False False`",
+            "isRight": false
+          },
+          {
+            "text": "`False True`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`1 < 3 > 2` means `1 < 3 and 3 > 2`. With brackets, it compares `True > 2`, and `True` is 1."
+    },
+    {
+      "title": "Local After All",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nx = 10\n\ndef f():\n    print(x)\n    x = 20\n\ntry:\n    f()\nexcept Exception as e:\n    print(type(e).__name__)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`UnboundLocalError`",
+            "isRight": true
+          },
+          {
+            "text": "`10`",
+            "isRight": false
+          },
+          {
+            "text": "`20`",
+            "isRight": false
+          },
+          {
+            "text": "`NameError`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Because `f` assigns to `x` somewhere, `x` is a local name in **all** of `f`. When `print` runs, it has no value yet. `global x` would use the one outside."
+    },
+    {
+      "title": "The Shared Attribute",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nclass Dog:\n    tricks = []\n\na, b = Dog(), Dog()\na.tricks.append(\"sit\")\nprint(b.tricks)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`['sit']`",
+            "isRight": true
+          },
+          {
+            "text": "`[]`",
+            "isRight": false
+          },
+          {
+            "text": "`None`",
+            "isRight": false
+          },
+          {
+            "text": "It ends with an AttributeError",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The list belongs to the class, so all dogs share it. Lists that belong to one object are made in `__init__`: `self.tricks = []`."
+    },
+    {
+      "title": "Sorted in Place",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nnums = [3, 1, 2]\nprint(nums.sort())\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`None`",
+            "isRight": true
+          },
+          {
+            "text": "`[1, 2, 3]`",
+            "isRight": false
+          },
+          {
+            "text": "`[3, 1, 2]`",
+            "isRight": false
+          },
+          {
+            "text": "`[3, 2, 1]`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`sort` changes the list and returns nothing, to remind you of that. `sorted(nums)` returns a new list."
+    },
+    {
+      "title": "Or Gives a Value",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nprint([] or \"empty\", 0 and 5, 3 and 5)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`empty 0 5`",
+            "isRight": true
+          },
+          {
+            "text": "`True False True`",
+            "isRight": false
+          },
+          {
+            "text": "`empty 5 3`",
+            "isRight": false
+          },
+          {
+            "text": "`[] 0 5`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`or` returns the first value that counts as true, or else the last one. `and` returns the first that counts as false, or else the last one. They don't turn it into `True` or `False`."
+    },
+    {
+      "title": "Who Is Asked First",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nclass A:\n    def hi(self): return \"A\"\nclass B(A):\n    def hi(self): return \"B\" + super().hi()\nclass C(A):\n    def hi(self): return \"C\" + super().hi()\nclass D(B, C):\n    pass\n\nprint(D().hi())\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`BCA`",
+            "isRight": true
+          },
+          {
+            "text": "`BA`",
+            "isRight": false
+          },
+          {
+            "text": "`BAC`",
+            "isRight": false
+          },
+          {
+            "text": "`CBA`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The order of D is D, B, C, A, and `super()` means the next one in **that** order, not the parent. So B calls C, although B knows nothing about C."
+    },
+    {
+      "title": "A Copy, but Not of Everything",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nimport copy\na = [[1], 2]\nb = copy.copy(a)\nb[0].append(9)\nb[1] = 7\nprint(a)\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`[[1, 9], 2]`",
+            "isRight": true
+          },
+          {
+            "text": "`[[1], 2]`",
+            "isRight": false
+          },
+          {
+            "text": "`[[1, 9], 7]`",
+            "isRight": false
+          },
+          {
+            "text": "`[[1], 7]`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The new list holds the same inner list, so the 9 shows up in both. Replacing an item only changes `b`. `copy.deepcopy` would copy the inside, too."
+    },
+    {
+      "title": "Points That Don't Add Up",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python code print?\n\n```python\nprint(0.1 + 0.2 == 0.3, round(2.5), round(3.5))\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`False 2 4`",
+            "isRight": true
+          },
+          {
+            "text": "`True 3 4`",
+            "isRight": false
+          },
+          {
+            "text": "`False 3 4`",
+            "isRight": false
+          },
+          {
+            "text": "`True 2 4`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Neither 0.1 nor 0.2 has an exact form in binary, so the sum is 0.30000000000000004. And Python rounds a half to the **even** neighbour: 2 and 4."
+    },
+    {
+      "title": "Small Strings",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nString a = \"hi\";\nString b = new String(\"hi\");\nSystem.out.println((a == b) + \" \" + a.equals(b));\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`false true`",
+            "isRight": true
+          },
+          {
+            "text": "`true true`",
+            "isRight": false
+          },
+          {
+            "text": "`true false`",
+            "isRight": false
+          },
+          {
+            "text": "`false false`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`==` asks whether it is the same object, and `equals` whether the text is the same. Equal literals share one object, but `new` always makes another."
+    },
+    {
+      "title": "Numbers in Boxes",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nInteger a = 127, b = 127, c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`true false`",
+            "isRight": true
+          },
+          {
+            "text": "`true true`",
+            "isRight": false
+          },
+          {
+            "text": "`false false`",
+            "isRight": false
+          },
+          {
+            "text": "`false true`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`==` compares objects here. Java keeps ready-made objects for −128 to 127, so `a` and `b` are the same one. Use `equals` for boxes."
+    },
+    {
+      "title": "Plus From Left to Right",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nSystem.out.println(1 + 2 + \"3\" + 4 + 5);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`3345`",
+            "isRight": true
+          },
+          {
+            "text": "`12345`",
+            "isRight": false
+          },
+          {
+            "text": "`339`",
+            "isRight": false
+          },
+          {
+            "text": "`15`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "From left to right: 1 + 2 = 3, then a text joins in: \"33\", \"334\", \"3345\". From there on, everything is text."
+    },
+    {
+      "title": "A Text Never Changes",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nString s = \"code\";\ns.toUpperCase();\ns.concat(\"dex\");\nSystem.out.println(s);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`code`",
+            "isRight": true
+          },
+          {
+            "text": "`CODE`",
+            "isRight": false
+          },
+          {
+            "text": "`codedex`",
+            "isRight": false
+          },
+          {
+            "text": "`CODEDEX`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Strings can't be changed. Both methods return a new one, and nobody keeps it. `s = s.concat(\"dex\")` would."
+    },
+    {
+      "title": "The Field and the Method",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nclass A {\n    String name = \"A\";\n    String get() { return name; }\n}\nclass B extends A {\n    String name = \"B\";\n    String get() { return name; }\n}\n\n// in main:\nA x = new B();\nSystem.out.println(x.name + \" \" + x.get());\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`A B`",
+            "isRight": true
+          },
+          {
+            "text": "`B B`",
+            "isRight": false
+          },
+          {
+            "text": "`A A`",
+            "isRight": false
+          },
+          {
+            "text": "`B A`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Methods depend on the object, which is a `B`. Fields depend on the type of the variable, which is `A`. The object really has two fields called `name`."
+    },
+    {
+      "title": "Built From the Top",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nclass A {\n    A() { System.out.print(\"A \"); }\n}\nclass B extends A {\n    B() { System.out.print(\"B \"); }\n}\nclass C extends B {\n    C() { System.out.print(\"C \"); }\n}\n\n// in main:\nnew C();\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`A B C`",
+            "isRight": true
+          },
+          {
+            "text": "`C B A`",
+            "isRight": false
+          },
+          {
+            "text": "`C`",
+            "isRight": false
+          },
+          {
+            "text": "`A C B`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Every constructor first calls the one of its parent, even if you don't write `super()`."
+    },
+    {
+      "title": "Which One Fits",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nstatic void f(Object o) { System.out.print(\"object \"); }\nstatic void f(String s) { System.out.print(\"string \"); }\n\n// in main:\nObject x = \"hi\";\nf(x);\nf(\"hi\");\nf(null);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`object string string`",
+            "isRight": true
+          },
+          {
+            "text": "`string string string`",
+            "isRight": false
+          },
+          {
+            "text": "`object string object`",
+            "isRight": false
+          },
+          {
+            "text": "`string string object`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The compiler chooses, by the type of the variable: `x` is an `Object` for it. For `null`, both would fit, and the more special one wins."
+    },
+    {
+      "title": "Always at the End",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nstatic int f() {\n    int x = 1;\n    try {\n        return x;\n    } finally {\n        x = 2;\n    }\n}\n\n// in main:\nSystem.out.println(f());\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`1`",
+            "isRight": true
+          },
+          {
+            "text": "`2`",
+            "isRight": false
+          },
+          {
+            "text": "`0`",
+            "isRight": false
+          },
+          {
+            "text": "It doesn't compile",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`return x` remembers the value 1 before `finally` runs. Changing the variable afterwards has no effect on it."
+    },
+    {
+      "title": "The Largest Number, Plus One",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nint x = Integer.MAX_VALUE;\nSystem.out.println(x + 1 == Integer.MIN_VALUE);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`true`",
+            "isRight": true
+          },
+          {
+            "text": "`false`",
+            "isRight": false
+          },
+          {
+            "text": "It ends with an ArithmeticException",
+            "isRight": false
+          },
+          {
+            "text": "It doesn't compile",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "An `int` has 32 bits, and after the largest number it goes on with the smallest. There is no error. `Math.addExact` throws one instead."
+    },
+    {
+      "title": "Fall Through",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nint day = 2;\nswitch (day) {\n    case 1: System.out.print(\"one \");\n    case 2: System.out.print(\"two \");\n    case 3: System.out.print(\"three \");\n    default: System.out.print(\"many \");\n}\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`two three many`",
+            "isRight": true
+          },
+          {
+            "text": "`two`",
+            "isRight": false
+          },
+          {
+            "text": "`two many`",
+            "isRight": false
+          },
+          {
+            "text": "`one two three many`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Without `break`, it runs on into the next cases. The newer form `case 2 -> …` doesn't do that."
+    },
+    {
+      "title": "What a Method Can Change",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nstatic void f(int n, int[] a) {\n    n = 9;\n    a[0] = 9;\n    a = new int[] {5};\n}\n\n// in main:\nint n = 1;\nint[] a = {1};\nf(n, a);\nSystem.out.println(n + \" \" + a[0]);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`1 9`",
+            "isRight": true
+          },
+          {
+            "text": "`9 9`",
+            "isRight": false
+          },
+          {
+            "text": "`1 5`",
+            "isRight": false
+          },
+          {
+            "text": "`1 1`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Java always passes copies. The copy of a reference still leads to the same array, so `a[0] = 9` can be seen outside. Giving the copy a new array can't."
+    },
+    {
+      "title": "Remove Which One",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\njava.util.List<Integer> nums = new java.util.ArrayList<>(java.util.List.of(3, 1, 2));\nnums.remove(1);\nSystem.out.println(nums);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`[3, 2]`",
+            "isRight": true
+          },
+          {
+            "text": "`[3, 2, 1]`",
+            "isRight": false
+          },
+          {
+            "text": "`[1, 2]`",
+            "isRight": false
+          },
+          {
+            "text": "`[3, 1]`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`remove(int)` takes away the item **at** that place, and `remove(Object)` the item that is equal. Here both would remove the 1, as it is at place 1. For the number itself, write `remove(Integer.valueOf(1))`."
+    },
+    {
+      "title": "Nothing Happens Yet",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\njava.util.stream.Stream<Integer> s = java.util.stream.Stream.of(1, 2, 3)\n    .peek(n -> System.out.print(n + \" \"));\nSystem.out.println(\"done\");\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`done`",
+            "isRight": true
+          },
+          {
+            "text": "`1 2 3 done`",
+            "isRight": false
+          },
+          {
+            "text": "`done 1 2 3`",
+            "isRight": false
+          },
+          {
+            "text": "`1 done`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Streams are lazy. `peek` and `map` only write down what to do, and nothing moves before an operation such as `toList` or `sum` asks for results."
+    },
+    {
+      "title": "One for All",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nclass Counter {\n    static int all = 0;\n    int own = 0;\n    Counter() { all++; own++; }\n}\n\n// in main:\nnew Counter();\nnew Counter();\nCounter c = new Counter();\nSystem.out.println(Counter.all + \" \" + c.own);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`3 1`",
+            "isRight": true
+          },
+          {
+            "text": "`3 3`",
+            "isRight": false
+          },
+          {
+            "text": "`1 1`",
+            "isRight": false
+          },
+          {
+            "text": "`1 3`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A static field exists once, for the class. Each object has its own `own`."
+    },
+    {
+      "title": "Letters Are Numbers",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\nchar c = 'a';\nc += 1;\nSystem.out.println(c + \" \" + (c + 1));\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`b 99`",
+            "isRight": true
+          },
+          {
+            "text": "`a1 a2`",
+            "isRight": false
+          },
+          {
+            "text": "`b c`",
+            "isRight": false
+          },
+          {
+            "text": "`98 99`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`c += 1` stays a `char`, so `b`. In `c + 1`, the letter becomes the number 98, and the result is an `int`."
+    },
+    {
+      "title": "In Which Order",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Java"
+      ],
+      "description": "What does this Java code print?\n\n```java\njava.util.Map<String, Integer> m = new java.util.TreeMap<>();\nm.put(\"pear\", 1);\nm.put(\"apple\", 2);\nm.put(\"pear\", 3);\nSystem.out.println(m);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`{apple=2, pear=3}`",
+            "isRight": true
+          },
+          {
+            "text": "`{pear=1, apple=2}`",
+            "isRight": false
+          },
+          {
+            "text": "`{pear=3, apple=2}`",
+            "isRight": false
+          },
+          {
+            "text": "`{apple=2, pear=1}`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A `TreeMap` sorts by key, and putting a key again replaces its value. A `LinkedHashMap` would keep the order in which the keys came, and a `HashMap` promises no order."
+    },
+    {
+      "title": "Copy or Reference",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nstd::vector<int> v = {1, 2, 3};\nfor (int x : v) x *= 2;\nfor (int &x : v) x += 1;\nstd::cout << v[0] << \" \" << v[1] << \" \" << v[2];\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`2 3 4`",
+            "isRight": true
+          },
+          {
+            "text": "`3 5 7`",
+            "isRight": false
+          },
+          {
+            "text": "`2 4 6`",
+            "isRight": false
+          },
+          {
+            "text": "`1 2 3`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "In the first loop, `x` is a copy, so the vector doesn't change. In the second, `x` is another name for the element itself."
+    },
+    {
+      "title": "The Base Is Called",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nstruct A { std::string hi() { return \"A\"; } virtual std::string yo() { return \"A\"; } };\nstruct B : A { std::string hi() { return \"B\"; } std::string yo() override { return \"B\"; } };\n\nint main() {\n    B b;\n    A &a = b;\n    std::cout << a.hi() << \" \" << a.yo();\n}\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`A B`",
+            "isRight": true
+          },
+          {
+            "text": "`B B`",
+            "isRight": false
+          },
+          {
+            "text": "`A A`",
+            "isRight": false
+          },
+          {
+            "text": "`B A`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Only `virtual` methods depend on the object. The others depend on the type of the variable. In Java, all methods behave like virtual ones."
+    },
+    {
+      "title": "Cut Off",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nstruct A { virtual std::string hi() { return \"A\"; } };\nstruct B : A { std::string hi() override { return \"B\"; } };\nstd::string f(A a) { return a.hi(); }\nstd::string g(A &a) { return a.hi(); }\n\nint main() {\n    B b;\n    std::cout << f(b) << \" \" << g(b);\n}\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`A B`",
+            "isRight": true
+          },
+          {
+            "text": "`B B`",
+            "isRight": false
+          },
+          {
+            "text": "`A A`",
+            "isRight": false
+          },
+          {
+            "text": "`B A`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`f` takes its parameter by value, so only the `A` part of `b` is copied: this is called slicing. `g` gets the real object."
+    },
+    {
+      "title": "Last In, First Destroyed",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nstruct T {\n    char c;\n    T(char c) : c(c) { std::cout << c; }\n    ~T() { std::cout << c; }\n};\n\nint main() {\n    T a('a');\n    {\n        T b('b');\n    }\n    T d('d');\n}\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`abbdda`",
+            "isRight": true
+          },
+          {
+            "text": "`abbdad`",
+            "isRight": false
+          },
+          {
+            "text": "`abdabd`",
+            "isRight": false
+          },
+          {
+            "text": "`abdbda`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`b` is destroyed at the end of its block. At the end of the function, the rest goes in the opposite order of its creation: first `d`, then `a`."
+    },
+    {
+      "title": "The Missing Key",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nstd::map<std::string, int> m;\nif (m[\"x\"] == 0) std::cout << \"zero \";\nstd::cout << m.size();\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`zero 1`",
+            "isRight": true
+          },
+          {
+            "text": "`zero 0`",
+            "isRight": false
+          },
+          {
+            "text": "`0`",
+            "isRight": false
+          },
+          {
+            "text": "It ends with an exception",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`[]` creates the key with the value 0 if it isn't there, so just looking changes the map. `m.count(\"x\")`, `find` or `contains` only look."
+    },
+    {
+      "title": "Before and After",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nint x = 5;\nint a = x++;\nint b = ++x;\nstd::cout << a << \" \" << b << \" \" << x;\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`5 7 7`",
+            "isRight": true
+          },
+          {
+            "text": "`6 7 7`",
+            "isRight": false
+          },
+          {
+            "text": "`5 6 7`",
+            "isRight": false
+          },
+          {
+            "text": "`5 7 6`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`x++` returns the old value, 5, and then `x` is 6. `++x` first makes it 7, and returns that."
+    },
+    {
+      "title": "Below Zero",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nunsigned int a = 1;\nint b = -2;\nstd::cout << (a + b > 0 ? \"large\" : \"small\");\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`large`",
+            "isRight": true
+          },
+          {
+            "text": "`small`",
+            "isRight": false
+          },
+          {
+            "text": "It doesn't compile",
+            "isRight": false
+          },
+          {
+            "text": "It prints nothing",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "When both kinds meet, the `int` becomes `unsigned`. So −1 turns into 4,294,967,295. That is also why `v.size() - 1` of an empty vector is a trap."
+    },
+    {
+      "title": "Captured",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nint x = 1;\nauto f = [x]() { return x; };\nauto g = [&x]() { return x; };\nx = 2;\nstd::cout << f() << \" \" << g();\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`1 2`",
+            "isRight": true
+          },
+          {
+            "text": "`2 2`",
+            "isRight": false
+          },
+          {
+            "text": "`1 1`",
+            "isRight": false
+          },
+          {
+            "text": "`2 1`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`[x]` copies the value when the lambda is made. `[&x]` keeps a reference, and sees the later change."
+    },
+    {
+      "title": "Moved Away",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nauto p = std::make_unique<int>(7);\nauto q = std::move(p);\nstd::cout << (p ? \"p \" : \"null \") << *q;\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`null 7`",
+            "isRight": true
+          },
+          {
+            "text": "`p 7`",
+            "isRight": false
+          },
+          {
+            "text": "`null null`",
+            "isRight": false
+          },
+          {
+            "text": "It doesn't compile",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A `unique_ptr` has only one owner. It can't be copied, but it can be moved, and then the old one is empty."
+    },
+    {
+      "title": "The Order of a Set",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C++"
+      ],
+      "description": "What does this C++ code print?\n\n```cpp\nstd::set<int> s = {3, 1, 3, 2, 1};\nfor (int x : s) std::cout << x;\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`123`",
+            "isRight": true
+          },
+          {
+            "text": "`31321`",
+            "isRight": false
+          },
+          {
+            "text": "`312`",
+            "isRight": false
+          },
+          {
+            "text": "`11233`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A `std::set` keeps each value once, and in order. `std::unordered_set` promises no order, and `std::multiset` keeps the doubles."
+    },
+    {
+      "title": "The Size of an Array",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C"
+      ],
+      "description": "What does this C code print?\n\n```c\nint a[10];\nprintf(\"%d\", (int)(sizeof(a) / sizeof(a[0])));\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`10`",
+            "isRight": true
+          },
+          {
+            "text": "`40`",
+            "isRight": false
+          },
+          {
+            "text": "`4`",
+            "isRight": false
+          },
+          {
+            "text": "`8`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`sizeof(a)` is the size of the whole array in bytes, and divided by the size of one element it is their number. In a function that gets the array as a parameter, this doesn't work: there it is only a pointer."
+    },
+    {
+      "title": "Walking Through Memory",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C"
+      ],
+      "description": "What does this C code print?\n\n```c\nint a[] = {10, 20, 30, 40};\nint *p = a;\np += 2;\nprintf(\"%d %d\", *p, *(p - 1));\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`30 20`",
+            "isRight": true
+          },
+          {
+            "text": "`20 10`",
+            "isRight": false
+          },
+          {
+            "text": "`12 11`",
+            "isRight": false
+          },
+          {
+            "text": "`30 29`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Adding 2 to a pointer moves it by two elements, not by two bytes. So `p` points to 30, and `p - 1` to 20. `*p - 1`, without brackets, would be 29."
+    },
+    {
+      "title": "Whole Numbers Only",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C"
+      ],
+      "description": "What does this C code print?\n\n```c\nint a = 7, b = 2;\nprintf(\"%.1f %.1f\", (float)(a / b), (float)a / b);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`3.0 3.5`",
+            "isRight": true
+          },
+          {
+            "text": "`3.5 3.5`",
+            "isRight": false
+          },
+          {
+            "text": "`3.0 3.0`",
+            "isRight": false
+          },
+          {
+            "text": "`3.5 3.0`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "In the first, `a / b` is calculated with whole numbers, and only the result 3 is turned into a `float`. In the second, `a` is turned first."
+    },
+    {
+      "title": "It Remembers",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C"
+      ],
+      "description": "What does this C code print?\n\n```c\nint next(void) {\n    static int n = 0;\n    return ++n;\n}\n\nint main() {\n    next();\n    next();\n    printf(\"%d\", next());\n}\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`3`",
+            "isRight": true
+          },
+          {
+            "text": "`1`",
+            "isRight": false
+          },
+          {
+            "text": "`0`",
+            "isRight": false
+          },
+          {
+            "text": "`2`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A `static` variable in a function is set to 0 only once, and keeps its value from call to call. Without `static`, it would be 1 each time."
+    },
+    {
+      "title": "Text That Ends Early",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C"
+      ],
+      "description": "What does this C code print?\n\n```c\nchar s[] = \"code\\0dex\";\nprintf(\"%d %d\", (int)strlen(s), (int)sizeof(s));\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`4 9`",
+            "isRight": true
+          },
+          {
+            "text": "`8 9`",
+            "isRight": false
+          },
+          {
+            "text": "`4 5`",
+            "isRight": false
+          },
+          {
+            "text": "`7 8`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A string ends at the first zero byte, so `strlen` counts 4. The array holds all of it: 4 + 1 + 3 letters and zero bytes, plus the zero at the end, which is 9."
+    },
+    {
+      "title": "A Macro Without Brackets",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C"
+      ],
+      "description": "What does this C code print?\n\n```c\n#define SQUARE(x) x * x\n\nint main() {\n    printf(\"%d\", SQUARE(2 + 3));\n}\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`11`",
+            "isRight": true
+          },
+          {
+            "text": "`25`",
+            "isRight": false
+          },
+          {
+            "text": "`10`",
+            "isRight": false
+          },
+          {
+            "text": "`13`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A macro only replaces text: `2 + 3 * 2 + 3` is 2 + 6 + 3 = 11. With brackets, `((x) * (x))`, it would be 25."
+    },
+    {
+      "title": "Bits That Meet",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C"
+      ],
+      "description": "What does this C code print?\n\n```c\nprintf(\"%d %d %d\", 6 & 3, 6 | 3, 6 ^ 3);\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`2 7 5`",
+            "isRight": true
+          },
+          {
+            "text": "`3 6 9`",
+            "isRight": false
+          },
+          {
+            "text": "`1 1 0`",
+            "isRight": false
+          },
+          {
+            "text": "`2 9 5`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "6 is `110` and 3 is `011`. Both have a 1 in `010` = 2, at least one of them in `111` = 7, and just one of them in `101` = 5."
+    },
+    {
+      "title": "The Swap That Fails",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "C"
+      ],
+      "description": "What does this C code print?\n\n```c\nvoid swap(int a, int b) {\n    int t = a;\n    a = b;\n    b = t;\n}\n\nint main() {\n    int x = 1, y = 2;\n    swap(x, y);\n    printf(\"%d %d\", x, y);\n}\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`1 2`",
+            "isRight": true
+          },
+          {
+            "text": "`2 1`",
+            "isRight": false
+          },
+          {
+            "text": "`2 2`",
+            "isRight": false
+          },
+          {
+            "text": "`1 1`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`swap` gets copies, and swaps only those. To change the originals, it needs their addresses: `swap(&x, &y)` with `int *a, int *b`."
+    }
+  ]
+}

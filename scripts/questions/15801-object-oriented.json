@@ -1,0 +1,644 @@
+{
+  "questions": [
+    {
+      "title": "Hidden Fields",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Principles"
+      ],
+      "description": "A class makes its field `balance` private, and only lets it change through `deposit` and `withdraw`. What is this principle called?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Encapsulation",
+            "isRight": true
+          },
+          {
+            "text": "Inheritance",
+            "isRight": false
+          },
+          {
+            "text": "Polymorphism",
+            "isRight": false
+          },
+          {
+            "text": "Overloading",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The class can now promise that the balance is never negative, because nobody gets around its checks. It can also store it in another way later, without breaking the code that uses it."
+    },
+    {
+      "title": "One Call, Many Shapes",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Principles"
+      ],
+      "description": "`for (Shape s : shapes) total += s.area();` works for circles and squares, and each uses its own formula. What is this principle called?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Polymorphism",
+            "isRight": true
+          },
+          {
+            "text": "Encapsulation",
+            "isRight": false
+          },
+          {
+            "text": "Overloading",
+            "isRight": false
+          },
+          {
+            "text": "Composition",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The method that runs depends on the object, not on the type of the variable. The loop never has to change when a triangle is added."
+    },
+    {
+      "title": "Same Name, Other Parameters",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Methods"
+      ],
+      "description": "A class has the methods `print(int)` and `print(String)`. What is this called, and when is it decided which one runs?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Overloading, decided by the compiler",
+            "isRight": true
+          },
+          {
+            "text": "Overriding, decided by the compiler",
+            "isRight": false
+          },
+          {
+            "text": "Overloading, decided when the program runs",
+            "isRight": false
+          },
+          {
+            "text": "Overriding, decided when the program runs",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Overloading: the same name with other parameters, and the compiler looks at the types of the arguments. Overriding: a subclass has the same method with the same parameters, and the object decides when the program runs."
+    },
+    {
+      "title": "What an Interface Promises",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Principles"
+      ],
+      "description": "Why would a method take a `List` instead of an `ArrayList` as its parameter?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Every kind of list can be passed, and the method only relies on what lists can do",
+            "isRight": true
+          },
+          {
+            "text": "A `List` is faster",
+            "isRight": false
+          },
+          {
+            "text": "An `ArrayList` can't be a parameter",
+            "isRight": false
+          },
+          {
+            "text": "A `List` can't be changed",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It depends on what something can do, not on how it is done. So the caller can choose, and a test can pass a simple one."
+    },
+    {
+      "title": "Abstract Class or Interface",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Principles"
+      ],
+      "description": "In Java, several classes should share a **field** that can change, along with some finished methods. What fits?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "An abstract class",
+            "isRight": true
+          },
+          {
+            "text": "An interface",
+            "isRight": false
+          },
+          {
+            "text": "An enum",
+            "isRight": false
+          },
+          {
+            "text": "A final class",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Fields of an interface are always constants. Interfaces can have finished methods since Java 8, but no state. A class can only extend one class, but can implement many interfaces."
+    },
+    {
+      "title": "Is It, or Has It",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "A car has an engine. How should the class `Car` get to it?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "With a field of the type `Engine`",
+            "isRight": true
+          },
+          {
+            "text": "`Car` extends `Engine`",
+            "isRight": false
+          },
+          {
+            "text": "`Engine` extends `Car`",
+            "isRight": false
+          },
+          {
+            "text": "Both implement the same interface",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A car isn't an engine, it has one: composition. If it inherited, a car would have all methods of the engine, and it could never get another one."
+    },
+    {
+      "title": "The Square and the Rectangle",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "`Square` extends `Rectangle`, and its `setWidth` also changes the height. A function sets the width of a rectangle to 5 and the height to 4, and expects the area 20. With a square, it gets 16. Which principle is broken?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Liskov substitution",
+            "isRight": true
+          },
+          {
+            "text": "Single responsibility",
+            "isRight": false
+          },
+          {
+            "text": "Interface segregation",
+            "isRight": false
+          },
+          {
+            "text": "Dependency inversion",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A subclass has to work everywhere its parent does. A square may be a rectangle in maths, but not one whose sides can be changed on their own. If neither could be changed, there would be no problem."
+    },
+    {
+      "title": "Open and Closed",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "`price()` has an `if` for each kind of discount, and a new kind means changing it once more. Which principle suggests giving every discount its own class with the same method?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Open for extension, closed for change",
+            "isRight": true
+          },
+          {
+            "text": "Liskov substitution",
+            "isRight": false
+          },
+          {
+            "text": "Single source of truth",
+            "isRight": false
+          },
+          {
+            "text": "Don't repeat yourself",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "New behaviour comes as a new class, and code that has been tested stays as it is. For two cases that will never become more, the `if` is just fine, though."
+    },
+    {
+      "title": "A Reason to Change",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "The class `Report` computes the numbers, formats them as HTML and sends them by email. Which principle speaks against that?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Single responsibility",
+            "isRight": true
+          },
+          {
+            "text": "Liskov substitution",
+            "isRight": false
+          },
+          {
+            "text": "Interface segregation",
+            "isRight": false
+          },
+          {
+            "text": "Encapsulation",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It has three reasons to change: another formula, another look, another way to send. Split up, each part can be tested and used on its own."
+    },
+    {
+      "title": "Who Makes the Database",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "Instead of calling `new MySqlDatabase()` itself, a service now gets an object with the interface `Database` in its constructor. What is the greatest gain?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A test can pass a simple stand-in",
+            "isRight": true
+          },
+          {
+            "text": "The program uses less memory",
+            "isRight": false
+          },
+          {
+            "text": "The database becomes faster",
+            "isRight": false
+          },
+          {
+            "text": "The service no longer needs a database",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "This is dependency injection, and the principle behind it is dependency inversion: both depend on the interface, not the service on MySQL. The kind of database can now be changed in one place."
+    },
+    {
+      "title": "Only One of Its Kind",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design Patterns"
+      ],
+      "description": "Which pattern makes sure that there is only one object of a class?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Singleton",
+            "isRight": true
+          },
+          {
+            "text": "Factory",
+            "isRight": false
+          },
+          {
+            "text": "Observer",
+            "isRight": false
+          },
+          {
+            "text": "Decorator",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The constructor is private, and a static method returns the only object. It is often criticized: it is a global variable in disguise, makes tests harder, and is easy to get wrong with several threads."
+    },
+    {
+      "title": "Everybody Is Told",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design Patterns"
+      ],
+      "description": "When an order is placed, the warehouse, the invoice and the email all have to know. The order shouldn't have to know them. Which pattern fits?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Observer",
+            "isRight": true
+          },
+          {
+            "text": "Singleton",
+            "isRight": false
+          },
+          {
+            "text": "Adapter",
+            "isRight": false
+          },
+          {
+            "text": "Builder",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The others sign up, and the order just tells everyone on its list. Event listeners in the browser work like this, and so do message queues between services."
+    },
+    {
+      "title": "A Plug for Another Socket",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design Patterns"
+      ],
+      "description": "A library has the method `sendMessage(text, number)`. Your program expects objects with `notify(user, text)`. You write a small class that has the one and calls the other. Which pattern is this?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Adapter",
+            "isRight": true
+          },
+          {
+            "text": "Observer",
+            "isRight": false
+          },
+          {
+            "text": "Strategy",
+            "isRight": false
+          },
+          {
+            "text": "Prototype",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "It changes the shape of the interface, not what it does. If the library is replaced one day, only the adapter has to change."
+    },
+    {
+      "title": "Many Optional Parts",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design Patterns"
+      ],
+      "description": "A constructor has twelve parameters, and most of them are optional. Calls look like `new Pizza(12, true, false, false, true, …)`. Which pattern makes this readable?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Builder",
+            "isRight": true
+          },
+          {
+            "text": "Singleton",
+            "isRight": false
+          },
+          {
+            "text": "Observer",
+            "isRight": false
+          },
+          {
+            "text": "Proxy",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`new PizzaBuilder().size(12).cheese().build()`: each part has a name, the rest keep their defaults, and `build` can check that it all fits together."
+    },
+    {
+      "title": "Wrapped Again and Again",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design Patterns"
+      ],
+      "description": "`new BufferedReader(new InputStreamReader(System.in))`: every object wraps the one before and adds something, with much the same interface. Which pattern is this **closest** to?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Decorator",
+            "isRight": true
+          },
+          {
+            "text": "Factory",
+            "isRight": false
+          },
+          {
+            "text": "Singleton",
+            "isRight": false
+          },
+          {
+            "text": "Observer",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Buffering can be put around any reader. With subclasses, you would need one for each combination. The inner step here, from bytes to characters, also changes the interface, so it is an adapter as well."
+    },
+    {
+      "title": "The Way Is Chosen Later",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design Patterns"
+      ],
+      "description": "A navigation app has three ways to find a route: by car, by bike, on foot. The user can switch between them, and the rest of the app doesn't change. Which pattern fits?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Strategy",
+            "isRight": true
+          },
+          {
+            "text": "Singleton",
+            "isRight": false
+          },
+          {
+            "text": "Adapter",
+            "isRight": false
+          },
+          {
+            "text": "Composite",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Every way is an object with the same method, and the app just holds the one that was chosen. In many languages, a function that is passed in is enough."
+    },
+    {
+      "title": "The Diamond",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Inheritance"
+      ],
+      "description": "B and C both inherit from A, and D inherits from B and C. All of A, B and C have a method `hello`, and D doesn't. What does **Java** do if they are all classes?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "It doesn't compile, because a class can only extend one class",
+            "isRight": true
+          },
+          {
+            "text": "It runs the method of B, because B comes first",
+            "isRight": false
+          },
+          {
+            "text": "It runs the method of A",
+            "isRight": false
+          },
+          {
+            "text": "It runs both",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Java rules the diamond problem out. With interfaces that have default methods it can happen, but then the compiler makes D write its own `hello`. Python allows it, and has a fixed order: D, B, C, A. C++ allows it, too, but calls `hello` ambiguous."
+    },
+    {
+      "title": "Equal, but Not Found",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Objects"
+      ],
+      "description": "In Java, a class overrides `equals`, but not `hashCode`. What goes wrong?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A `HashSet` may not find an object, although an equal one is in it",
+            "isRight": true
+          },
+          {
+            "text": "The class doesn't compile",
+            "isRight": false
+          },
+          {
+            "text": "`==` gives another result than before",
+            "isRight": false
+          },
+          {
+            "text": "Objects can no longer be compared",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A `HashSet` first looks at the hash to find the right bucket, and only compares there. Two equal objects with different hashes are in different buckets. So: equal objects have to have equal hashes."
+    },
+    {
+      "title": "Without an Object",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Methods"
+      ],
+      "description": "Why can't a static method in Java use `this`?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "It belongs to the class, and may run when there is no object at all",
+            "isRight": true
+          },
+          {
+            "text": "`this` is only allowed in constructors",
+            "isRight": false
+          },
+          {
+            "text": "Static methods are private",
+            "isRight": false
+          },
+          {
+            "text": "It can, but only for final fields",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`Math.max(1, 2)` is called on the class, so there would be nothing for `this` to point to. That is also why static methods can't be overridden."
+    },
+    {
+      "title": "Virtual in C++",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Inheritance"
+      ],
+      "description": "In C++, an object of the class `Derived` is deleted through a pointer of the type `Base*`. The destructor of `Base` isn't `virtual`. What happens?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The behaviour is undefined, and often the destructor of `Derived` never runs",
+            "isRight": true
+          },
+          {
+            "text": "Both destructors run, as always",
+            "isRight": false
+          },
+          {
+            "text": "It doesn't compile",
+            "isRight": false
+          },
+          {
+            "text": "Only the destructor of `Derived` runs",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "So whatever `Derived` holds may leak. A class with virtual methods that is meant to be inherited from needs a virtual destructor."
+    }
+  ]
+}
