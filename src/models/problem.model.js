@@ -109,6 +109,9 @@ const problemSchema = new mongoose.Schema({
 
 problemSchema.index({ slug: 1 }, { unique: true, sparse: true });
 problemSchema.index({ number: 1 }, { unique: true, sparse: true });
+// For the list of all problems, in both orders
+problemSchema.index({ status: 1, number: 1, _id: 1 });
+problemSchema.index({ status: 1, title: 1, _id: 1 });
 problemSchema.index({ status: 1, updatedAt: -1 });
 problemSchema.index({ authorId: 1, updatedAt: -1 });
 problemSchema.index({ tags: 1 });

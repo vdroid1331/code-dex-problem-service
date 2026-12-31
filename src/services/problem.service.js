@@ -1,4 +1,4 @@
-const { createHash } = require("crypto");
+const { createHash, randomInt } = require("crypto");
 
 const { DIFFICULTIES, METHOD_LANGUAGES, TABLE_LANGUAGES } = require("codedex-shared/contracts");
 const { ForbiddenError, hasPermission, NotFoundError, UnauthorizedError } = require("codedex-shared/server");
@@ -7,6 +7,7 @@ const { Types } = require("mongoose");
 const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
 const parseFilter = require("../utils/problemFilter");
+const { parseSort } = parseFilter;
 const { isReadable, isUsable, LISTED, READABLE } = require("../utils/problemState");
 
 // Mongoose's isValidObjectId also accepts any 12 characters, such as "valid-number"
@@ -20,9 +21,51 @@ class ProblemService {
         this.getBookmarks = getBookmarks;
     }
 
-    /** For users, not guests, each problem has their progress, and they can filter by it. */
+    /**
+     * For users, not guests, each problem has their progress, and they can filter by it.
+     * With ?near=, the id of a problem, the page is the one where it is, or where it would be if it doesn't match.
+     */
     async getProblems(query, user) {
-        const { page, limit } = parsePagination(query);
+        const { page: wanted, limit } = parsePagination(query);
+        const sort = parseSort(query);
+        const { filter, progress } = await this.#toFilter(query, user);
+        const page = query.near ? await this.#findPage(filter, String(query.near), sort, limit) : wanted;
+        const { problems, total } = await this.problemRepository.getProblems(filter, { skip: (page - 1) * limit, limit, sort });
+        if(progress) mark(problems, progress);
+        return { problems, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    }
+
+    async #findPage(filter, problemId, sort, limit) {
+        const problem = await this.#getSummary(problemId);
+        const [before, total] = await Promise.all([this.problemRepository.countBefore(filter, problem, sort), this.problemRepository.count(filter)]);
+        return Math.floor(Math.min(before, Math.max(total - 1, 0)) / limit) + 1;
+    }
+
+    /** The problems before and after this one in the list with these filters. Null where it ends. */
+    async getNeighbors(problemId, query, user) {
+        const sort = parseSort(query);
+        const [problem, { filter }] = await Promise.all([this.#getSummary(problemId), this.#toFilter(query, user)]);
+        const [previous, next] = await Promise.all([-1, 1].map(step => this.problemRepository.getNext(filter, problem, sort, step)));
+        return { previous, next };
+    }
+
+    /** Any problem of the list with these filters, except ?exclude=. Undefined if there is none. */
+    async getRandom(query, user) {
+        const { filter } = await this.#toFilter(query, user);
+        const others = OBJECT_ID.test(query.exclude) ? { $and: [filter, { _id: { $ne: String(query.exclude) } }] } : filter;
+        const count = await this.problemRepository.count(others);
+        if(count === 0) return undefined;
+        const { problems } = await this.problemRepository.getProblems(others, { skip: randomInt(count), limit: 1 });
+        return problems[0];
+    }
+
+    async #getSummary(problemId) {
+        const problem = OBJECT_ID.test(problemId) && (await this.getSummaries([problemId])).get(problemId.toLowerCase());
+        if(!problem) throw new NotFoundError('Problem', problemId);
+        return problem;
+    }
+
+    async #toFilter(query, user) {
         const { progress: wanted, bookmarked, ...filter } = parseFilter(query);
         if(wanted && !user) throw new UnauthorizedError('Please log in to filter by your progress');
         if(bookmarked && !user) throw new UnauthorizedError('Please log in to see your bookmarks');
@@ -35,10 +78,7 @@ class ProblemService {
         if(bookmarked) filter.$or = [{ _id: { $in: await this.getBookmarks(user.id) } }];
 
         // Asked for by id, archived ones are there too: they are in lists of submissions
-        const visible = { $and: [filter._id ? READABLE : LISTED, filter] };
-        const { problems, total } = await this.problemRepository.getProblems(visible, { skip: (page - 1) * limit, limit });
-        if(progress) mark(problems, progress);
-        return { problems, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+        return { filter: { $and: [filter._id ? READABLE : LISTED, filter] }, progress };
     }
 
     /** Returns undefined if the submission service is down, unless the answer depends on it. */
@@ -79,12 +119,12 @@ class ProblemService {
     }
 
     async getTagCounts() {
-        return this.problemRepository.count('tags');
+        return this.problemRepository.countValues('tags');
     }
 
     /** Everyone can see which companies there are. Which problems they ask is only for premium. */
     async getCompanies() {
-        return this.problemRepository.count('companies');
+        return this.problemRepository.countValues('companies');
     }
 
     async getCompaniesOf(user, problemId) {

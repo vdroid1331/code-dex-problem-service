@@ -45,6 +45,38 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
         await mongoose.disconnect();
     });
 
+    await t.test('finds the page of a problem, those next to it, and a random one', async () => {
+        const [one, two, three, draft] = ids;
+        for(const [id, number] of [[one, 30], [two, 10], [three, 20], [draft, 15]]) await Problem.updateOne({ _id: id }, { number });
+        await Problem.updateOne({ _id: three }, { difficulty: 'hard' });
+        const titles = ({ problems }) => problems.map(({ title }) => title);
+        const around = async (id, query, user) => Object.values(await problemService.getNeighbors(id, query, user)).map(problem => problem?.title);
+
+        assert.deepStrictEqual(titles(await problemService.getProblems({})), ['Two', 'Three', 'One']);
+        assert.deepStrictEqual(titles(await problemService.getProblems({ sort: '-number' })), ['One', 'Three', 'Two']);
+        assert.deepStrictEqual(titles(await problemService.getProblems({ sort: 'title' })), ['One', 'Three', 'Two']);
+        for(const [near, sort, page] of [[two, 'number', 1], [three, 'number', 2], [one, 'number', 3], [one, '-number', 1], [two, 'title', 3]]) {
+            const { problems, pagination } = await problemService.getProblems({ near, sort, limit: '1' });
+            assert.deepStrictEqual([pagination.page, String(problems[0]._id)], [page, near]);
+        }
+        // One isn't hard, so it is where the list ends
+        assert.deepStrictEqual(titles(await problemService.getProblems({ near: one, difficulty: 'hard', limit: '1' })), ['Three']);
+        assert.strictEqual((await problemService.getProblems({ near: one, difficulty: 'medium' })).pagination.page, 1);
+
+        assert.deepStrictEqual(await around(three, {}), ['Two', 'One']);
+        assert.deepStrictEqual(await around(three, { sort: '-number' }), ['One', 'Two']);
+        assert.deepStrictEqual(await around(two, {}), [undefined, 'Three']);
+        assert.deepStrictEqual(await around(two, { difficulty: 'easy' }), [undefined, 'One']);
+        assert.deepStrictEqual(await around(three, { progress: 'todo' }, ANN), ['Two', undefined]);
+        for(const id of [draft, 'x', '0'.repeat(24)]) {
+            await assert.rejects(problemService.getNeighbors(id, {}), { statusCode: 404 });
+            await assert.rejects(problemService.getProblems({ near: id }), { statusCode: 404 });
+        }
+
+        for(let i = 0; i < 10; i++) assert.strictEqual((await problemService.getRandom({ exclude: one, difficulty: 'easy' })).title, 'Two');
+        assert.strictEqual(await problemService.getRandom({ exclude: three, difficulty: 'hard' }), undefined);
+    });
+
     await t.test('companies are for premium, and interviews get new problems first', async () => {
         const PREMIUM = { ...ANN, permissions: ['premium:use'] };
         const test = { input: '', output: '', isSample: true };

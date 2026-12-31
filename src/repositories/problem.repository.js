@@ -4,6 +4,18 @@ const { isValidObjectId, Types } = require('mongoose');
 const { Problem } = require('../models');
 const { LISTED } = require('../utils/problemState');
 
+const SUMMARY = 'number title slug difficulty';
+const BY_NUMBER = { field: 'number', direction: 1 };
+
+// With the id, so that the order is always the same
+const toOrder = ({ field, direction }) => ({ [field]: direction, _id: direction });
+
+/** Matches what comes after a problem in this order, or before it for a `step` of -1. */
+function beyond(problem, { field, direction }, step) {
+    const operator = direction * step > 0 ? '$gt' : '$lt';
+    return { $or: [{ [field]: { [operator]: problem[field] } }, { [field]: problem[field], _id: { [operator]: problem._id } }] };
+}
+
 class ProblemRepository {
 
     async getTags() {
@@ -13,7 +25,7 @@ class ProblemRepository {
     }
 
     /** [{ name, count }] of the "tags" or "companies" of problems, those with the most problems first. */
-    async count(field) {
+    async countValues(field) {
         const counts = await Problem.aggregate([
             { $match: LISTED }, { $unwind: `$${field}` }, { $group: { _id: `$${field}`, count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }
         ]);
@@ -28,18 +40,33 @@ class ProblemRepository {
         ]);
     }
 
-    /** By number. Only what a list shows. Statements, stubs and tests come with getProblem. */
-    async getProblems(filter, { skip, limit }) {
+    /** By number, unless `sort` says something else. Only what a list shows. Statements, stubs and tests come with getProblem. */
+    async getProblems(filter, { skip, limit, sort = BY_NUMBER }) {
         const [problems, total] = await Promise.all([
-            Problem.find(filter).select('number title slug difficulty').sort({ number: 1, _id: 1 }).skip(skip).limit(limit).lean(),
+            Problem.find(filter).select(SUMMARY).sort(toOrder(sort)).skip(skip).limit(limit).lean(),
             Problem.countDocuments(filter)
         ]);
         return { problems, total };
     }
 
+    async count(filter) {
+        return Problem.countDocuments(filter);
+    }
+
+    /** How many of those that match come before this problem, which doesn't have to match itself. */
+    async countBefore(filter, problem, sort = BY_NUMBER) {
+        return Problem.countDocuments({ $and: [filter, beyond(problem, sort, -1)] });
+    }
+
+    /** The one that follows this problem among those that match, or the one before it for a `step` of -1. */
+    async getNext(filter, problem, sort = BY_NUMBER, step = 1) {
+        const order = toOrder({ ...sort, direction: sort.direction * step });
+        return Problem.findOne({ $and: [filter, beyond(problem, sort, step)] }).select(SUMMARY).sort(order).lean();
+    }
+
     /** Those of these ids that match, in no particular order. */
     async getSummaries(ids, filter) {
-        return Problem.find({ $and: [{ _id: { $in: ids } }, filter] }).select('number title slug difficulty').lean();
+        return Problem.find({ $and: [{ _id: { $in: ids } }, filter] }).select(SUMMARY).lean();
     }
 
     /** For example { easy: 3, hard: 1 }. Of all problems, or of those with these ids. */
