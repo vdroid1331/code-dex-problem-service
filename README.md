@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), and 22 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 26 [questions](#questions) in `scripts/questions`, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), and 22 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. A token is only valid for 15 minutes, and checking all takes longer, so check them in parts: `npm run seed:check -- 1/5`, and so on. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -46,6 +46,27 @@ evaluator keeps the tests until then.
 Their solutions are functions for NumPy or PyTorch, and they have no signature. [`scripts/ml/README.md`](scripts/ml/README.md) explains how to add one, and how to import those of Deep-ML. All have the tag "Machine Learning": those are never the problem of the day, and not in interviews.
 
 A block ```` ```math ```` in a statement is a formula in LaTeX.
+
+## Questions
+
+A problem has a `kind`: `code`, `choice` or `written`. The last two have a `question` instead of code and tests, and all else that problems have: tags, lists, notes, comments, versions and the audit log.
+
+| `question.type` | Kind | What is in it |
+|---|---|---|
+| `options` | `choice` | `options` with `text` and `isRight`. With `hasSeveral`, all of the right ones together are the answer. Without `isShuffled`, they stay in order |
+| `number` | `choice` | `answer`, the `tolerance` it may be off by, and a `unit` to show |
+| `written` | `written` | A `checklist`. Nobody judges the text: the user compares it with the model answer |
+
+`editorial` is the explanation or the model answer. `GET /problems/:id` never has what is right, nor the editorial: the submission service gets them from `/internal/questions/check` after an answer. Options have an id made from their text, and another order for each user, so "B" says nothing to somebody else.
+
+Questions are never the problem of the day and not in contests or practice interviews, and don't count as solved problems in a profile.
+
+`scripts/questions` has the ones that `seed` adds, as JSON. The admin panel takes the same format:
+
+    { "questions": [{ "title": "Hosts in a subnet", "difficulty": "easy", "tags": ["Networks"], "description": "…",
+      "question": { "type": "number", "answer": 62 }, "editorial": "…" }] }
+
+`POST /api/v1/admin/problems/import-questions` takes up to 200 at once. What has a title that exists is skipped, and what lacks something becomes a draft. With `isPublished`, which needs `problem:publish`, the others are published.
 
 ## Driver code
 
@@ -116,12 +137,13 @@ and a `pagination` object with `page`, `limit`, `total` and `totalPages`. `limit
 
 These narrow the list, and can be combined:
 
-- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, and problems from the admin panel at 20001. In a contest it isn't shown
+- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001, and problems from the admin panel at 20001. In a contest it isn't shown
 - `difficulty`: `easy`, `medium` or `hard`
-- `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each
+- `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each, with `kind` only of one kind
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`
+- `kind`: `code`, `choice` or `written`
 - `ids`: up to 100 ids, separated by commas
-- `progress`: `solved`, `attempted` or `todo`. Needs an access token
+- `progress`: `solved`, `done` (a written answer was sent), `attempted` or `todo`. Needs an access token
 - `bookmarked`: `true` for the user's bookmarks. Needs an access token
 
 `sort` is `number`, `title`, or one of them with a minus in front for the other direction. `near` is the id of a problem: then the answer is the page where that problem is, instead of `page`. The list on the page of a problem starts there, and adds pages above and below.

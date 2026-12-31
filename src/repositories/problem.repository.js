@@ -2,9 +2,10 @@ const { NotFoundError } = require('codedex-shared/server');
 const { isValidObjectId, Types } = require('mongoose');
 
 const { Problem } = require('../models');
-const { LISTED } = require('../utils/problemState');
+const { CODE, LISTED } = require('../utils/problemState');
 
-const SUMMARY = 'number title slug difficulty';
+const SUMMARY = 'number title slug difficulty kind';
+const toIds = ids => ids.filter(id => isValidObjectId(id)).map(id => new Types.ObjectId(id));
 const BY_NUMBER = { field: 'number', direction: 1 };
 
 // With the id, so that the order is always the same
@@ -25,9 +26,9 @@ class ProblemRepository {
     }
 
     /** [{ name, count }] of the "tags" or "companies" of problems, those with the most problems first. */
-    async countValues(field) {
+    async countValues(field, filter) {
         const counts = await Problem.aggregate([
-            { $match: LISTED }, { $unwind: `$${field}` }, { $group: { _id: `$${field}`, count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }
+            { $match: { ...LISTED, ...filter } }, { $unwind: `$${field}` }, { $group: { _id: `$${field}`, count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }
         ]);
         return counts.map(({ _id, count }) => ({ name: _id, count }));
     }
@@ -38,6 +39,21 @@ class ProblemRepository {
             { $match: { $and: [LISTED, { 'testCases.0': { $exists: true } }, filter] } }, { $sample: { size: count } },
             { $project: { title: 1, slug: 1, difficulty: 1 } }
         ]);
+    }
+
+    /** The ids of `count` problems that match, at random. If there are too few, also solved ones. `among` are the only ones that can be taken. */
+    async pickIds({ filter, among, count, solved }) {
+        const known = toIds(solved);
+        const pick = async (ids, count) => count === 0 ? [] : Problem.aggregate([
+            { $match: { $and: [filter, { _id: ids }, ...(among ? [{ _id: { $in: toIds(among) } }] : [])] } }, { $sample: { size: count } }, { $project: { _id: 1 } }
+        ]);
+        const fresh = await pick({ $nin: known }, count);
+        return [...fresh, ...await pick({ $in: known }, count - fresh.length)].map(({ _id }) => String(_id));
+    }
+
+    /** With everything, in no particular order. */
+    async getMany(ids) {
+        return Problem.find({ _id: { $in: ids } }).lean();
     }
 
     /** By number, unless `sort` says something else. Only what a list shows. Statements, stubs and tests come with getProblem. */
@@ -69,11 +85,10 @@ class ProblemRepository {
         return Problem.find({ $and: [{ _id: { $in: ids } }, filter] }).select(SUMMARY).lean();
     }
 
-    /** For example { easy: 3, hard: 1 }. Of all problems, or of those with these ids. */
+    /** For example { easy: 3, hard: 1 }. Of all problems with code, or of those with these ids. */
     async countByDifficulty(ids) {
         // Unlike find, aggregate doesn't turn text into ids
-        const match = ids ? [{ $match: { ...LISTED, _id: { $in: ids.filter(id => isValidObjectId(id)).map(id => new Types.ObjectId(id)) } } }] : [{ $match: LISTED }];
-        const counts = await Problem.aggregate([...match, { $group: { _id: '$difficulty', count: { $sum: 1 } } }]);
+        const counts = await Problem.aggregate([{ $match: { ...LISTED, ...CODE, ...(ids && { _id: { $in: toIds(ids) } }) } }, { $group: { _id: '$difficulty', count: { $sum: 1 } } }]);
         return Object.fromEntries(counts.map(({ _id, count }) => [_id, count]));
     }
 

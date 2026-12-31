@@ -29,7 +29,7 @@ class ProblemVersionRepository {
 
     async listProblems(filter, { skip, limit }) {
         const [problems, total] = await Promise.all([
-            Problem.find(filter).select('number title slug difficulty status authorId latestVersion publishedVersion updatedAt')
+            Problem.find(filter).select('number title slug difficulty kind status authorId latestVersion publishedVersion updatedAt')
                 .sort({ updatedAt: -1, _id: 1 }).skip(skip).limit(limit).lean(),
             Problem.countDocuments(filter)
         ]);
@@ -44,9 +44,14 @@ class ProblemVersionRepository {
         return new Types.ObjectId();
     }
 
-    async createProblem(id, { title, slug, difficulty, description, tags }, authorId) {
+    /** Those of these titles that a problem has already. */
+    async findTitles(titles) {
+        return new Set((await Problem.find({ title: { $in: titles } }).select('title').lean()).map(({ title }) => title));
+    }
+
+    async createProblem(id, { kind, title, slug, difficulty, description, tags }, authorId) {
         try {
-            return await withNextNumber(number => Problem.create({ _id: id, number, title, slug, difficulty, description, tags, authorId, status: 'draft' }));
+            return await withNextNumber(number => Problem.create({ _id: id, number, kind, title, slug, difficulty, description, tags, authorId, status: 'draft' }));
         } catch(error) {
             if(error.code === DUPLICATE_KEY && error.keyPattern?.slug) throw slugTaken(slug);
             throw error;

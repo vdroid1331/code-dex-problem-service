@@ -1,5 +1,5 @@
 const {
-    changeStatusSchema, createProblemSchema, generateCodeSchema, generateOutputsSchema, generateTestsSchema, moveTestSchema,
+    changeStatusSchema, createProblemSchema, generateCodeSchema, generateOutputsSchema, generateTestsSchema, importQuestionsSchema, moveTestSchema,
     restoreVersionSchema, saveProblemSchema, saveTestSchema, validationResultSchema
 } = require('codedex-shared/contracts');
 const { BadRequestError, createAuditor, createSettingsReader, parseBody } = require('codedex-shared/server');
@@ -35,6 +35,7 @@ module.exports = {
         return { data: problems, pagination };
     }),
     create: answer(async req => ({ data: await service.create(userOf(req), parseBody(createProblemSchema, req.body)) }), 201),
+    importQuestions: answer(async req => ({ data: await service.importQuestions(userOf(req), parseBody(importQuestionsSchema, req.body)) }), 201),
     /** Only answers, and saves nothing. */
     generateCode: answer(req => ({ data: generateCode(parseBody(generateCodeSchema, req.body).signature) })),
     get: answer(async req => ({ data: await service.get(userOf(req), req.params.id) })),

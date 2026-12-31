@@ -1,0 +1,223 @@
+{
+  "questions": [
+    {
+      "title": "A Train and a Pole",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Speed and Time"
+      ],
+      "description": "A train is 180 m long. It passes a pole in 9 seconds.\n\nHow fast is it?",
+      "question": {
+        "type": "number",
+        "answer": 72,
+        "unit": "km/h"
+      },
+      "editorial": "To pass a pole, it goes as far as it is long: `\\(180 / 9 = 20\\)` metres per second. Times 3.6, that is 72 km/h."
+    },
+    {
+      "title": "Up and Down Again",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Percentages"
+      ],
+      "description": "A price goes up by 25%. Then the new price goes down by 20%.\n\nHow does it compare with the first price?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "It is the same",
+            "isRight": true
+          },
+          {
+            "text": "It is 5% higher"
+          },
+          {
+            "text": "It is 5% lower"
+          },
+          {
+            "text": "It is 1% lower"
+          }
+        ]
+      },
+      "editorial": "`\\(1.25 \\cdot 0.8 = 1\\)`. The 20% are taken from a larger price than the 25%, so they are just as much money."
+    },
+    {
+      "title": "Two Workers",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Work and Time"
+      ],
+      "description": "Asha needs 12 days for a job, and Ben needs 18 days for it.\n\nHow many days do they need together?",
+      "question": {
+        "type": "number",
+        "answer": 7.2,
+        "tolerance": 0.01,
+        "unit": "days"
+      },
+      "editorial": "In a day they do `\\(\\frac{1}{12} + \\frac{1}{18} = \\frac{5}{36}\\)` of the job, so they need `\\(\\frac{36}{5} = 7.2\\)` days."
+    },
+    {
+      "title": "A Sum of Eight",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Probability"
+      ],
+      "description": "You roll two fair dice with six sides.\n\nHow likely is a sum of 8?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`\\(\\frac{5}{36}\\)`",
+            "isRight": true
+          },
+          {
+            "text": "`\\(\\frac{1}{6}\\)`"
+          },
+          {
+            "text": "`\\(\\frac{1}{9}\\)`"
+          },
+          {
+            "text": "`\\(\\frac{7}{36}\\)`"
+          }
+        ]
+      },
+      "editorial": "There are `\\(6 \\cdot 6 = 36\\)` results, and each is as likely as the others. Five of them have the sum 8: 2 and 6, 3 and 5, 4 and 4, 5 and 3, 6 and 2."
+    },
+    {
+      "title": "Father and Son",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Ages"
+      ],
+      "description": "A father is four times as old as his son. In 20 years, he will be twice as old as him.\n\nHow old is the son today?",
+      "question": {
+        "type": "number",
+        "answer": 10,
+        "unit": "years"
+      },
+      "editorial": "With `\\(x\\)` for the son's age: `\\(4x + 20 = 2(x + 20)\\)`, so `\\(2x = 20\\)` and `\\(x = 10\\)`.\n\nCheck: they are 40 and 10 today, and 60 and 30 in 20 years."
+    },
+    {
+      "title": "The Next Number",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Series"
+      ],
+      "description": "Which number comes next?\n\n2, 6, 12, 20, 30, …",
+      "question": {
+        "type": "number",
+        "answer": 42
+      },
+      "editorial": "The differences are 4, 6, 8, 10, so the next one is 12: `\\(30 + 12 = 42\\)`.\n\nOr: these are `\\(1 \\cdot 2\\)`, `\\(2 \\cdot 3\\)`, `\\(3 \\cdot 4\\)`, and so on up to `\\(6 \\cdot 7\\)`."
+    },
+    {
+      "title": "Coders, Readers and Writers",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Logic"
+      ],
+      "description": "All coders are readers. Some readers are writers.\n\nWhat has to be true?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Some writers are readers",
+            "isRight": true
+          },
+          {
+            "text": "Some coders are writers"
+          },
+          {
+            "text": "All readers are coders"
+          },
+          {
+            "text": "No coder is a writer"
+          }
+        ]
+      },
+      "editorial": "If some readers are writers, then these same people are writers who are readers.\n\nNothing else follows. The readers who write may or may not be coders, and there can be readers who don't code."
+    },
+    {
+      "title": "Interest on Interest",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Interest"
+      ],
+      "description": "You put 10,000 rupees into an account with 10% interest a year. The interest is added at the end of each year.\n\nHow much interest is there after two years?",
+      "question": {
+        "type": "number",
+        "answer": 2100,
+        "unit": "rupees"
+      },
+      "editorial": "`\\(10000 \\cdot 1.1 \\cdot 1.1 = 12100\\)`. That is 2100 more than at the start: 1000 in the first year, and 1100 in the second."
+    },
+    {
+      "title": "One Number Less",
+      "difficulty": "easy",
+      "tags": [
+        "Aptitude",
+        "Averages"
+      ],
+      "description": "Five numbers have an average of 20. Without one of them, the average of the others is 18.\n\nWhich number was taken away?",
+      "question": {
+        "type": "number",
+        "answer": 28
+      },
+      "editorial": "All five make `\\(5 \\cdot 20 = 100\\)`, and the four that are left make `\\(4 \\cdot 18 = 72\\)`. The difference is 28."
+    },
+    {
+      "title": "The Letters of LEVEL",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Counting"
+      ],
+      "description": "How many different words can be made of the five letters of LEVEL? They don't have to mean anything.",
+      "question": {
+        "type": "number",
+        "answer": 30,
+        "unit": "words"
+      },
+      "editorial": "Five different letters have `\\(5! = 120\\)` orders. Here, two are an L and two an E. Swapping the same letters changes nothing, so it is `\\(\\frac{120}{2 \\cdot 2} = 30\\)`."
+    },
+    {
+      "title": "Half Past Three",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Clocks"
+      ],
+      "description": "What is the smaller angle between the hands of a clock at 3:30?",
+      "question": {
+        "type": "number",
+        "answer": 75,
+        "unit": "degrees"
+      },
+      "editorial": "At half past, the minute hand is at `\\(180°\\)`. The hour hand moves `\\(30°\\)` an hour, so it is halfway between 3 and 4, at `\\(105°\\)`. The difference is `\\(75°\\)`."
+    },
+    {
+      "title": "Against the Current",
+      "difficulty": "medium",
+      "tags": [
+        "Aptitude",
+        "Speed and Time"
+      ],
+      "description": "A boat goes 30 km down a river in 2 hours, and needs 3 hours for the way back.\n\nHow fast is the river?",
+      "question": {
+        "type": "number",
+        "answer": 2.5,
+        "tolerance": 0.001,
+        "unit": "km/h"
+      },
+      "editorial": "Down the river it makes 15 km/h, and 10 km/h on the way back. The first is the boat plus the river, and the second is the boat minus the river. So the river is half of the difference: `\\(\\frac{15 - 10}{2} = 2.5\\)` km/h."
+    }
+  ]
+}

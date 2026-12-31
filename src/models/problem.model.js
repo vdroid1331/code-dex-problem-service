@@ -1,4 +1,4 @@
-const { checkerSchema, DIFFICULTIES, LANGUAGES, limitsSchema, PROBLEM_STATUSES, signatureSchema } = require('codedex-shared/contracts');
+const { checkerSchema, DIFFICULTIES, LANGUAGES, limitsSchema, PROBLEM_KINDS, PROBLEM_STATUSES, questionSchema, signatureSchema } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 // Mongoose's own `required` refuses empty text, which is a valid input or answer
@@ -17,7 +17,11 @@ const problemSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Title cannot be empty']
     },
-    // The one on LeetCode. Our samples start at 10001, and problems from the admin panel at 20001
+    // What users answer with. Without one, it is code
+    kind: { type: String, enum: PROBLEM_KINDS },
+    // For all kinds but code, with the right answer. See utils/question.js for what users get to see of it
+    question: { type: mongoose.Schema.Types.Mixed, validate: matches(questionSchema) },
+    // The one on LeetCode. Our samples start at 10001, our questions without code at 13001, and problems from the admin panel at 20001
     number: { type: Number, min: 1, validate: { validator: Number.isInteger, message: 'The number has to be whole' } },
     // The title as it would look in a URL. Problems from before this field have none.
     slug: {
@@ -90,6 +94,7 @@ const problemSchema = new mongoose.Schema({
             }
         }
     ],
+    // Of a question without code, this gives the answer away, so users only see it after their own
     editorial: {
         type: String
     },

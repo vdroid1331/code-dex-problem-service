@@ -14,6 +14,7 @@ const problemRepository = new ProblemRepository();
 const problemService = new ProblemService(problemRepository, fetchProgress);
 const daily = new DailyProblemService({ dailyRepository: new DailyProblemRepository(), problemRepository, problemService });
 const mine = new MyProblemService({ myProblemRepository: new MyProblemRepository(), problemService });
+/** The controller for questions uses it, too. */
 const lists = new ProblemListService({
     listRepository: new ProblemListRepository(),
     problemService,
@@ -21,6 +22,7 @@ const lists = new ProblemListService({
 });
 
 module.exports = {
+    lists,
     getDaily: answer(async req => ({ data: await daily.getToday(req.user) })),
     getDailyOf: answer(async req => ({ data: { problemId: await daily.getIdOf(req.params.date) } })),
 

@@ -1,0 +1,41 @@
+{
+  "questions": [
+    {
+      "title": "Requests per Second",
+      "difficulty": "easy",
+      "tags": [
+        "System Design",
+        "Estimates"
+      ],
+      "description": "A service has 100 million users a day, and each of them makes 10 requests.\n\nHow many requests is that per second, on average? A rough answer is enough.",
+      "question": {
+        "type": "number",
+        "answer": 11574,
+        "tolerance": 1600,
+        "unit": "per second"
+      },
+      "editorial": "`\\(100{,}000{,}000 \\cdot 10 = 10^9\\)` requests a day. A day has 86,400 seconds, so that is about 11,600 per second.\n\nIn an interview, calculate with 100,000 seconds a day: 10,000 per second is close enough. Then name the peak, which is often two to three times as much."
+    },
+    {
+      "title": "A Cache That Tells Lies",
+      "difficulty": "medium",
+      "tags": [
+        "System Design",
+        "Caching"
+      ],
+      "description": "Products are read far more often than they change, so a service keeps them in Redis. The database stays the truth.\n\nHow does the service read and change a product? Where can the cache still show an old price, and what do you do about it?",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Reads look in the cache first, and fill it from the database after a miss",
+          "A change writes to the database first, and then deletes the entry of the cache",
+          "Entries have a lifetime, so that a mistake doesn't stay forever",
+          "Names a moment in which the cache is outdated, such as a read during a change",
+          "Says what happens when many requests miss the same entry at once",
+          "Says what happens when Redis is down"
+        ]
+      },
+      "editorial": "**Reading.** Look in the cache. After a miss, read from the database, and put the product into the cache with a lifetime, such as five minutes.\n\n**Changing.** Write to the database, then delete the entry. Deleting is safer than writing the new value: if two changes overlap, the older one could be the last to write.\n\n**Where it is still wrong.** A request misses and reads the old price from the database. Then a change writes the new price and deletes the entry. Then the first request puts the old price into the cache. This is rare, and the lifetime limits it. Where it matters, such as at the checkout, read from the database.\n\n**Many misses at once.** When the entry of a popular product runs out, let one request fill it while the others wait or take the old value. Lifetimes that differ a little keep entries from running out together.\n\n**Without Redis.** The service still answers from the database, with short timeouts for the cache and a limit on requests, or the database would go down next."
+    }
+  ]
+}

@@ -8,7 +8,8 @@ const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
 const parseFilter = require("../utils/problemFilter");
 const { parseSort } = parseFilter;
-const { isReadable, isUsable, LISTED, NOT_ML, READABLE } = require("../utils/problemState");
+const { isReadable, isUsable, LISTED, NOT_ML, READABLE, takesCode } = require("../utils/problemState");
+const { toShown } = require("../utils/question");
 
 // Mongoose's isValidObjectId also accepts any 12 characters, such as "valid-number"
 const OBJECT_ID = /^[0-9a-f]{24}$/i;
@@ -72,7 +73,7 @@ class ProblemService {
         if(filter.companies) checkPremium(user);
 
         const progress = user && await this.#getProgress(user.id, Boolean(wanted));
-        if(wanted === 'todo') filter.$nor = [{ _id: { $in: [...progress.solved, ...progress.attempted] } }];
+        if(wanted === 'todo') filter.$nor = [{ _id: { $in: [...progress.solved, ...progress.done, ...progress.attempted] } }];
         else if(wanted) filter.$and = [{ _id: { $in: [...progress[wanted]] } }];
 
         if(bookmarked) filter.$or = [{ _id: { $in: await this.getBookmarks(user.id) } }];
@@ -84,8 +85,8 @@ class ProblemService {
     /** Returns undefined if the submission service is down, unless the answer depends on it. */
     async #getProgress(userId, isNeeded) {
         try {
-            const { solved, attempted } = await this.fetchProgress(userId);
-            return { solved: new Set(solved), attempted: new Set(attempted) };
+            const { solved, attempted, done = [] } = await this.fetchProgress(userId);
+            return { solved: new Set(solved), attempted: new Set(attempted), done: new Set(done) };
         } catch(error) {
             if(isNeeded) throw error;
         }
@@ -104,7 +105,7 @@ class ProblemService {
         return new Map(problems.map(problem => [String(problem._id), problem]));
     }
 
-    /** For each difficulty, how many problems there are and how many of them the user has solved. */
+    /** For each difficulty, how many problems with code there are and how many of them the user has solved. */
     async getSolvedCounts(userId) {
         const { solved } = await this.fetchProgress(userId);
         const [totals, own] = await Promise.all([
@@ -118,8 +119,8 @@ class ProblemService {
         return this.problemRepository.getTags();
     }
 
-    async getTagCounts() {
-        return this.problemRepository.countValues('tags');
+    async getTagCounts(query) {
+        return this.problemRepository.countValues('tags', parseFilter({ kind: query.kind }));
     }
 
     /** Everyone can see which companies there are. Which problems they ask is only for premium. */
@@ -152,12 +153,12 @@ class ProblemService {
     }
 
     /** Takes an id too: problems without a slug have nothing else, and older links use it. */
-    async getProblem(idOrSlug) {
+    async getProblem(idOrSlug, user) {
         const problem = OBJECT_ID.test(idOrSlug)
             ? await this.problemRepository.getProblem(idOrSlug)
             : await this.problemRepository.getProblemBySlug(idOrSlug);
         if(!isReadable(problem)) throw new NotFoundError('Problem', idOrSlug); // as if it didn't exist
-        return toPublic(problem);
+        return toPublic(problem, user?.id);
     }
 
     /** What the submission service needs to queue code. Only for other services, never for users. */
@@ -166,6 +167,7 @@ class ProblemService {
         if(!isUsable(problem)) throw new NotFoundError('Problem', problemId);
         const { version, testCases, checker, limits } = toJudgingData(problem);
         return {
+            kind: problem.kind ?? 'code',
             isArchived: problem.status === 'archived',
             isReserved: problem.status === 'reserved',
             codeStubs: problem.toObject().codeStubs,
@@ -180,7 +182,7 @@ class ProblemService {
     /** For a contest: what users see, and what only its organizers may know. */
     async getContestProblem(problemId) {
         const problem = await this.problemRepository.getProblem(problemId);
-        if(!isUsable(problem)) throw new NotFoundError('Problem', problemId);
+        if(!isUsable(problem) || !takesCode(problem)) throw new NotFoundError('Problem', problemId); // contests are about code
         const { title, slug, difficulty, authorId, status } = problem;
         const shown = toPublic(problem);
         // These would help too much
@@ -207,10 +209,10 @@ function checkPremium(user) {
     if(!hasPermission(user, 'premium:use')) throw new ForbiddenError('Companies are part of premium');
 }
 
-function mark(problems, { solved, attempted }) {
+function mark(problems, { solved, attempted, done }) {
     for(const problem of problems) {
         const id = String(problem._id);
-        problem.progress = solved.has(id) ? 'solved' : attempted.has(id) ? 'attempted' : 'todo';
+        problem.progress = solved.has(id) ? 'solved' : done.has(id) ? 'done' : attempted.has(id) ? 'attempted' : 'todo';
     }
 }
 
@@ -221,11 +223,12 @@ function toJudgingData(problem) {
     return { version: createHash('sha256').update(JSON.stringify(data)).digest('hex'), ...data };
 }
 
-/** Everything users may see. Hidden tests, solutions and the checker would give the answer away. */
-function toPublic(problem) {
-    const { _id, number, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status } = problem.toObject();
+/** Everything users may see. Hidden tests, solutions, the checker and the key of a question would give the answer away. */
+function toPublic(problem, userId) {
+    const { _id, number, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status, kind } = problem.toObject();
     return {
-        _id, number, title, slug, difficulty, tags, editorial, codeStubs,
+        _id, number, title, slug, difficulty, tags, codeStubs,
+        ...(takesCode(problem) ? { editorial } : { kind, question: toShown(problem, userId) }),
         description: useLocalImages(description),
         testCases: testCases.filter(testCase => testCase.isSample),
         ...(companies.length > 0 && { hasCompanies: true }),

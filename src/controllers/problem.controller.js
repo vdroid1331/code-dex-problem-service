@@ -16,7 +16,7 @@ function pingProblemController(req, res) {
 
 async function getProblem(req, res, next) {
     try {
-        const problem = await problemService.getProblem(req.params.id);
+        const problem = await problemService.getProblem(req.params.id, req.user);
         return res.status(StatusCodes.OK).json({
             success: true,
             error: {},
@@ -99,7 +99,7 @@ async function getTags(req, res, next) {
     }
 }
 
-const getTagCounts = answer(async () => ({ data: await problemService.getTagCounts() }));
+const getTagCounts = answer(async req => ({ data: await problemService.getTagCounts(req.query) }));
 const getCompanies = answer(async () => ({ data: await problemService.getCompanies() }));
 const getCompaniesOf = answer(async req => ({ data: await problemService.getCompaniesOf(req.user, req.params.id) }));
 const pick = answer(async req => ({ data: await problemService.pick(parseBody(pickProblemsSchema, req.body)) }));

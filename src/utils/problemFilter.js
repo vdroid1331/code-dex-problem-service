@@ -1,11 +1,13 @@
-const { DIFFICULTIES, PROBLEM_PROGRESS } = require('codedex-shared/contracts');
+const { DIFFICULTIES, PROBLEM_KINDS, PROBLEM_PROGRESS } = require('codedex-shared/contracts');
 const { BadRequestError } = require('codedex-shared/server');
+
+const { CODE } = require('./problemState');
 
 const MAX_LENGTH = 100;
 const MAX_IDS = 100;
 
 /**
- * Turns ?search=, ?difficulty=, ?tag=, ?company= and ?ids= into a MongoDB filter. Empty ones are ignored.
+ * Turns ?search=, ?difficulty=, ?tag=, ?company=, ?kind= and ?ids= into a MongoDB filter. Empty ones are ignored.
  * `progress` and `bookmarked` depend on the user, so they are only checked here.
  */
 function parseFilter(query) {
@@ -17,6 +19,10 @@ function parseFilter(query) {
         throw new BadRequestError('Invalid structure for difficulty provided', { difficulty: `Has to be one of ${DIFFICULTIES.join(', ')}` });
     }
 
+    const kind = parseText('kind', query.kind);
+    if(kind && !PROBLEM_KINDS.includes(kind)) {
+        throw new BadRequestError('Invalid structure for kind provided', { kind: `Has to be one of ${PROBLEM_KINDS.join(', ')}` });
+    }
     const progress = parseText('progress', query.progress);
     if(progress && !PROBLEM_PROGRESS.includes(progress)) {
         throw new BadRequestError('Invalid structure for progress provided', { progress: `Has to be one of ${PROBLEM_PROGRESS.join(', ')}` });
@@ -30,6 +36,7 @@ function parseFilter(query) {
     if(difficulty) filter.difficulty = difficulty;
     if(tag) filter.tags = tag;
     if(company) filter.companies = company;
+    if(kind) Object.assign(filter, kind === 'code' ? CODE : { kind });
     return filter;
 }
 
