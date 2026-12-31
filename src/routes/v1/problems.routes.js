@@ -25,7 +25,8 @@ problemRouter.get('/:id/companies', allow('premium:use'), problemController.getC
 
 problemRouter.get('/:id/similar', allowGuests, problemController.getSimilar);
 
-problemRouter.get('/:id', problemController.getProblem);
+// Questions have their options in another order for each user
+problemRouter.get('/:id', allowGuests, problemController.getProblem);
 
 problemRouter.get('/', allowGuests, problemController.getProblems);
 

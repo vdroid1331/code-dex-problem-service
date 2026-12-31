@@ -7,7 +7,7 @@ const { addDriverCode, BadRequestError, checkPermissions, ConflictError, current
 const parsePagination = require('../utils/pagination');
 const parseFilter = require('../utils/problemFilter');
 const { generateCode, toGeneratorProgram } = require('../drivers');
-const { checkMayEdit, findMissing, toContent, toTests, withSignature } = require('../utils/problemState');
+const { checkMayEdit, findMissing, takesCode, toContent, toTests, withSignature } = require('../utils/problemState');
 const slugify = require('../utils/slugify');
 
 const PREVIEW_LENGTH = 300;
@@ -24,6 +24,13 @@ const START_STATEMENT = `Describe the problem here.
 
 - 
 `;
+/** What a new problem without code starts with. */
+const START_QUESTIONS = {
+    choice: { type: 'options', options: [{ text: '', isRight: true }, { text: '', isRight: false }], hasSeveral: false, isShuffled: true },
+    written: { type: 'written', checklist: [''] }
+};
+
+const EMPTY = { tags: [], companies: [], editorial: '', checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: [] };
 
 /** How many tests the AI service gets to see. */
 const SOURCE_TESTS = 10;
@@ -52,7 +59,7 @@ class AdminProblemService {
     async list(user, query) {
         checkMayEdit(user);
         const { page, limit } = parsePagination(query);
-        const filter = parseFilter({ search: query.search, difficulty: query.difficulty, tag: query.tag });
+        const filter = parseFilter({ search: query.search, difficulty: query.difficulty, tag: query.tag, kind: query.kind });
         if(query.status === 'changed') {
             filter.status = { $in: ['reserved', 'published'] };
             filter.$expr = { $gt: ['$latestVersion', '$publishedVersion'] };
@@ -64,26 +71,54 @@ class AdminProblemService {
 
         const { problems, total } = await this.versionRepository.listProblems(filter, { skip: (page - 1) * limit, limit });
         return {
-            problems: problems.map(({ _id, number, title, slug, difficulty, status, authorId, latestVersion, publishedVersion, updatedAt }) => ({
-                id: String(_id), number, title, slug, difficulty, status, authorId, updatedAt,
+            problems: problems.map(({ _id, number, title, slug, difficulty, kind, status, authorId, latestVersion, publishedVersion, updatedAt }) => ({
+                id: String(_id), number, title, slug, difficulty, kind, status, authorId, updatedAt,
                 hasChanges: ['reserved', 'published'].includes(status) && latestVersion > publishedVersion
             })),
             pagination: toPagination(page, limit, total)
         };
     }
 
-    async create(user, { title, draft }) {
+    async create(user, { title, kind, draft }) {
         checkPermissions(user, 'problem:create');
-        const content = {
-            title, slug: await this.#freeSlug(title), difficulty: 'easy', tags: [], companies: [], description: START_STATEMENT, editorial: '',
-            checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: [], ...(draft && fromDraft(draft))
-        };
+        const question = START_QUESTIONS[kind];
+        const id = await this.#create(user, {
+            ...EMPTY, kind, title, slug: await this.#freeSlug(title), difficulty: 'easy', description: question ? 'Write the question here.' : START_STATEMENT,
+            ...(question && { question }), ...(draft && fromDraft(draft))
+        });
+        return this.get(user, id);
+    }
+
+    /** Many questions from a file. Those that lack nothing can be published at once. */
+    async importQuestions(user, { questions, isPublished }) {
+        checkPermissions(user, 'problem:create', ...(isPublished ? ['problem:publish'] : []));
+        const known = await this.versionRepository.findTitles(questions.map(({ title }) => title));
+        const result = { created: 0, published: 0, skipped: [], incomplete: [] };
+        for(const { slug, ...rest } of questions) {
+            if(known.has(rest.title)) {
+                result.skipped.push(rest.title);
+                continue;
+            }
+            known.add(rest.title);
+            const id = await this.#create(user, { ...EMPTY, ...rest, slug: await this.#freeSlug(slug ?? rest.title), kind: rest.question.type === 'written' ? 'written' : 'choice' });
+            result.created++;
+            const { missing } = await this.get(user, id);
+            if(missing.length > 0) result.incomplete.push({ id, title: rest.title, missing });
+            else if(isPublished) {
+                await this.changeStatus(user, id, { baseVersion: 1, status: 'published' });
+                result.published++;
+            }
+        }
+        return result;
+    }
+
+    async #create(user, content) {
         const id = this.versionRepository.newId();
-        await this.audit({ actorId: user.id, action: 'problem.create', target: `problem:${id}`, after: { title, slug: content.slug }, ip: user.ip });
+        await this.audit({ actorId: user.id, action: 'problem.create', target: `problem:${id}`, after: { title: content.title, slug: content.slug }, ip: user.ip });
         const problem = await this.versionRepository.createProblem(id, content, user.id);
         await this.versionRepository.addVersion({ problemId: problem._id, number: 1, actorId: user.id, action: 'create', content, tests: [] });
         await this.versionRepository.updateProblem(problem._id, { latestVersion: 1 });
-        return this.get(user, problem.id);
+        return problem.id;
     }
 
     async #freeSlug(title) {
@@ -116,6 +151,7 @@ class AdminProblemService {
         const { problem, latest } = await this.#open(user, id, baseVersion);
         if(content.slug !== latest.content.slug) await this.versionRepository.checkSlugIsFree(content.slug, problem._id);
         const old = withSignature(latest.content);
+        if(content.kind !== old.kind) throw new BadRequestError('The kind of a problem can\'t be changed. Make a new one.');
         const changed = Object.keys(content).filter(name => !isDeepStrictEqual(content[name], old[name]));
         if(changed.length > 0) {
             const pick = from => Object.fromEntries(changed.map(name => [name, describe(from[name])]));
@@ -177,6 +213,7 @@ class AdminProblemService {
 
     async #changeTests(user, id, baseVersion, action, change) {
         const { problem, latest } = await this.#open(user, id, baseVersion);
+        if(!takesCode(problem)) throw new BadRequestError('Only problems with code have tests');
         const { tests, details } = change(await this.versionRepository.getTests(latest.testsHash));
         checkSize(tests);
         await this.#change(user, problem, latest, action, { tests, before: { tests: latest.testStats.count }, after: { tests: tests.length, ...details } });
@@ -227,6 +264,7 @@ class AdminProblemService {
         }[status];
         if(!isKnown) throw new ConflictError(`A problem can't go from ${from} to ${status}`);
 
+        if(status === 'reserved' && !takesCode(problem)) throw new ConflictError('Contests only have problems with code');
         if(['review', 'reserved', 'published'].includes(status)) {
             const missing = findMissing(latest, (await this.readSettings()).languages);
             if(missing.length > 0) throw new ConflictError(`This problem isn't ready: ${missing.join('. ')}`, { missing });
@@ -316,6 +354,7 @@ class AdminProblemService {
     /** For the AI service: what a model needs to know about the newest version. Nobody has to have published it. */
     async getSource(id) {
         const problem = await this.problemRepository.getProblem(id);
+        if(!takesCode(problem)) throw new BadRequestError('This question takes no code');
         const latest = await this.versionRepository.getLatest(problem._id) ?? await this.#adopt(problem);
         const { title, difficulty, description, signature, codeStubs, solutions } = withSignature(latest.content);
         // Python is the easiest to read, and any other one works, too

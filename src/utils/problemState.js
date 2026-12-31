@@ -2,12 +2,16 @@ const { LANGUAGE_INFO } = require('codedex-shared/contracts');
 const { ForbiddenError, hasPermission } = require('codedex-shared/server');
 
 const { findSignature } = require('../drivers');
+const { findMissingInQuestion } = require('./question');
 const slugify = require('./slugify');
 
 /** Who can read a problem: everyone, once it was published. Archived ones stay, because submissions refer to them. */
 const LISTED = { status: 'published' };
 const READABLE = { $or: [LISTED, { status: 'archived', publishedVersion: { $exists: true } }] };
 const isReadable = ({ status, publishedVersion }) => status === 'published' || (status === 'archived' && publishedVersion !== undefined);
+/** Problems with code. Most were saved before there were other kinds */
+const CODE = { kind: { $in: [null, 'code'] } };
+const takesCode = ({ kind }) => CODE.kind.$in.includes(kind ?? null);
 /** Nobody expects machine learning in an interview about algorithms, or as the problem of the day. All of those have this tag. */
 const NOT_ML = { tags: { $ne: 'Machine Learning' } };
 /** Also by contests, which show a problem that nobody else can read yet. */
@@ -20,8 +24,10 @@ function checkMayEdit(user) {
 
 /** What the panel edits, from a problem that was added by a script. */
 function toContent(problem) {
-    const { _id, title, slug, difficulty, tags, companies, description, editorial, checker, limits, signature, codeStubs, solutions } = problem;
+    const { _id, kind, question, title, slug, difficulty, tags, companies, description, editorial, checker, limits, signature, codeStubs, solutions } = problem;
     return {
+        kind: kind ?? 'code',
+        ...(question && { question }),
         title,
         slug: slug ?? slugify(title) ?? `problem-${_id}`,
         difficulty,
@@ -37,9 +43,10 @@ function toContent(problem) {
     };
 }
 
-/** Versions from before companies or signatures were saved have none. The code often tells the signature. */
+/** Versions from before kinds, companies or signatures were saved have none. The code often tells the signature. */
 function withSignature(older) {
-    const content = { companies: [], ...older };
+    const content = { kind: 'code', companies: [], ...older };
+    if(!takesCode(content)) return content;
     const signature = content.signature ?? findSignature(content.codeStubs);
     return signature ? { ...content, signature } : content;
 }
@@ -48,6 +55,7 @@ const toTests = problem => problem.testCases.map(({ input, output, isSample }) =
 
 /** What has to be done before a version can be published, in words for its author. */
 function findMissing({ content, testStats, validation }, enabledLanguages) {
+    if(!takesCode(content)) return findMissingInQuestion(content);
     const missing = [];
     if(testStats.count === 0) missing.push('Add tests');
     else if(testStats.samples === 0) missing.push('Mark at least one test as a sample');
@@ -62,4 +70,4 @@ function findMissing({ content, testStats, validation }, enabledLanguages) {
     return missing;
 }
 
-module.exports = { checkMayEdit, findMissing, isReadable, isUsable, LISTED, NOT_ML, READABLE, toContent, toTests, withSignature };
+module.exports = { checkMayEdit, CODE, findMissing, isReadable, isUsable, LISTED, NOT_ML, READABLE, takesCode, toContent, toTests, withSignature };

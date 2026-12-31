@@ -1,0 +1,255 @@
+{
+  "questions": [
+    {
+      "title": "TCP and UDP",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "Which of these statements are right?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "TCP hands the bytes to the program in the order in which they were sent",
+            "isRight": true
+          },
+          {
+            "text": "UDP sends data without setting up a connection first",
+            "isRight": true
+          },
+          {
+            "text": "UDP sends a packet again if it was lost"
+          },
+          {
+            "text": "The header of TCP is smaller than that of UDP"
+          }
+        ],
+        "hasSeveral": true
+      },
+      "editorial": "TCP sets up a connection, numbers its bytes, and sends again what was lost, so they arrive in order. That costs a header of at least 20 bytes.\n\nUDP only adds ports, a length and a checksum, in 8 bytes. What gets lost stays lost, unless the program takes care of it."
+    },
+    {
+      "title": "A List as a Default Value",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "Python"
+      ],
+      "description": "What does this Python program print?\n\n```python\ndef add(item, items=[]):\n    items.append(item)\n    return items\n\nprint(add(1))\nprint(add(2))\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`[1]` and then `[1, 2]`",
+            "isRight": true
+          },
+          {
+            "text": "`[1]` and then `[2]`"
+          },
+          {
+            "text": "`[1, 2]` twice"
+          },
+          {
+            "text": "An error, because `items` is missing"
+          }
+        ]
+      },
+      "editorial": "The default value is made once, when `def` runs, and not at every call. Both calls add to the same list.\n\nThe usual way out is `items=None`, and `items = []` inside if it is `None`."
+    },
+    {
+      "title": "The Order of Callbacks",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Output of Code",
+        "JavaScript"
+      ],
+      "description": "In which order does this program print the letters?\n\n```js\nconsole.log('a');\nsetTimeout(() => console.log('b'), 0);\nPromise.resolve().then(() => console.log('c'));\nconsole.log('d');\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "a, d, c, b",
+            "isRight": true
+          },
+          {
+            "text": "a, b, c, d"
+          },
+          {
+            "text": "a, d, b, c"
+          },
+          {
+            "text": "a, c, d, b"
+          }
+        ]
+      },
+      "editorial": "The code that is running is finished first: `a` and `d`. Then come the microtasks, which are the callbacks of promises: `c`. Only after all of them comes the next task, which is the timer: `b`. Its 0 ms change nothing about that."
+    },
+    {
+      "title": "Two Withdrawals at Once",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "An account has 100. Two transactions both read the balance, subtract 10, and write what they have calculated. At the end, the balance is 90 instead of 80.\n\nWhat is this called?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A lost update",
+            "isRight": true
+          },
+          {
+            "text": "A dirty read"
+          },
+          {
+            "text": "A phantom read"
+          },
+          {
+            "text": "A deadlock"
+          }
+        ]
+      },
+      "editorial": "The second write replaced the first one without knowing about it, so one update was lost.\n\nNo transaction read anything that wasn't committed, so it is no dirty read. A phantom is a new row that shows up when the same query runs again.\n\nWays out: `UPDATE account SET balance = balance - 10`, `SELECT … FOR UPDATE`, or a version number that is checked while writing."
+    },
+    {
+      "title": "What a Deadlock Needs",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "Which of these is **not** needed for a deadlock?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Threads with different priorities",
+            "isRight": true
+          },
+          {
+            "text": "Each resource is used by one thread at a time"
+          },
+          {
+            "text": "A thread holds one resource while it waits for another"
+          },
+          {
+            "text": "Nobody can take a resource away from a thread"
+          },
+          {
+            "text": "Threads wait for each other in a circle"
+          }
+        ]
+      },
+      "editorial": "The other four are the conditions of Coffman, and a deadlock needs all of them. If one can't happen, there is no deadlock. For example, a fixed order in which locks are taken makes the circle impossible.\n\nPriorities lead to other trouble, such as priority inversion or starvation."
+    },
+    {
+      "title": "Pages of an Address Space",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Operating Systems"
+      ],
+      "description": "A process has virtual addresses of 32 bits, and pages have 4 KB (4096 bytes).\n\nHow many pages does its address space have?",
+      "question": {
+        "type": "number",
+        "answer": 1048576,
+        "unit": "pages"
+      },
+      "editorial": "4096 is `\\(2^{12}\\)`, so 12 bits of an address say where in the page a byte is. The other `\\(32 - 12 = 20\\)` bits choose the page: `\\(2^{20} = 1048576\\)`."
+    },
+    {
+      "title": "Hosts in a Subnet",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "How many devices can have an address of their own in the IPv4 network `192.168.10.0/26`?\n\nLeave out the address of the network and the one for broadcasts.",
+      "question": {
+        "type": "number",
+        "answer": 62,
+        "unit": "devices"
+      },
+      "editorial": "26 bits belong to the network, which leaves `\\(32 - 26 = 6\\)` for devices. That makes `\\(2^6 = 64\\)` addresses. The first is the network itself and the last is for broadcasts, so 62 are left."
+    },
+    {
+      "title": "Requests That Can Be Repeated",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Networks"
+      ],
+      "description": "A request got no answer, so a client sends it again. For which HTTP methods does the standard say that two times have the same effect as one?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "GET",
+            "isRight": true
+          },
+          {
+            "text": "PUT",
+            "isRight": true
+          },
+          {
+            "text": "DELETE",
+            "isRight": true
+          },
+          {
+            "text": "POST"
+          }
+        ],
+        "hasSeveral": true
+      },
+      "editorial": "These methods are idempotent. `PUT` writes the same state again, and what `DELETE` has removed stays removed, even if the second answer is a 404.\n\nTwo `POST` requests can create two orders. That is why payment APIs ask for an idempotency key with them."
+    },
+    {
+      "title": "Which Method Runs",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Output of Code"
+      ],
+      "description": "What does this Java program print?\n\n```java\nclass Animal {\n    String name() { return \"animal\"; }\n}\nclass Dog extends Animal {\n    String name() { return \"dog\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Animal pet = new Dog();\n        System.out.println(pet.name());\n    }\n}\n```",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "`dog`",
+            "isRight": true
+          },
+          {
+            "text": "`animal`"
+          },
+          {
+            "text": "It doesn't compile"
+          },
+          {
+            "text": "It ends with a `ClassCastException`"
+          }
+        ]
+      },
+      "editorial": "The type of the variable only decides which methods can be called. Which version runs depends on the object, and that is a `Dog`. This is dynamic dispatch."
+    },
+    {
+      "title": "Counting With NULL",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "Databases"
+      ],
+      "description": "The column `v` of the table `t` has five rows: `1`, `NULL`, `2`, `NULL`, `3`.\n\nWhat does this query return?\n\n```sql\nSELECT COUNT(*) - COUNT(v) FROM t;\n```",
+      "question": {
+        "type": "number",
+        "answer": 2
+      },
+      "editorial": "`COUNT(*)` counts rows, which are 5. `COUNT(v)` only counts those where `v` isn't `NULL`, which are 3."
+    }
+  ]
+}

@@ -46,6 +46,12 @@ class ProblemListService {
         return this.#describe(user, await this.#read(user, id), { page, limit });
     }
 
+    /** The ids of its problems, if this user may read it. */
+    async getItems(user, id) {
+        const { title, items } = await this.#read({ permissions: [], ...user }, id);
+        return { title, ids: items.map(({ problemId }) => String(problemId)) };
+    }
+
     async create(user, { title, description, isPublic }) {
         if(await this.listRepository.countOf(user.id) >= MAX_LISTS) throw new ConflictError(`You can have at most ${MAX_LISTS} lists`);
         return toSummary(await this.listRepository.create({ ownerId: user.id, ownerName: user.username, title, description, isPublic }));
@@ -139,7 +145,7 @@ class ProblemListService {
         return {
             list: {
                 ...toSummary(list), count: total, version: list.version, isOwn: isOwner(user, list), mayEdit: mayEdit(user, list),
-                ...(problems[0]?.progress && { solved: problems.filter(({ progress }) => progress === 'solved').length }),
+                ...(problems[0]?.progress && { solved: problems.filter(isFinished).length }),
                 problems: problems.slice((page - 1) * limit, page * limit),
                 sections: toSections(problems),
                 ...(list.missing?.length > 0 && { missing: list.missing }),
@@ -150,6 +156,8 @@ class ProblemListService {
     }
 }
 
+/** Nobody judges written answers, but a plan with them has an end, too. */
+const isFinished = ({ progress }) => progress === 'solved' || progress === 'done';
 const isOwner = (user, { ownerId }) => user !== undefined && ownerId === user.id;
 /** Recommended lists belong to everyone who may publish problems. */
 const mayEdit = (user, list) => isOwner(user, list) || (user !== undefined && list.isCurated && hasPermission(user, 'problem:publish'));
@@ -164,7 +172,7 @@ function toSections(problems) {
         }
         const last = sections.at(-1);
         last.count++;
-        if(progress === 'solved') last.solved++;
+        if(isFinished({ progress })) last.solved++;
     });
     return sections;
 }

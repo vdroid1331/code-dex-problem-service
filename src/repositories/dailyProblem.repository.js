@@ -1,5 +1,5 @@
 const { DailyProblem, Problem } = require('../models');
-const { LISTED, NOT_ML } = require('../utils/problemState');
+const { CODE, LISTED, NOT_ML } = require('../utils/problemState');
 
 const DUPLICATE = 11000;
 
@@ -9,10 +9,10 @@ class DailyProblemRepository {
         return (await DailyProblem.findById(date).lean())?.problemId;
     }
 
-    /** The published problem that wasn't the daily one for the longest time, and that everybody can solve. Undefined if there is none. */
+    /** The published problem that wasn't the daily one for the longest time, and that everybody can solve with code. Undefined if there is none. */
     async findNext() {
         const [next] = await Problem.aggregate([
-            { $match: { ...LISTED, ...NOT_ML } },
+            { $match: { ...LISTED, ...CODE, ...NOT_ML } },
             { $lookup: {
                 from: DailyProblem.collection.name, localField: '_id', foreignField: 'problemId',
                 pipeline: [{ $sort: { _id: -1 } }, { $limit: 1 }], as: 'used'

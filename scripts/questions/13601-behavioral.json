@@ -1,0 +1,47 @@
+{
+  "questions": [
+    {
+      "title": "A Disagreement at Work",
+      "difficulty": "easy",
+      "tags": [
+        "Behavioral",
+        "Teamwork"
+      ],
+      "description": "Tell me about a time when you disagreed with somebody in your team. What did you do?\n\nWrite it as you would say it, in about two minutes.",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Situation: who was involved, and what it was about, in two sentences",
+          "Task: what you were responsible for",
+          "Action: what you did yourself, with \"I\" and not only \"we\"",
+          "Shows that you understood the other opinion",
+          "Result: how it ended, with a number or something else that can be checked",
+          "What you learned, or do differently since then",
+          "Nobody is made to look stupid"
+        ]
+      },
+      "editorial": "An example of the form. Yours has to be a true story.\n\n**Situation.** In a project of four students, we built an app for our canteen. A teammate wanted to keep everything in one table, two weeks before the demo.\n\n**Task.** I was responsible for the database, and thought that this would make the reports slow and full of mistakes.\n\n**Action.** I asked why, and learned that they were worried about the time. So I didn't argue about design. I wrote the three most important queries for both versions, and we measured them with 50,000 orders. I also offered to do the change myself.\n\n**Result.** The version with three tables needed 40 ms instead of 900 ms. We took it, and I was done in a day. The demo worked, and my teammate later asked for the same comparison in another discussion.\n\n**Learned.** I now ask what somebody is worried about first, and bring a measurement instead of an opinion."
+    },
+    {
+      "title": "Something That Went Wrong",
+      "difficulty": "medium",
+      "tags": [
+        "Behavioral",
+        "Responsibility"
+      ],
+      "description": "Tell me about a mistake you made. What happened, and what did you do then?",
+      "question": {
+        "type": "written",
+        "checklist": [
+          "Names a real mistake, not a strength in disguise",
+          "Says clearly that it was yours",
+          "Says what it caused, and for whom",
+          "What you did first to limit the damage",
+          "Who you told, and when",
+          "What you changed so that it doesn't happen again"
+        ]
+      },
+      "editorial": "An example of the form. Yours has to be a true story.\n\n**Situation.** During my internship, I changed a script that sent emails to customers.\n\n**Mistake.** I tested it with my own address, but forgot that the list of addresses came from the real database. About 200 people got an email that said \"test\".\n\n**Action.** I stopped the script, and told my mentor within five minutes, with what I knew and what I didn't. We wrote a short apology, and I answered the replies.\n\n**Result.** Three people complained, and nobody left. It could have been worse, and that was luck.\n\n**Learned.** I added a setting that only lets the script write to addresses of the company outside of production, and a line that says how many emails it is about to send. I now ask before the first run what the worst thing is that a script could do."
+    }
+  ]
+}

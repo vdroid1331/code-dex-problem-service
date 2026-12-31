@@ -1,0 +1,68 @@
+const { createHash } = require('crypto');
+
+const { useLocalImages } = require('./localImages');
+
+const shorten = text => createHash('sha256').update(text).digest('hex').slice(0, 12);
+
+/** Says nothing about the order in which the options were written, and changes with the text, so that an old answer is noticed. */
+const toOptionId = (problemId, { text }) => shorten(`${problemId}:${text}`);
+
+/** The question without its key. Each user has the options in another order, so that "B" can't be passed on. */
+function toShown({ _id, question }, userId = '') {
+    if(question.type === 'number') return { type: 'number', unit: question.unit ?? '' };
+    if(question.type === 'written') return { type: 'written' };
+    const options = question.options.map(option => ({ id: toOptionId(_id, option), text: useLocalImages(option.text) }));
+    if(question.isShuffled !== false) {
+        const place = ({ id }) => shorten(`${userId}:${id}`);
+        options.sort((a, b) => place(a) < place(b) ? -1 : 1);
+    }
+    return { type: 'options', hasSeveral: Boolean(question.hasSeveral), options };
+}
+
+/** What a user may see after they have answered. */
+function toReview({ _id, question, editorial }) {
+    return {
+        explanation: useLocalImages(editorial ?? ''),
+        ...(question.type === 'options' && { rightIds: question.options.filter(({ isRight }) => isRight).map(option => toOptionId(_id, option)) }),
+        ...(question.type === 'number' && { number: { answer: question.answer, tolerance: question.tolerance ?? 0, unit: question.unit ?? '' } })
+    };
+}
+
+/** Numbers such as 0.1 + 0.2 aren't exact. */
+const isClose = (a, b, tolerance) => Math.abs(a - b) <= tolerance + 1e-9 * Math.max(1, Math.abs(b));
+
+/** Whether an answer is right. Several options only count together. Written answers have no verdict, only a checklist. */
+function check({ _id, kind, question }, answer) {
+    const base = { problemId: String(_id), kind, isOutdated: false };
+    if(answer.type !== question.type) return { ...base, isOutdated: true };
+    if(question.type === 'written') return { ...base, checklist: question.checklist };
+    if(question.type === 'number') return { ...base, isRight: isClose(answer.value, question.answer, question.tolerance ?? 0) };
+
+    const ids = new Set(answer.ids);
+    const options = question.options.map(option => ({ id: toOptionId(_id, option), isRight: Boolean(option.isRight) }));
+    if([...ids].some(id => !options.some(option => option.id === id))) return { ...base, isOutdated: true };
+    return { ...base, isRight: options.every(({ id, isRight }) => ids.has(id) === isRight) };
+}
+
+/** What has to be done before a question can be published, in words for its author. */
+function findMissingInQuestion({ question, editorial }) {
+    const missing = [];
+    if(question.type === 'options') {
+        const texts = question.options.map(({ text }) => text.trim());
+        const right = question.options.filter(({ isRight }) => isRight).length;
+        if(texts.length < 2) missing.push('Add at least two options');
+        if(texts.some(text => !text)) missing.push('Write a text for every option');
+        if(new Set(texts).size < texts.length) missing.push('Give every option another text');
+        if(right === 0) missing.push('Mark the right option');
+        if(right > 1 && !question.hasSeveral) missing.push('Mark only one option as right, or let users choose several');
+    }
+    if(question.type === 'number' && typeof question.answer !== 'number') missing.push('Write the right number');
+    if(question.type === 'written') {
+        if(question.checklist.length === 0) missing.push('Add a point to the checklist');
+        if(question.checklist.some(text => !text.trim())) missing.push('Write a text for every point of the checklist');
+    }
+    if(!editorial.trim()) missing.push(question.type === 'written' ? 'Write a model answer' : 'Write an explanation');
+    return missing;
+}
+
+module.exports = { check, findMissingInQuestion, toReview, toShown };
