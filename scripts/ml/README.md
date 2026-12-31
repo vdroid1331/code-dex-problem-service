@@ -1,7 +1,7 @@
 # Machine learning problems
 
-418 problems of our own about maths, data science, machine learning, deep learning, language models, image generation and reinforcement learning, and [45 of a course](#build-an-llm-from-scratch).
-219 of ours are the central idea of a research paper, with a link to it. Their texts, solutions and tests are our own.
+501 problems of our own about maths, data science, machine learning, deep learning, language processing (NLP), language models, image generation and reinforcement learning, and [45 of a course](#build-an-llm-from-scratch).
+266 of ours are the central idea of a research paper, with a link to it. Their texts, solutions and tests are our own. A few topics for language processing were suggested by the [NLP 100 Exercise](https://nlp100.github.io/en/).
 They have the numbers from 11001 on, and `npm run seed` adds them.
 
 A solution is a function in Python with NumPy, or in PyTorch. A test has one argument per line, as JSON. The code around
