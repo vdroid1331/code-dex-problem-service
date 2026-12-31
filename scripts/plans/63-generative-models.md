@@ -15,12 +15,17 @@ min-snr-loss-weights
 one-denoising-step-of-ddpm
 fast-sampling-with-ddim
 sampling-with-langevin-dynamics
+faster-diffusion-with-dpm-solver
+sample-with-the-edm-sampler
+consistency-models
 
 ## Following a description
 contrastive-loss-of-clip
 classifier-free-guidance
 cut-an-image-into-patches
 adaptive-layer-norm-of-diffusion-transformers
+positions-in-two-dimensions
+add-a-condition-with-controlnet
 
 ## Straight paths and measures
 flow-matching
