@@ -163,7 +163,7 @@ Below `/api/v1`. What a user keeps is only for them:
 
 | Route | What it does |
 |---|---|
-| `GET /daily` | The problem of the day, the same for everyone, from midnight to midnight UTC |
+| `GET /daily` | The problem of the day, the same for everyone, from midnight to midnight in India |
 | `GET /internal/daily/:date` | Only for other services: the id of that day's problem, for coins |
 | `GET /my-problems/:id`, `PUT /my-problems/:id/note`, `/bookmark` | The user's note and bookmark for a problem |
 | `GET /my-notes` | Problems with notes, the last changed first, in pages |

@@ -104,10 +104,11 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
     });
 
     await t.test('everyone gets the same daily problem, and none comes back too early', async () => {
-        const day = (n, user) => daily.getToday(user, Date.UTC(2026, 11, n, 23, 59));
+        const day = (n, user) => daily.getToday(user, Date.UTC(2026, 11, n, 18, 29));
         const first = await Promise.all(Array.from({ length: 10 }, () => day(1)));
         assert.strictEqual(new Set(first.map(({ problem }) => problem.title)).size, 1);
-        assert.deepStrictEqual([first[0].date, first[0].endsAt, first[0].problem.progress], ['2026-12-01', '2026-12-02T00:00:00.000Z', undefined]);
+        assert.deepStrictEqual([first[0].date, first[0].endsAt, first[0].problem.progress], ['2026-12-01', '2026-12-01T18:30:00.000Z', undefined]);
+        assert.strictEqual((await daily.getToday(undefined, Date.parse(first[0].endsAt))).date, '2026-12-02', 'the next one starts when it ends');
         assert.ok((await day(1, ANN)).problem.progress);
         assert.deepStrictEqual([await daily.getIdOf('2026-12-01'), await daily.getIdOf('2026-11-30')], [String(first[0].problem._id), undefined]);
 

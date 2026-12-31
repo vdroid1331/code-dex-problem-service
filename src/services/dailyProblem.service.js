@@ -1,3 +1,4 @@
+const { startOfDay, toDay } = require('codedex-shared/contracts');
 const { NotFoundError } = require('codedex-shared/server');
 
 const { LISTED } = require('../utils/problemState');
@@ -14,10 +15,10 @@ class DailyProblemService {
     }
 
     async getToday(user, now = Date.now()) {
-        const date = new Date(now).toISOString().slice(0, 10);
+        const date = toDay(now);
         const problem = await this.#getOrChoose(date);
         await this.problemService.addProgress([problem], user);
-        return { date, endsAt: new Date(Date.parse(date) + DAY_MS).toISOString(), problem };
+        return { date, endsAt: new Date(startOfDay(date).getTime() + DAY_MS).toISOString(), problem };
     }
 
     /** Undefined if nobody has asked for it on that day. */
