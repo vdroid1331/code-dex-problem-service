@@ -19,6 +19,11 @@ HERE = pathlib.Path(__file__).parent
 TOLERANCE = 1e-5
 SAMPLES = 2
 FIRST_NUMBER = 11001
+# Plain Python for other roles, which has nothing to do with models that learn
+NO_MODELS = {"Data Engineering", "AI Engineering"}
+FAKE_MODEL = """
+
+In the examples, a model is shown by its fixed replies. Those in a list come one after the other. In a dictionary, the reply belongs to the first key that is in the prompt, or to `""` if there is none. `<error>` raises a `ConnectionError`."""
 NAMES = {"PYTHON": "NumPy", "PYTORCH": "PyTorch"}
 
 
@@ -124,9 +129,10 @@ def build(problem):
     # Whole numbers in an array may also come back as 2.0, which is no other answer, but another text
     exact = not re.search(r"array|ints|float|weights", signature[2]) and not re.search(r"\d\.\d", json.dumps(outputs))
     if exact and second: assert json.dumps(outputs) == json.dumps(shorter(others)), f"{second} finds the same numbers, but writes them differently"
+    if any(kind in ("model", "models") for _, kind in signature[1]): source += FAKE_MODEL
     return {
         "title": problem["title"], "slug": problem["slug"], "difficulty": problem["difficulty"],
-        "tags": list(dict.fromkeys(["Machine Learning", *problem["tags"], *(["Research Paper"] if source else [])])),
+        "tags": list(dict.fromkeys([*([] if NO_MODELS & {*problem["tags"]} else ["Machine Learning"]), *problem["tags"], *(["Research Paper"] if "paper" in problem else [])])),
         "description": f"{problem['statement']}{source}\n\n{examples}",
         "editorial": problem["notes"] + "".join(f"\n\n### {NAMES[language]}\n\n```python\n{code}\n```" for language, code in solutions.items()),
         "checker": {"type": "exact"} if exact else {"type": "float", "tolerance": TOLERANCE},

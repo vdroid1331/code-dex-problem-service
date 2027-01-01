@@ -1,0 +1,1265 @@
+[
+ {
+  "title": "Keep the Latest Row",
+  "slug": "keep-the-latest-row",
+  "difficulty": "easy",
+  "tags": [
+   "Database",
+   "Data Engineering"
+  ],
+  "description": "**loads**\n\n| Column | Type |\n| --- | --- |\n| id | int, unique |\n| customer_id | int |\n| email | text |\n| loaded_on | date |\n\nA job loaded some customers more than once, so **loads** can have several rows for one `customer_id`. The true row is the one with the latest `loaded_on`. If there are several from that day, it is the one with the largest `id`.\n\nReturn `customer_id` and `email` of the true row of each customer. The rows can be in any order.\n\n### Example 1\n\n**loads**\n\n| id | customer_id | email | loaded_on |\n| --- | --- | --- | --- |\n| 1 | 7 | ann@old.example | 2026-03-01 |\n| 2 | 7 | ann@new.example | 2026-03-02 |\n| 3 | 8 | bob@mail.example | 2026-03-01 |\n\nThe answer is:\n\n| customer_id | email |\n| --- | --- |\n| 7 | ann@new.example |\n| 8 | bob@mail.example |",
+  "editorial": "Number the rows of each customer, the best one first, and keep number 1. This works for any rule, as long as it always names one winner: without `id` in the order, the database could take either of two rows from the same day, and another one the next time. `DISTINCT` doesn't help here, because the rows differ. In Pandas, sort and take the last row of each customer.",
+  "checker": {
+   "type": "unordered"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(loads: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE loads (id int PRIMARY KEY, customer_id int NOT NULL, email text NOT NULL, loaded_on date NOT NULL);\nINSERT INTO loads VALUES (1, 7, 'ann@old.example', '2026-03-01'), (2, 7, 'ann@new.example', '2026-03-02'), (3, 8, 'bob@mail.example', '2026-03-01');",
+    "output": "customer_id,email\n7,ann@new.example\n8,bob@mail.example",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE loads (id int PRIMARY KEY, customer_id int NOT NULL, email text NOT NULL, loaded_on date NOT NULL);\nINSERT INTO loads VALUES (1, 1, 'a@x.example', '2026-01-05'), (2, 1, 'b@x.example', '2026-01-05'), (3, 1, 'c@x.example', '2026-01-04');",
+    "output": "customer_id,email\n1,b@x.example",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE loads (id int PRIMARY KEY, customer_id int NOT NULL, email text NOT NULL, loaded_on date NOT NULL);",
+    "output": "customer_id,email",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE loads (id int PRIMARY KEY, customer_id int NOT NULL, email text NOT NULL, loaded_on date NOT NULL);\nINSERT INTO loads VALUES (9, 1, 'z', '2026-01-01'), (3, 1, 'y', '2026-01-01'), (5, 2, 'x', '2025-12-31'), (4, 2, 'w', '2026-01-01'), (8, 3, 'v', '2024-02-29');",
+    "output": "customer_id,email\n1,z\n2,w\n3,v",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT customer_id, email\nFROM (\n    SELECT customer_id, email, row_number() OVER (PARTITION BY customer_id ORDER BY loaded_on DESC, id DESC) AS place\n    FROM loads\n) AS numbered\nWHERE place = 1;",
+   "MYSQL": "SELECT customer_id, email\nFROM (\n    SELECT customer_id, email, row_number() OVER (PARTITION BY customer_id ORDER BY loaded_on DESC, id DESC) AS place\n    FROM loads\n) AS numbered\nWHERE place = 1;",
+   "PANDAS": "import pandas as pd\n\ndef solve(loads: pd.DataFrame) -> pd.DataFrame:\n    latest = loads.sort_values(['loaded_on', 'id']).drop_duplicates('customer_id', keep='last')\n    return latest[['customer_id', 'email']]"
+  },
+  "number": 17601
+ },
+ {
+  "title": "A Row for Every Time It Was True",
+  "slug": "a-row-for-every-time-it-was-true",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Engineering",
+   "Window Functions"
+  ],
+  "description": "**changes**\n\n| Column | Type |\n| --- | --- |\n| customer_id | int |\n| city | text |\n| changed_on | date |\n\n**changes** has a row whenever a customer moved. Turn it into a history, as in a slowly changing dimension of type 2. Each row says from when until when a city was true.\n\nReturn `customer_id`, `city`, `valid_from` and `valid_to`:\n\n- `valid_from` is the day of the move.\n- `valid_to` is the day of the next move of this customer, or `NULL` if the customer still lives there.\n- A row that names the same city as the one before it changed nothing. Leave it out, and let the earlier row go on.\n\nNobody has two rows on the same day. The rows can be in any order.\n\n### Example 1\n\n**changes**\n\n| customer_id | city | changed_on |\n| --- | --- | --- |\n| 1 | Pune | 2025-01-10 |\n| 1 | Delhi | 2025-06-01 |\n| 2 | Agra | 2025-03-03 |\n\nThe answer is:\n\n| customer_id | city | valid_from | valid_to |\n| --- | --- | --- | --- |\n| 1 | Pune | 2025-01-10 | 2025-06-01 |\n| 1 | Delhi | 2025-06-01 | NULL |\n| 2 | Agra | 2025-03-03 | NULL |",
+  "editorial": "Two steps, and their order matters. First `lag` shows the city before, and rows without a change go. Only then `lead` finds the next row, or a row that is about to go would end a period. Days are in a period if `valid_from <= day` and `day < valid_to`, so no day belongs to two rows. Many warehouses write a date such as 9999-12-31 instead of `NULL`, which makes joins simpler. In Pandas, `shift(1)` and `shift(-1)` of each group do the same.",
+  "checker": {
+   "type": "unordered"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(changes: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE changes (customer_id int NOT NULL, city text NOT NULL, changed_on date NOT NULL);\nINSERT INTO changes VALUES (1, 'Pune', '2025-01-10'), (1, 'Delhi', '2025-06-01'), (2, 'Agra', '2025-03-03');",
+    "output": "customer_id,city,valid_from,valid_to\n1,Pune,2025-01-10,2025-06-01\n1,Delhi,2025-06-01,NULL\n2,Agra,2025-03-03,NULL",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE changes (customer_id int NOT NULL, city text NOT NULL, changed_on date NOT NULL);\nINSERT INTO changes VALUES (1, 'Pune', '2025-01-10'), (1, 'Pune', '2025-02-01'), (1, 'Delhi', '2025-06-01'), (1, 'Pune', '2026-01-01');",
+    "output": "customer_id,city,valid_from,valid_to\n1,Pune,2025-01-10,2025-06-01\n1,Delhi,2025-06-01,2026-01-01\n1,Pune,2026-01-01,NULL",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE changes (customer_id int NOT NULL, city text NOT NULL, changed_on date NOT NULL);",
+    "output": "customer_id,city,valid_from,valid_to",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE changes (customer_id int NOT NULL, city text NOT NULL, changed_on date NOT NULL);\nINSERT INTO changes VALUES (5, 'A', '2025-05-03'), (5, 'A', '2025-05-01'), (5, 'A', '2025-05-02'), (6, 'B', '2025-05-02'), (6, 'A', '2025-05-01'), (6, 'B', '2025-05-04'), (6, 'B', '2025-05-03'), (7, 'B', '2024-12-31');",
+    "output": "customer_id,city,valid_from,valid_to\n5,A,2025-05-01,NULL\n6,A,2025-05-01,2025-05-02\n6,B,2025-05-02,NULL\n7,B,2024-12-31,NULL",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH compared AS (\n    SELECT customer_id, city, changed_on, lag(city) OVER (PARTITION BY customer_id ORDER BY changed_on) AS city_before\n    FROM changes\n)\nSELECT customer_id, city, changed_on AS valid_from, lead(changed_on) OVER (PARTITION BY customer_id ORDER BY changed_on) AS valid_to\nFROM compared\nWHERE city_before IS NULL OR city_before <> city;",
+   "MYSQL": "WITH compared AS (\n    SELECT customer_id, city, changed_on, lag(city) OVER (PARTITION BY customer_id ORDER BY changed_on) AS city_before\n    FROM changes\n)\nSELECT customer_id, city, changed_on AS valid_from, lead(changed_on) OVER (PARTITION BY customer_id ORDER BY changed_on) AS valid_to\nFROM compared\nWHERE city_before IS NULL OR city_before <> city;",
+   "PANDAS": "import pandas as pd\n\ndef solve(changes: pd.DataFrame) -> pd.DataFrame:\n    rows = changes.sort_values(['customer_id', 'changed_on'])\n    rows = rows[rows['city'] != rows.groupby('customer_id')['city'].shift(1)].rename(columns={'changed_on': 'valid_from'})\n    rows['valid_to'] = rows.groupby('customer_id')['valid_from'].shift(-1)\n    return rows[['customer_id', 'city', 'valid_from', 'valid_to']]"
+  },
+  "number": 17602
+ },
+ {
+  "title": "The Price on That Day",
+  "slug": "the-price-on-that-day",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Engineering"
+  ],
+  "description": "**prices**\n\n| Column | Type |\n| --- | --- |\n| product | text |\n| price | int |\n| valid_from | date |\n\nThere is only one row for each `product` and `valid_from`.\n\n**orders**\n\n| Column | Type |\n| --- | --- |\n| id | int, unique |\n| product | text |\n| quantity | int |\n| ordered_on | date |\n\nPrices change, and **prices** has a row for each change. A price is valid from `valid_from` on, until the next row of this product.\n\nReturn the `id` of each order and its `total`: the price on the day of the order, times `quantity`. If there was no price yet, `total` is `NULL`. The rows can be in any order.\n\n### Example 1\n\n**prices**\n\n| product | price | valid_from |\n| --- | --- | --- |\n| tea | 10 | 2026-01-01 |\n| tea | 12 | 2026-02-01 |\n\n**orders**\n\n| id | product | quantity | ordered_on |\n| --- | --- | --- | --- |\n| 1 | tea | 2 | 2026-01-31 |\n| 2 | tea | 2 | 2026-02-01 |\n| 3 | tea | 1 | 2025-12-31 |\n\nThe answer is:\n\n| id | total |\n| --- | --- |\n| 1 | 20 |\n| 2 | 24 |\n| 3 | NULL |",
+  "editorial": "This is a join at a point in time. First give every price an end with `lead`, then join where the day is between both. The end isn't part of the period. A `LEFT JOIN` keeps the orders without a price, which matters: an order that silently disappears is worse than one that is visibly incomplete. A join with today's price is a classic mistake, because then last year's revenue changes with every new price. In Pandas, `merge_asof` finds the last row that isn't later, for both tables sorted by day.",
+  "checker": {
+   "type": "unordered"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(prices: pd.DataFrame, orders: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE prices (product varchar(20) NOT NULL, price int NOT NULL, valid_from date NOT NULL, PRIMARY KEY (product, valid_from));\nCREATE TABLE orders (id int PRIMARY KEY, product varchar(20) NOT NULL, quantity int NOT NULL, ordered_on date NOT NULL);\nINSERT INTO prices VALUES ('tea', 10, '2026-01-01'), ('tea', 12, '2026-02-01');\nINSERT INTO orders VALUES (1, 'tea', 2, '2026-01-31'), (2, 'tea', 2, '2026-02-01'), (3, 'tea', 1, '2025-12-31');",
+    "output": "id,total\n1,20\n2,24\n3,NULL",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE prices (product varchar(20) NOT NULL, price int NOT NULL, valid_from date NOT NULL, PRIMARY KEY (product, valid_from));\nCREATE TABLE orders (id int PRIMARY KEY, product varchar(20) NOT NULL, quantity int NOT NULL, ordered_on date NOT NULL);\nINSERT INTO prices VALUES ('pen', 3, '2026-01-01'), ('ink', 7, '2026-01-15'), ('pen', 4, '2026-03-01'), ('pen', 2, '2026-02-01');\nINSERT INTO orders VALUES (1, 'ink', 1, '2026-01-14'), (2, 'ink', 3, '2026-06-01'), (3, 'pen', 10, '2026-02-15'), (4, 'pen', 1, '2026-03-01');",
+    "output": "id,total\n1,NULL\n2,21\n3,20\n4,4",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE prices (product varchar(20) NOT NULL, price int NOT NULL, valid_from date NOT NULL, PRIMARY KEY (product, valid_from));\nCREATE TABLE orders (id int PRIMARY KEY, product varchar(20) NOT NULL, quantity int NOT NULL, ordered_on date NOT NULL);\nINSERT INTO prices VALUES ('pen', 3, '2026-01-01');",
+    "output": "id,total",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE prices (product varchar(20) NOT NULL, price int NOT NULL, valid_from date NOT NULL, PRIMARY KEY (product, valid_from));\nCREATE TABLE orders (id int PRIMARY KEY, product varchar(20) NOT NULL, quantity int NOT NULL, ordered_on date NOT NULL);\nINSERT INTO orders VALUES (4, 'cup', 1, '2026-02-01'), (2, 'mug', 5, '2026-02-02');\nINSERT INTO prices VALUES ('cup', 0, '2026-02-01');",
+    "output": "id,total\n4,0\n2,NULL",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH periods AS (\n    SELECT product, price, valid_from, lead(valid_from) OVER (PARTITION BY product ORDER BY valid_from) AS valid_to\n    FROM prices\n)\nSELECT orders.id, periods.price * orders.quantity AS total\nFROM orders\nLEFT JOIN periods ON periods.product = orders.product AND periods.valid_from <= orders.ordered_on\n    AND (periods.valid_to IS NULL OR orders.ordered_on < periods.valid_to);",
+   "MYSQL": "WITH periods AS (\n    SELECT product, price, valid_from, lead(valid_from) OVER (PARTITION BY product ORDER BY valid_from) AS valid_to\n    FROM prices\n)\nSELECT orders.id, periods.price * orders.quantity AS total\nFROM orders\nLEFT JOIN periods ON periods.product = orders.product AND periods.valid_from <= orders.ordered_on\n    AND (periods.valid_to IS NULL OR orders.ordered_on < periods.valid_to);",
+   "PANDAS": "import pandas as pd\n\ndef solve(prices: pd.DataFrame, orders: pd.DataFrame) -> pd.DataFrame:\n    joined = pd.merge_asof(orders.sort_values('ordered_on'), prices.sort_values('valid_from'), left_on='ordered_on', right_on='valid_from', by='product')\n    joined['total'] = joined['price'] * joined['quantity']\n    return joined[['id', 'total']]"
+  },
+  "number": 17603
+ },
+ {
+  "title": "What Changed Since Yesterday?",
+  "slug": "what-changed-since-yesterday",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Engineering"
+  ],
+  "description": "**yesterday**\n\n| Column | Type |\n| --- | --- |\n| sku | int, unique |\n| name | text |\n| price | int, can be `NULL` |\n\n**today**\n\n| Column | Type |\n| --- | --- |\n| sku | int, unique |\n| name | text |\n| price | int, can be `NULL` |\n\nA supplier sends its whole list of products every day. **yesterday** and **today** are two of these lists.\n\nReturn `sku` and `kind` for each product that is different: `added` if it is only in today's list, `removed` if it is only in yesterday's, and `changed` if its `name` or its `price` is another one. A `price` can be `NULL` when it isn't known. Two unknown prices are no change. The rows can be in any order.\n\n### Example 1\n\n**yesterday**\n\n| sku | name | price |\n| --- | --- | --- |\n| 1 | cup | 5 |\n| 2 | pen | 2 |\n| 3 | mug | 7 |\n\n**today**\n\n| sku | name | price |\n| --- | --- | --- |\n| 1 | cup | 6 |\n| 3 | mug | 7 |\n| 4 | ink | 9 |\n\nThe answer is:\n\n| sku | kind |\n| --- | --- |\n| 1 | changed |\n| 2 | removed |\n| 4 | added |",
+  "editorial": "Comparing two full lists is how changes are found when the source has no log of them. The trap is `NULL`: `price <> price` is neither true nor false if one of them is `NULL`, so the change gets lost. PostgreSQL has `IS DISTINCT FROM` for this, MySQL `<=>`, which is true for two `NULL`s. PostgreSQL has a `FULL JOIN`, MySQL needs two queries and a `UNION ALL`. For wide tables, it is usual to compare one hash of all columns.",
+  "checker": {
+   "type": "unordered"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(yesterday: pd.DataFrame, today: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE yesterday (sku int PRIMARY KEY, name text NOT NULL, price int);\nCREATE TABLE today (sku int PRIMARY KEY, name text NOT NULL, price int);\nINSERT INTO yesterday VALUES (1, 'cup', 5), (2, 'pen', 2), (3, 'mug', 7);\nINSERT INTO today VALUES (1, 'cup', 6), (3, 'mug', 7), (4, 'ink', 9);",
+    "output": "sku,kind\n1,changed\n2,removed\n4,added",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE yesterday (sku int PRIMARY KEY, name text NOT NULL, price int);\nCREATE TABLE today (sku int PRIMARY KEY, name text NOT NULL, price int);\nINSERT INTO yesterday VALUES (1, 'cup', NULL), (2, 'pen', NULL), (3, 'mug', 7);\nINSERT INTO today VALUES (1, 'cup', NULL), (2, 'pen', 3), (3, 'mug', NULL);",
+    "output": "sku,kind\n2,changed\n3,changed",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE yesterday (sku int PRIMARY KEY, name text NOT NULL, price int);\nCREATE TABLE today (sku int PRIMARY KEY, name text NOT NULL, price int);",
+    "output": "sku,kind",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE yesterday (sku int PRIMARY KEY, name text NOT NULL, price int);\nCREATE TABLE today (sku int PRIMARY KEY, name text NOT NULL, price int);\nINSERT INTO yesterday VALUES (1, 'a', 1), (2, 'b', 0);\nINSERT INTO today VALUES (1, 'A', 1), (2, 'b', NULL), (3, 'c', NULL);",
+    "output": "sku,kind\n1,changed\n2,changed\n3,added",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE yesterday (sku int PRIMARY KEY, name text NOT NULL, price int);\nCREATE TABLE today (sku int PRIMARY KEY, name text NOT NULL, price int);\nINSERT INTO yesterday VALUES (10, 'a', 1), (20, 'b', 2);",
+    "output": "sku,kind\n10,removed\n20,removed",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT coalesce(today.sku, yesterday.sku) AS sku,\n    CASE WHEN yesterday.sku IS NULL THEN 'added' WHEN today.sku IS NULL THEN 'removed' ELSE 'changed' END AS kind\nFROM yesterday\nFULL JOIN today ON today.sku = yesterday.sku\nWHERE yesterday.sku IS NULL OR today.sku IS NULL OR today.name <> yesterday.name OR today.price IS DISTINCT FROM yesterday.price;",
+   "MYSQL": "SELECT today.sku, IF(yesterday.sku IS NULL, 'added', 'changed') AS kind\nFROM today\nLEFT JOIN yesterday ON yesterday.sku = today.sku\nWHERE yesterday.sku IS NULL OR today.name <> yesterday.name OR NOT today.price <=> yesterday.price\nUNION ALL\nSELECT sku, 'removed' FROM yesterday WHERE sku NOT IN (SELECT sku FROM today);",
+   "PANDAS": "import pandas as pd\n\ndef solve(yesterday: pd.DataFrame, today: pd.DataFrame) -> pd.DataFrame:\n    both = yesterday.merge(today, on='sku', how='outer', suffixes=('_old', '_new'), indicator='kind')\n    both['kind'] = both['kind'].astype(str).replace({'left_only': 'removed', 'right_only': 'added', 'both': 'changed'})\n    same_price = (both['price_old'] == both['price_new']).fillna(False) | both['price_old'].isna() & both['price_new'].isna()\n    same = (both['name_old'] == both['name_new']) & same_price\n    return both.loc[(both['kind'] != 'changed') | ~same, ['sku', 'kind']]"
+  },
+  "number": 17604
+ },
+ {
+  "title": "Do Both Sides Agree?",
+  "slug": "do-both-sides-agree",
+  "difficulty": "easy",
+  "tags": [
+   "Database",
+   "Data Engineering"
+  ],
+  "description": "**shop**\n\n| Column | Type |\n| --- | --- |\n| id | int, unique |\n| day | date |\n| amount | int |\n\n**warehouse**\n\n| Column | Type |\n| --- | --- |\n| id | int |\n| day | date |\n| amount | int |\n\nEvery night, the orders of the shop are copied into the warehouse. Find the days on which something went wrong.\n\nFor each `day` where the number of orders or the sum of their amounts differs between **shop** and **warehouse**, return `day`, `missing_rows` and `missing_amount`. Both are what the shop has minus what the warehouse has, so they are negative if the warehouse has too much. A day can be missing on one side. Sort by `day`.\n\n### Example 1\n\n**shop**\n\n| id | day | amount |\n| --- | --- | --- |\n| 1 | 2026-04-01 | 10 |\n| 2 | 2026-04-01 | 20 |\n| 3 | 2026-04-02 | 5 |\n\n**warehouse**\n\n| id | day | amount |\n| --- | --- | --- |\n| 1 | 2026-04-01 | 10 |\n| 3 | 2026-04-02 | 5 |\n\nThe answer is:\n\n| day | missing_rows | missing_amount |\n| --- | --- | --- |\n| 2026-04-01 | 1 | 20 |",
+  "editorial": "Instead of a join of both sides, which needs care for days that are missing on one of them, put all rows below each other. Those of the warehouse count negatively, so whatever agrees adds up to 0. Comparing counts and sums for each day is cheap, and finds most mistakes. It can't find two that cancel each other out, for which one compares hashes of the rows.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(shop: pd.DataFrame, warehouse: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE shop (id int PRIMARY KEY, day date NOT NULL, amount int NOT NULL);\nCREATE TABLE warehouse (id int NOT NULL, day date NOT NULL, amount int NOT NULL);\nINSERT INTO shop VALUES (1, '2026-04-01', 10), (2, '2026-04-01', 20), (3, '2026-04-02', 5);\nINSERT INTO warehouse VALUES (1, '2026-04-01', 10), (3, '2026-04-02', 5);",
+    "output": "day,missing_rows,missing_amount\n2026-04-01,1,20",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE shop (id int PRIMARY KEY, day date NOT NULL, amount int NOT NULL);\nCREATE TABLE warehouse (id int NOT NULL, day date NOT NULL, amount int NOT NULL);\nINSERT INTO shop VALUES (1, '2026-04-01', 10), (2, '2026-04-03', 20);\nINSERT INTO warehouse VALUES (1, '2026-04-01', 11), (2, '2026-04-03', 20), (2, '2026-04-03', 20), (9, '2026-04-02', 1);",
+    "output": "day,missing_rows,missing_amount\n2026-04-01,0,-1\n2026-04-02,-1,-1\n2026-04-03,-1,-20",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE shop (id int PRIMARY KEY, day date NOT NULL, amount int NOT NULL);\nCREATE TABLE warehouse (id int NOT NULL, day date NOT NULL, amount int NOT NULL);",
+    "output": "day,missing_rows,missing_amount",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE shop (id int PRIMARY KEY, day date NOT NULL, amount int NOT NULL);\nCREATE TABLE warehouse (id int NOT NULL, day date NOT NULL, amount int NOT NULL);\nINSERT INTO shop VALUES (1, '2026-04-01', 10);\nINSERT INTO warehouse VALUES (1, '2026-04-01', 10);",
+    "output": "day,missing_rows,missing_amount",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE shop (id int PRIMARY KEY, day date NOT NULL, amount int NOT NULL);\nCREATE TABLE warehouse (id int NOT NULL, day date NOT NULL, amount int NOT NULL);\nINSERT INTO shop VALUES (1, '2026-04-30', 0), (2, '2026-04-29', 3);\nINSERT INTO warehouse VALUES (2, '2026-04-29', 1), (3, '2026-04-29', 2);",
+    "output": "day,missing_rows,missing_amount\n2026-04-29,-1,0\n2026-04-30,1,0",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT day, sum(one) AS missing_rows, sum(amount) AS missing_amount\nFROM (\n    SELECT day, 1 AS one, amount FROM shop\n    UNION ALL\n    SELECT day, -1, -amount FROM warehouse\n) AS both_sides\nGROUP BY day\nHAVING sum(one) <> 0 OR sum(amount) <> 0\nORDER BY day;",
+   "MYSQL": "SELECT day, sum(one) AS missing_rows, sum(amount) AS missing_amount\nFROM (\n    SELECT day, 1 AS one, amount FROM shop\n    UNION ALL\n    SELECT day, -1, -amount FROM warehouse\n) AS both_sides\nGROUP BY day\nHAVING sum(one) <> 0 OR sum(amount) <> 0\nORDER BY day;",
+   "PANDAS": "import pandas as pd\n\ndef solve(shop: pd.DataFrame, warehouse: pd.DataFrame) -> pd.DataFrame:\n    both = pd.concat([shop.assign(one=1), warehouse.assign(one=-1, amount=-warehouse['amount'])])\n    result = both.groupby('day', as_index=False).agg(missing_rows=('one', 'sum'), missing_amount=('amount', 'sum'))\n    return result[(result['missing_rows'] != 0) | (result['missing_amount'] != 0)].sort_values('day')"
+  },
+  "number": 17605
+ },
+ {
+  "title": "The Last Value We Know",
+  "slug": "the-last-value-we-know",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Engineering",
+   "Window Functions"
+  ],
+  "description": "**readings**\n\n| Column | Type |\n| --- | --- |\n| sensor | text |\n| minute | int |\n| celsius | int, can be `NULL` |\n\nThere is only one row for each `sensor` and `minute`.\n\nA sensor only sends its temperature when it changed. In **readings**, `celsius` is `NULL` in all other minutes.\n\nReturn `sensor`, `minute` and `celsius`, with every `NULL` replaced by the last value before it from the same sensor. Where there is none yet, it stays `NULL`. The rows can be in any order.\n\n### Example 1\n\n**readings**\n\n| sensor | minute | celsius |\n| --- | --- | --- |\n| a | 1 | 20 |\n| a | 2 | NULL |\n| a | 3 | NULL |\n| a | 4 | 19 |\n| a | 5 | NULL |\n\nThe answer is:\n\n| sensor | minute | celsius |\n| --- | --- | --- |\n| a | 1 | 20 |\n| a | 2 | 20 |\n| a | 3 | 20 |\n| a | 4 | 19 |\n| a | 5 | 19 |",
+  "editorial": "`count(celsius)` with a window counts only values that aren't `NULL`. So it goes up at each value, and stays the same in the gap after it: together with the sensor, it is the number of a group that has one value and its gap. The value is then the largest of the group, because there is only one. Some databases have `IGNORE NULLS` for `last_value`, which is shorter. In Pandas, it is `ffill`, and without `groupby` the last value of one sensor would run into the next.",
+  "checker": {
+   "type": "unordered"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(readings: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE readings (sensor varchar(10) NOT NULL, minute int NOT NULL, celsius int, PRIMARY KEY (sensor, minute));\nINSERT INTO readings VALUES ('a', 1, 20), ('a', 2, NULL), ('a', 3, NULL), ('a', 4, 19), ('a', 5, NULL);",
+    "output": "sensor,minute,celsius\na,1,20\na,2,20\na,3,20\na,4,19\na,5,19",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE readings (sensor varchar(10) NOT NULL, minute int NOT NULL, celsius int, PRIMARY KEY (sensor, minute));\nINSERT INTO readings VALUES ('a', 1, 20), ('a', 2, NULL), ('b', 1, NULL), ('b', 2, 7), ('b', 3, NULL);",
+    "output": "sensor,minute,celsius\na,1,20\na,2,20\nb,1,NULL\nb,2,7\nb,3,7",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE readings (sensor varchar(10) NOT NULL, minute int NOT NULL, celsius int, PRIMARY KEY (sensor, minute));",
+    "output": "sensor,minute,celsius",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE readings (sensor varchar(10) NOT NULL, minute int NOT NULL, celsius int, PRIMARY KEY (sensor, minute));\nINSERT INTO readings VALUES ('x', 9, NULL), ('x', 3, 0), ('x', 5, -4), ('x', 8, NULL), ('x', 4, NULL), ('y', 1, NULL), ('y', 2, NULL);",
+    "output": "sensor,minute,celsius\nx,3,0\nx,4,0\nx,5,-4\nx,8,-4\nx,9,-4\ny,1,NULL\ny,2,NULL",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT sensor, minute, max(celsius) OVER (PARTITION BY sensor, part) AS celsius\nFROM (\n    SELECT sensor, minute, celsius, count(celsius) OVER (PARTITION BY sensor ORDER BY minute) AS part\n    FROM readings\n) AS parts;",
+   "MYSQL": "SELECT sensor, minute, max(celsius) OVER (PARTITION BY sensor, part) AS celsius\nFROM (\n    SELECT sensor, minute, celsius, count(celsius) OVER (PARTITION BY sensor ORDER BY minute) AS part\n    FROM readings\n) AS parts;",
+   "PANDAS": "import pandas as pd\n\ndef solve(readings: pd.DataFrame) -> pd.DataFrame:\n    filled = readings.sort_values(['sensor', 'minute'])\n    filled['celsius'] = filled.groupby('sensor')['celsius'].ffill()\n    return filled"
+  },
+  "number": 17606
+ },
+ {
+  "title": "Every Setting in Its Own Column",
+  "slug": "every-setting-in-its-own-column",
+  "difficulty": "easy",
+  "tags": [
+   "Database",
+   "Data Engineering"
+  ],
+  "description": "**settings**\n\n| Column | Type |\n| --- | --- |\n| user_id | int |\n| name | text |\n| value | text |\n\nThere is only one row for each `user_id` and `name`.\n\nAn app keeps the settings of its users as names and values. A report needs one row for each user.\n\nReturn `user_id`, `theme`, `language` and `font`, sorted by `user_id`. A setting that a user doesn't have is `NULL`. Other settings are left out, but a user who only has those still gets a row.\n\n### Example 1\n\n**settings**\n\n| user_id | name | value |\n| --- | --- | --- |\n| 1 | theme | dark |\n| 1 | language | hi |\n| 2 | font | serif |\n| 2 | theme | light |\n\nThe answer is:\n\n| user_id | theme | language | font |\n| --- | --- | --- | --- |\n| 1 | dark | hi | NULL |\n| 2 | light | NULL | serif |",
+  "editorial": "One group for each user, and one `max(CASE …)` for each column. The `CASE` is `NULL` for all rows but one, and `max` ignores `NULL`. The columns have to be known when the query is written. If they aren't, a program has to write the query, which is what tools such as dbt do. In Pandas, `pivot` makes the columns, and `reindex` keeps exactly those that are wanted, even if nobody has one.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(settings: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE settings (user_id int NOT NULL, name varchar(20) NOT NULL, value varchar(20) NOT NULL, PRIMARY KEY (user_id, name));\nINSERT INTO settings VALUES (1, 'theme', 'dark'), (1, 'language', 'hi'), (2, 'font', 'serif'), (2, 'theme', 'light');",
+    "output": "user_id,theme,language,font\n1,dark,hi,NULL\n2,light,NULL,serif",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE settings (user_id int NOT NULL, name varchar(20) NOT NULL, value varchar(20) NOT NULL, PRIMARY KEY (user_id, name));\nINSERT INTO settings VALUES (5, 'sound', 'off'), (3, 'language', 'en'), (3, 'sound', 'on');",
+    "output": "user_id,theme,language,font\n3,NULL,en,NULL\n5,NULL,NULL,NULL",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE settings (user_id int NOT NULL, name varchar(20) NOT NULL, value varchar(20) NOT NULL, PRIMARY KEY (user_id, name));",
+    "output": "user_id,theme,language,font",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE settings (user_id int NOT NULL, name varchar(20) NOT NULL, value varchar(20) NOT NULL, PRIMARY KEY (user_id, name));\nINSERT INTO settings VALUES (2, 'font', 'mono'), (1, 'font', 'sans'), (1, 'theme', 'dark'), (1, 'language', 'ta'), (10, 'theme', 'auto');",
+    "output": "user_id,theme,language,font\n1,dark,ta,sans\n2,NULL,NULL,mono\n10,auto,NULL,NULL",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT user_id,\n    max(CASE WHEN name = 'theme' THEN value END) AS theme,\n    max(CASE WHEN name = 'language' THEN value END) AS language,\n    max(CASE WHEN name = 'font' THEN value END) AS font\nFROM settings\nGROUP BY user_id\nORDER BY user_id;",
+   "MYSQL": "SELECT user_id,\n    max(CASE WHEN name = 'theme' THEN value END) AS theme,\n    max(CASE WHEN name = 'language' THEN value END) AS `language`,\n    max(CASE WHEN name = 'font' THEN value END) AS font\nFROM settings\nGROUP BY user_id\nORDER BY user_id;",
+   "PANDAS": "import pandas as pd\n\ndef solve(settings: pd.DataFrame) -> pd.DataFrame:\n    wide = settings.pivot(index='user_id', columns='name', values='value').reindex(columns=['theme', 'language', 'font'])\n    return wide.reset_index().sort_values('user_id')"
+  },
+  "number": 17607
+ },
+ {
+  "title": "Days to Load Again",
+  "slug": "days-to-load-again",
+  "difficulty": "easy",
+  "tags": [
+   "Database",
+   "Data Engineering"
+  ],
+  "description": "**events**\n\n| Column | Type |\n| --- | --- |\n| id | int, unique |\n| happened_on | date |\n| arrived_on | date |\n\nThe report for a day is made at the end of the next day, from everything in **events** that has arrived by then. So an event is late if it arrived more than one day after it happened.\n\nFor each day with late events, return `happened_on`, and as `late_events` how many there are. These reports have to be made again. Sort by `happened_on`.\n\n### Example 1\n\n**events**\n\n| id | happened_on | arrived_on |\n| --- | --- | --- |\n| 1 | 2026-02-27 | 2026-02-28 |\n| 2 | 2026-02-27 | 2026-03-01 |\n| 3 | 2026-02-28 | 2026-02-28 |\n| 4 | 2026-02-27 | 2026-03-05 |\n\nThe answer is:\n\n| happened_on | late_events |\n| --- | --- |\n| 2026-02-27 | 2 |",
+  "editorial": "Each event has two times: when it happened, and when it was seen. Reports are about the first one, and pipelines run by the second. That is why a table needs both. PostgreSQL subtracts two dates to a number of days, MySQL has `datediff`. In practice, one loads the last few days again every time, and has an alarm for anything that is even later.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(events: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE events (id int PRIMARY KEY, happened_on date NOT NULL, arrived_on date NOT NULL);\nINSERT INTO events VALUES (1, '2026-02-27', '2026-02-28'), (2, '2026-02-27', '2026-03-01'), (3, '2026-02-28', '2026-02-28'), (4, '2026-02-27', '2026-03-05');",
+    "output": "happened_on,late_events\n2026-02-27,2",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE events (id int PRIMARY KEY, happened_on date NOT NULL, arrived_on date NOT NULL);\nINSERT INTO events VALUES (1, '2026-01-02', '2026-01-09'), (2, '2025-12-31', '2026-01-02'), (3, '2025-12-31', '2026-01-01');",
+    "output": "happened_on,late_events\n2025-12-31,1\n2026-01-02,1",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE events (id int PRIMARY KEY, happened_on date NOT NULL, arrived_on date NOT NULL);",
+    "output": "happened_on,late_events",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE events (id int PRIMARY KEY, happened_on date NOT NULL, arrived_on date NOT NULL);\nINSERT INTO events VALUES (1, '2024-02-28', '2024-03-01'), (2, '2024-02-29', '2024-03-01'), (3, '2025-02-28', '2025-03-01');",
+    "output": "happened_on,late_events\n2024-02-28,1",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT happened_on, count(*) AS late_events\nFROM events\nWHERE arrived_on - happened_on > 1\nGROUP BY happened_on\nORDER BY happened_on;",
+   "MYSQL": "SELECT happened_on, count(*) AS late_events\nFROM events\nWHERE datediff(arrived_on, happened_on) > 1\nGROUP BY happened_on\nORDER BY happened_on;",
+   "PANDAS": "import pandas as pd\n\ndef solve(events: pd.DataFrame) -> pd.DataFrame:\n    late = events[(events['arrived_on'] - events['happened_on']).dt.days > 1]\n    return late.groupby('happened_on').size().reset_index(name='late_events').sort_values('happened_on')"
+  },
+  "number": 17608
+ },
+ {
+  "title": "One Record From Three Sources",
+  "slug": "one-record-from-three-sources",
+  "difficulty": "hard",
+  "tags": [
+   "Database",
+   "Data Engineering",
+   "Window Functions"
+  ],
+  "description": "**records**\n\n| Column | Type |\n| --- | --- |\n| customer_id | int |\n| system_name | text |\n| phone | text, can be `NULL` |\n| city | text, can be `NULL` |\n| updated_on | date |\n\nThe same customer is in the systems `crm`, `shop` and `support`, which don't agree. Build one record for each customer, field by field:\n\n- Take the value from the best system that has one. `crm` is better than `shop`, and `shop` is better than `support`.\n- If this system has several rows for the customer, the latest `updated_on` with a value counts. There are never two from the same day.\n\nReturn `customer_id`, `phone` and `city`, sorted by `customer_id`. A field is `NULL` if no system has a value.\n\n### Example 1\n\n**records**\n\n| customer_id | system_name | phone | city | updated_on |\n| --- | --- | --- | --- | --- |\n| 1 | crm | NULL | Pune | 2025-01-01 |\n| 1 | shop | 111 | Delhi | 2026-01-01 |\n| 2 | support | 222 | NULL | 2026-01-01 |\n\nThe answer is:\n\n| customer_id | phone | city |\n| --- | --- | --- |\n| 1 | 111 | Pune |\n| 2 | 222 | NULL |",
+  "editorial": "Each field has its own winner, so one `row_number` for the whole row isn't enough: the best row could have a phone number, but no city. `first_value` takes the first row of an order, and the order can put rows without a value last. So each field gets its own window, and as every row of a customer then has the same result, `DISTINCT` leaves one. In practice, the order of the systems is in a table of its own. In Pandas, `first()` of a group already skips missing values, so one sorting is enough for all fields.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(records: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE records (customer_id int NOT NULL, system_name varchar(10) NOT NULL, phone varchar(20), city varchar(20), updated_on date NOT NULL);\nINSERT INTO records VALUES (1, 'crm', NULL, 'Pune', '2025-01-01'), (1, 'shop', '111', 'Delhi', '2026-01-01'), (2, 'support', '222', NULL, '2026-01-01');",
+    "output": "customer_id,phone,city\n1,111,Pune\n2,222,NULL",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE records (customer_id int NOT NULL, system_name varchar(10) NOT NULL, phone varchar(20), city varchar(20), updated_on date NOT NULL);\nINSERT INTO records VALUES (1, 'shop', '1', 'A', '2026-01-01'), (1, 'shop', NULL, 'B', '2026-02-01'), (1, 'support', '9', 'C', '2026-03-01');",
+    "output": "customer_id,phone,city\n1,1,B",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE records (customer_id int NOT NULL, system_name varchar(10) NOT NULL, phone varchar(20), city varchar(20), updated_on date NOT NULL);",
+    "output": "customer_id,phone,city",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE records (customer_id int NOT NULL, system_name varchar(10) NOT NULL, phone varchar(20), city varchar(20), updated_on date NOT NULL);\nINSERT INTO records VALUES (3, 'support', '5', 'X', '2026-01-01'), (3, 'crm', '6', NULL, '2024-01-01'), (3, 'crm', '7', NULL, '2023-01-01'), (3, 'shop', NULL, NULL, '2026-01-01'), (1, 'crm', NULL, NULL, '2026-01-01'), (2, 'shop', NULL, 'Y', '2026-01-02'), (2, 'support', NULL, 'Z', '2026-01-03');",
+    "output": "customer_id,phone,city\n1,NULL,NULL\n2,NULL,Y\n3,6,X",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH ranked AS (\n    SELECT *, CASE system_name WHEN 'crm' THEN 1 WHEN 'shop' THEN 2 ELSE 3 END AS priority\n    FROM records\n)\nSELECT DISTINCT customer_id,\n    first_value(phone) OVER (PARTITION BY customer_id ORDER BY CASE WHEN phone IS NULL THEN 1 ELSE 0 END, priority, updated_on DESC) AS phone,\n    first_value(city) OVER (PARTITION BY customer_id ORDER BY CASE WHEN city IS NULL THEN 1 ELSE 0 END, priority, updated_on DESC) AS city\nFROM ranked\nORDER BY customer_id;",
+   "MYSQL": "WITH ranked AS (\n    SELECT *, CASE system_name WHEN 'crm' THEN 1 WHEN 'shop' THEN 2 ELSE 3 END AS priority\n    FROM records\n)\nSELECT DISTINCT customer_id,\n    first_value(phone) OVER (PARTITION BY customer_id ORDER BY CASE WHEN phone IS NULL THEN 1 ELSE 0 END, priority, updated_on DESC) AS phone,\n    first_value(city) OVER (PARTITION BY customer_id ORDER BY CASE WHEN city IS NULL THEN 1 ELSE 0 END, priority, updated_on DESC) AS city\nFROM ranked\nORDER BY customer_id;",
+   "PANDAS": "import pandas as pd\n\ndef solve(records: pd.DataFrame) -> pd.DataFrame:\n    ranked = records.assign(priority=records['system_name'].map({'crm': 1, 'shop': 2, 'support': 3}))\n    ranked = ranked.sort_values(['priority', 'updated_on'], ascending=[True, False])\n    return ranked.groupby('customer_id', as_index=False)[['phone', 'city']].first().sort_values('customer_id')"
+  },
+  "number": 17609
+ },
+ {
+  "title": "Rules That Were Broken",
+  "slug": "rules-that-were-broken",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Engineering"
+  ],
+  "description": "**customers**\n\n| Column | Type |\n| --- | --- |\n| id | int, unique |\n\n**payments**\n\n| Column | Type |\n| --- | --- |\n| id | int |\n| customer_id | int, can be `NULL` |\n| amount | int, can be `NULL` |\n\nBefore a load is used, it is tested. Count in **payments** how many rows break each of these rules:\n\n- `amount is positive`: `amount` is not `NULL`, and more than 0\n- `customer exists`: `customer_id` is the `id` of a row in **customers**. `NULL` breaks the rule\n- `id is unique`: all rows with an `id` that is there more than once break the rule\n\nReturn `rule_name` and `broken` for all three, also if it is 0. Sort by `rule_name`.\n\n### Example 1\n\n**customers**\n\n| id |\n| --- |\n| 1 |\n| 2 |\n\n**payments**\n\n| id | customer_id | amount |\n| --- | --- | --- |\n| 1 | 1 | 50 |\n| 2 | 3 | 20 |\n| 2 | 2 | 0 |\n| 3 | NULL | NULL |\n\nThe answer is:\n\n| rule_name | broken |\n| --- | --- |\n| amount is positive | 2 |\n| customer exists | 2 |\n| id is unique | 2 |",
+  "editorial": "One query for each rule, and `UNION ALL` between them. Each has to return 0 instead of nothing, which `count(*)` without a `GROUP BY` does. `amount <= 0` alone would miss the `NULL`s, and so would `NOT IN` for the customers: `NULL NOT IN (…)` isn't true. Tools for tests of data, such as those of dbt, do just this: each test is a query for the rows that break a rule, and none may be found.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(customers: pd.DataFrame, payments: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE customers (id int PRIMARY KEY);\nCREATE TABLE payments (id int NOT NULL, customer_id int, amount int);\nINSERT INTO customers VALUES (1), (2);\nINSERT INTO payments VALUES (1, 1, 50), (2, 3, 20), (2, 2, 0), (3, NULL, NULL);",
+    "output": "rule_name,broken\namount is positive,2\ncustomer exists,2\nid is unique,2",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE customers (id int PRIMARY KEY);\nCREATE TABLE payments (id int NOT NULL, customer_id int, amount int);\nINSERT INTO customers VALUES (1);\nINSERT INTO payments VALUES (1, 1, 50), (2, 1, 1);",
+    "output": "rule_name,broken\namount is positive,0\ncustomer exists,0\nid is unique,0",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE customers (id int PRIMARY KEY);\nCREATE TABLE payments (id int NOT NULL, customer_id int, amount int);",
+    "output": "rule_name,broken\namount is positive,0\ncustomer exists,0\nid is unique,0",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE customers (id int PRIMARY KEY);\nCREATE TABLE payments (id int NOT NULL, customer_id int, amount int);\nINSERT INTO payments VALUES (7, 1, -1), (7, 1, 5), (7, NULL, 5), (8, 2, 0);",
+    "output": "rule_name,broken\namount is positive,2\ncustomer exists,4\nid is unique,3",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT 'amount is positive' AS rule_name, count(*) AS broken FROM payments WHERE amount IS NULL OR amount <= 0\nUNION ALL\nSELECT 'customer exists', count(*) FROM payments WHERE NOT EXISTS (SELECT 1 FROM customers WHERE customers.id = payments.customer_id)\nUNION ALL\nSELECT 'id is unique', count(*) FROM payments WHERE id IN (SELECT id FROM payments GROUP BY id HAVING count(*) > 1)\nORDER BY rule_name;",
+   "MYSQL": "SELECT 'amount is positive' AS rule_name, count(*) AS broken FROM payments WHERE amount IS NULL OR amount <= 0\nUNION ALL\nSELECT 'customer exists', count(*) FROM payments WHERE NOT EXISTS (SELECT 1 FROM customers WHERE customers.id = payments.customer_id)\nUNION ALL\nSELECT 'id is unique', count(*) FROM payments WHERE id IN (SELECT id FROM payments GROUP BY id HAVING count(*) > 1)\nORDER BY rule_name;",
+   "PANDAS": "import pandas as pd\n\ndef solve(customers: pd.DataFrame, payments: pd.DataFrame) -> pd.DataFrame:\n    return pd.DataFrame({\n        'rule_name': ['amount is positive', 'customer exists', 'id is unique'],\n        'broken': [\n            len(payments) - int((payments['amount'] > 0).fillna(False).sum()),\n            int((~payments['customer_id'].isin(customers['id'])).sum()),\n            int(payments['id'].duplicated(keep=False).sum())\n        ]\n    })"
+  },
+  "number": 17610
+ },
+ {
+  "title": "Where Do They Give Up?",
+  "slug": "where-do-they-give-up",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Analysis"
+  ],
+  "description": "**events**\n\n| Column | Type |\n| --- | --- |\n| user_id | int |\n| step | text |\n| minute | int |\n\nPeople come to a shop, look at a product, put it into the basket and pay. These steps are `visit`, `product`, `basket` and `payment` in **events**. Somebody has reached a step only if they did all steps before it, too, and in this order: the first time of each step is later than the first time of the one before.\n\nReturn `step` and `users`, how many users reached it, for all four steps in their order.\n\n### Example 1\n\n**events**\n\n| user_id | step | minute |\n| --- | --- | --- |\n| 1 | visit | 1 |\n| 1 | product | 2 |\n| 1 | basket | 5 |\n| 1 | payment | 9 |\n| 2 | visit | 3 |\n| 2 | product | 4 |\n| 3 | visit | 8 |\n\nThe answer is:\n\n| step | users |\n| --- | --- |\n| visit | 3 |\n| product | 2 |\n| basket | 1 |\n| payment | 1 |",
+  "editorial": "First bring each user into one row, with the first time of each step. Then the steps are conditions that build on each other. A comparison with `NULL` is not true, so whoever skipped a step falls out by themselves. Just counting the users of each event is the usual mistake: somebody who opens a product from a link in a mail never had a visit, and a later step could be larger than an earlier one. Before you build a funnel, ask whether the order matters, and how much time may lie between the steps.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(events: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE events (user_id int NOT NULL, step varchar(10) NOT NULL, minute int NOT NULL);\nINSERT INTO events VALUES (1, 'visit', 1), (1, 'product', 2), (1, 'basket', 5), (1, 'payment', 9), (2, 'visit', 3), (2, 'product', 4), (3, 'visit', 8);",
+    "output": "step,users\nvisit,3\nproduct,2\nbasket,1\npayment,1",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE events (user_id int NOT NULL, step varchar(10) NOT NULL, minute int NOT NULL);\nINSERT INTO events VALUES (1, 'product', 1), (1, 'visit', 2), (1, 'basket', 3), (2, 'product', 1), (2, 'basket', 2), (3, 'visit', 1), (3, 'product', 2), (3, 'payment', 3);",
+    "output": "step,users\nvisit,2\nproduct,1\nbasket,0\npayment,0",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE events (user_id int NOT NULL, step varchar(10) NOT NULL, minute int NOT NULL);\nINSERT INTO events VALUES (1, 'payment', 1);",
+    "output": "step,users\nvisit,0\nproduct,0\nbasket,0\npayment,0",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE events (user_id int NOT NULL, step varchar(10) NOT NULL, minute int NOT NULL);\nINSERT INTO events VALUES (1, 'visit', 1), (1, 'visit', 9), (1, 'product', 5), (1, 'basket', 6), (1, 'basket', 2), (2, 'visit', 1), (2, 'product', 2), (2, 'basket', 3), (2, 'payment', 3), (4, 'visit', 2), (4, 'product', 2);",
+    "output": "step,users\nvisit,3\nproduct,2\nbasket,1\npayment,0",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH firsts AS (\n    SELECT user_id,\n        min(CASE WHEN step = 'visit' THEN minute END) AS visit,\n        min(CASE WHEN step = 'product' THEN minute END) AS product,\n        min(CASE WHEN step = 'basket' THEN minute END) AS basket,\n        min(CASE WHEN step = 'payment' THEN minute END) AS payment\n    FROM events\n    GROUP BY user_id\n), reached AS (\n    SELECT CASE\n        WHEN visit < product AND product < basket AND basket < payment THEN 4\n        WHEN visit < product AND product < basket THEN 3\n        WHEN visit < product THEN 2\n        WHEN visit IS NOT NULL THEN 1\n        ELSE 0 END AS place\n    FROM firsts\n), steps AS (\n    SELECT 1 AS place, 'visit' AS step UNION ALL SELECT 2, 'product' UNION ALL SELECT 3, 'basket' UNION ALL SELECT 4, 'payment'\n)\nSELECT steps.step, count(reached.place) AS users\nFROM steps\nLEFT JOIN reached ON reached.place >= steps.place\nGROUP BY steps.place, steps.step\nORDER BY steps.place;",
+   "MYSQL": "WITH firsts AS (\n    SELECT user_id,\n        min(CASE WHEN step = 'visit' THEN minute END) AS visit,\n        min(CASE WHEN step = 'product' THEN minute END) AS product,\n        min(CASE WHEN step = 'basket' THEN minute END) AS basket,\n        min(CASE WHEN step = 'payment' THEN minute END) AS payment\n    FROM events\n    GROUP BY user_id\n), reached AS (\n    SELECT CASE\n        WHEN visit < product AND product < basket AND basket < payment THEN 4\n        WHEN visit < product AND product < basket THEN 3\n        WHEN visit < product THEN 2\n        WHEN visit IS NOT NULL THEN 1\n        ELSE 0 END AS place\n    FROM firsts\n), steps AS (\n    SELECT 1 AS place, 'visit' AS step UNION ALL SELECT 2, 'product' UNION ALL SELECT 3, 'basket' UNION ALL SELECT 4, 'payment'\n)\nSELECT steps.step, count(reached.place) AS users\nFROM steps\nLEFT JOIN reached ON reached.place >= steps.place\nGROUP BY steps.place, steps.step\nORDER BY steps.place;",
+   "PANDAS": "import pandas as pd\n\ndef solve(events: pd.DataFrame) -> pd.DataFrame:\n    steps = ['visit', 'product', 'basket', 'payment']\n    firsts = events.groupby(['user_id', 'step'])['minute'].min().unstack().reindex(columns=steps)\n    reached = firsts['visit'].notna()\n    users = [int(reached.sum())]\n    for before, step in zip(steps, steps[1:]):\n        reached = reached & (firsts[before] < firsts[step]).fillna(False).astype(bool)\n        users.append(int(reached.sum()))\n    return pd.DataFrame({'step': steps, 'users': users})"
+  },
+  "number": 17611
+ },
+ {
+  "title": "Who Comes Back?",
+  "slug": "who-comes-back",
+  "difficulty": "hard",
+  "tags": [
+   "Database",
+   "Data Analysis"
+  ],
+  "description": "**activity**\n\n| Column | Type |\n| --- | --- |\n| user_id | int |\n| day | date |\n\nA user belongs to the month in which they were active for the first time. Of these users, how many were active again one month later, and two months later?\n\nReturn one row for each month in which somebody was new, sorted by `month`. `month` is the year times 100 plus the month, such as 202603 for March 2026. `new_users` is how many were new. `after_1` and `after_2` are how many of them were active in the first and the second month after it. A user can be in both.\n\n### Example 1\n\n**activity**\n\n| user_id | day |\n| --- | --- |\n| 1 | 2026-01-05 |\n| 1 | 2026-02-10 |\n| 2 | 2026-01-20 |\n| 2 | 2026-03-01 |\n| 3 | 2026-02-02 |\n\nThe answer is:\n\n| month | new_users | after_1 | after_2 |\n| --- | --- | --- | --- |\n| 202601 | 2 | 1 | 1 |\n| 202602 | 1 | 0 | 0 |",
+  "editorial": "Count the months without a break at the end of the year: `year * 12 + month`. Then \"one month later\" is a difference of 1, also from December to January. The smallest month of each user is their group. Each active month is then compared with it, and `count(DISTINCT …)` takes care of users with many days. Young groups look bad here, because their later months haven't happened yet. A report should leave those empty instead of showing 0.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(activity: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, day date NOT NULL);\nINSERT INTO activity VALUES (1, '2026-01-05'), (1, '2026-02-10'), (2, '2026-01-20'), (2, '2026-03-01'), (3, '2026-02-02');",
+    "output": "month,new_users,after_1,after_2\n202601,2,1,1\n202602,1,0,0",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, day date NOT NULL);\nINSERT INTO activity VALUES (1, '2025-11-30'), (1, '2025-12-01'), (1, '2026-01-01'), (2, '2025-12-31'), (2, '2026-01-15'), (2, '2026-01-16'), (2, '2026-02-01');",
+    "output": "month,new_users,after_1,after_2\n202511,1,1,1\n202512,1,1,1",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, day date NOT NULL);",
+    "output": "month,new_users,after_1,after_2",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, day date NOT NULL);\nINSERT INTO activity VALUES (1, '2024-01-01'), (1, '2025-01-01'), (1, '2025-02-01'), (2, '2025-02-28'), (3, '2024-01-31'), (3, '2024-03-01'), (3, '2024-02-29');",
+    "output": "month,new_users,after_1,after_2\n202401,2,1,1\n202502,1,0,0",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH months AS (\n    SELECT DISTINCT user_id, extract(year FROM day) * 12 + extract(month FROM day) - 1 AS month_number\n    FROM activity\n), firsts AS (\n    SELECT user_id, min(month_number) AS first_month FROM months GROUP BY user_id\n)\nSELECT floor(first_month / 12) * 100 + mod(first_month, 12) + 1 AS month,\n    count(DISTINCT firsts.user_id) AS new_users,\n    count(DISTINCT CASE WHEN month_number = first_month + 1 THEN firsts.user_id END) AS after_1,\n    count(DISTINCT CASE WHEN month_number = first_month + 2 THEN firsts.user_id END) AS after_2\nFROM firsts\nJOIN months ON months.user_id = firsts.user_id\nGROUP BY first_month\nORDER BY first_month;",
+   "MYSQL": "WITH months AS (\n    SELECT DISTINCT user_id, extract(year FROM day) * 12 + extract(month FROM day) - 1 AS month_number\n    FROM activity\n), firsts AS (\n    SELECT user_id, min(month_number) AS first_month FROM months GROUP BY user_id\n)\nSELECT floor(first_month / 12) * 100 + mod(first_month, 12) + 1 AS month,\n    count(DISTINCT firsts.user_id) AS new_users,\n    count(DISTINCT CASE WHEN month_number = first_month + 1 THEN firsts.user_id END) AS after_1,\n    count(DISTINCT CASE WHEN month_number = first_month + 2 THEN firsts.user_id END) AS after_2\nFROM firsts\nJOIN months ON months.user_id = firsts.user_id\nGROUP BY first_month\nORDER BY first_month;",
+   "PANDAS": "import pandas as pd\n\ndef solve(activity: pd.DataFrame) -> pd.DataFrame:\n    months = activity.assign(number=activity['day'].dt.year * 12 + activity['day'].dt.month - 1)[['user_id', 'number']].drop_duplicates()\n    months['first'] = months.groupby('user_id')['number'].transform('min')\n    months['later'] = months['number'] - months['first']\n    result = pd.DataFrame({name: months[months['later'] == later].groupby('first').size()\n        for later, name in enumerate(['new_users', 'after_1', 'after_2'])}).fillna(0).astype(int).sort_index()\n    result.insert(0, 'month', result.index // 12 * 100 + result.index % 12 + 1)\n    return result"
+  },
+  "number": 17612
+ },
+ {
+  "title": "New, Kept, Back and Lost",
+  "slug": "new-kept-back-and-lost",
+  "difficulty": "hard",
+  "tags": [
+   "Database",
+   "Data Analysis"
+  ],
+  "description": "**activity**\n\n| Column | Type |\n| --- | --- |\n| user_id | int |\n| month | int |\n\nThere is only one row for each `user_id` and `month`.\n\nThe number of active users hides what goes on below it. Explain each month with four groups. `month` is a number here, and goes up by 1.\n\n- `new_users` are active for the first time.\n- `kept_users` were also active in the month before.\n- `back_users` were active earlier, but not in the month before.\n- `lost_users` were active in the month before, but aren't any more.\n\nReturn `month` and these four, for each month from the first to the last with any activity, sorted by `month`. Every number can be 0.\n\n### Example 1\n\n**activity**\n\n| user_id | month |\n| --- | --- |\n| 1 | 1 |\n| 1 | 2 |\n| 2 | 1 |\n| 2 | 3 |\n| 3 | 2 |\n\nThe answer is:\n\n| month | new_users | kept_users | back_users | lost_users |\n| --- | --- | --- | --- | --- |\n| 1 | 2 | 0 | 0 | 0 |\n| 2 | 1 | 1 | 0 | 1 |\n| 3 | 0 | 0 | 1 | 2 |",
+  "editorial": "`lag` gives the month in which a user was active before. None means new, the month before means kept, anything else back. A lost user has no row in the month in which they are missing. So look from the other side: whoever isn't active in the next month is lost there, which `lead` tells. A recursive query makes the list of all months, also those in which nobody was active. The active users of a month are new, kept and back together, and the growth is new and back minus lost. In the last month, nobody is lost yet: the month after it isn't part of the answer.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(activity: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, month int NOT NULL, PRIMARY KEY (user_id, month));\nINSERT INTO activity VALUES (1, 1), (1, 2), (2, 1), (2, 3), (3, 2);",
+    "output": "month,new_users,kept_users,back_users,lost_users\n1,2,0,0,0\n2,1,1,0,1\n3,0,0,1,2",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, month int NOT NULL, PRIMARY KEY (user_id, month));\nINSERT INTO activity VALUES (1, 5), (1, 8), (2, 5), (2, 6);",
+    "output": "month,new_users,kept_users,back_users,lost_users\n5,2,0,0,0\n6,0,1,0,1\n7,0,0,0,1\n8,0,0,1,0",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, month int NOT NULL, PRIMARY KEY (user_id, month));",
+    "output": "month,new_users,kept_users,back_users,lost_users",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, month int NOT NULL, PRIMARY KEY (user_id, month));\nINSERT INTO activity VALUES (1, 10), (2, 10), (3, 10), (1, 11), (2, 11), (4, 11), (3, 12), (4, 12), (1, 13), (2, 13), (3, 13), (4, 13), (5, 13);",
+    "output": "month,new_users,kept_users,back_users,lost_users\n10,3,0,0,0\n11,1,2,0,1\n12,0,1,1,2\n13,1,2,2,0",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH RECURSIVE months AS (\n    SELECT min(month) AS month FROM activity HAVING count(*) > 0\n    UNION ALL\n    SELECT month + 1 FROM months WHERE month < (SELECT max(month) FROM activity)\n), neighbors AS (\n    SELECT month, lag(month) OVER (PARTITION BY user_id ORDER BY month) AS earlier, lead(month) OVER (PARTITION BY user_id ORDER BY month) AS later\n    FROM activity\n), groups_of_users AS (\n    SELECT month, CASE WHEN earlier IS NULL THEN 'new' WHEN earlier = month - 1 THEN 'kept' ELSE 'back' END AS kind FROM neighbors\n    UNION ALL\n    SELECT month + 1, 'lost' FROM neighbors WHERE later IS NULL OR later > month + 1\n)\nSELECT months.month,\n    count(CASE WHEN kind = 'new' THEN 1 END) AS new_users,\n    count(CASE WHEN kind = 'kept' THEN 1 END) AS kept_users,\n    count(CASE WHEN kind = 'back' THEN 1 END) AS back_users,\n    count(CASE WHEN kind = 'lost' THEN 1 END) AS lost_users\nFROM months\nLEFT JOIN groups_of_users ON groups_of_users.month = months.month\nGROUP BY months.month\nORDER BY months.month;",
+   "MYSQL": "WITH RECURSIVE months AS (\n    SELECT min(month) AS month FROM activity HAVING count(*) > 0\n    UNION ALL\n    SELECT month + 1 FROM months WHERE month < (SELECT max(month) FROM activity)\n), neighbors AS (\n    SELECT month, lag(month) OVER (PARTITION BY user_id ORDER BY month) AS earlier, lead(month) OVER (PARTITION BY user_id ORDER BY month) AS later\n    FROM activity\n), groups_of_users AS (\n    SELECT month, CASE WHEN earlier IS NULL THEN 'new' WHEN earlier = month - 1 THEN 'kept' ELSE 'back' END AS kind FROM neighbors\n    UNION ALL\n    SELECT month + 1, 'lost' FROM neighbors WHERE later IS NULL OR later > month + 1\n)\nSELECT months.month,\n    count(CASE WHEN kind = 'new' THEN 1 END) AS new_users,\n    count(CASE WHEN kind = 'kept' THEN 1 END) AS kept_users,\n    count(CASE WHEN kind = 'back' THEN 1 END) AS back_users,\n    count(CASE WHEN kind = 'lost' THEN 1 END) AS lost_users\nFROM months\nLEFT JOIN groups_of_users ON groups_of_users.month = months.month\nGROUP BY months.month\nORDER BY months.month;",
+   "PANDAS": "import pandas as pd\n\ndef solve(activity: pd.DataFrame) -> pd.DataFrame:\n    rows = []\n    seen, before = set(), set()\n    active = activity.groupby('month')['user_id'].agg(set).to_dict()\n    for month in range(min(active), max(active) + 1) if active else []:\n        now = active.get(month, set())\n        rows.append([month, len(now - seen), len(now & before), len((now & seen) - before), len(before - now)])\n        seen |= now\n        before = now\n    return pd.DataFrame(rows, columns=['month', 'new_users', 'kept_users', 'back_users', 'lost_users'])"
+  },
+  "number": 17613
+ },
+ {
+  "title": "Which Button Sells More?",
+  "slug": "which-button-sells-more",
+  "difficulty": "easy",
+  "tags": [
+   "Database",
+   "Data Analysis"
+  ],
+  "description": "**visitors**\n\n| Column | Type |\n| --- | --- |\n| id | int, unique |\n| variant | text |\n\n**orders**\n\n| Column | Type |\n| --- | --- |\n| id | int, unique |\n| visitor_id | int |\n\nHalf of the visitors saw a green button, the other half a blue one. **visitors** says who saw which, and **orders** who bought something. Some bought more than once, and some orders are from people who weren't part of the test.\n\nReturn `variant`, `people`, `buyers` and `percent`, which is how many of the people bought at least once, in percent, rounded to one digit. Sort by `variant`.\n\n### Example 1\n\n**visitors**\n\n| id | variant |\n| --- | --- |\n| 1 | green |\n| 2 | green |\n| 3 | green |\n| 4 | blue |\n| 5 | blue |\n\n**orders**\n\n| id | visitor_id |\n| --- | --- |\n| 1 | 1 |\n| 2 | 1 |\n| 3 | 4 |\n| 4 | 99 |\n\nThe answer is:\n\n| variant | people | buyers | percent |\n| --- | --- | --- | --- |\n| blue | 2 | 1 | 50.0 |\n| green | 3 | 1 | 33.3 |",
+  "editorial": "What is measured is people, so each of them counts once: `count(DISTINCT …)` on both sides, because the join repeats a visitor for each order. The `LEFT JOIN` keeps those who bought nothing. They are the larger part, and without them every variant would have 100 percent. Before believing in a winner, one needs to know how likely the difference is by chance alone, as in [Two-Proportion Z-Test](/problems/two-proportion-z-test).",
+  "checker": {
+   "type": "float",
+   "tolerance": 0.001
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(visitors: pd.DataFrame, orders: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE visitors (id int PRIMARY KEY, variant varchar(10) NOT NULL);\nCREATE TABLE orders (id int PRIMARY KEY, visitor_id int NOT NULL);\nINSERT INTO visitors VALUES (1, 'green'), (2, 'green'), (3, 'green'), (4, 'blue'), (5, 'blue');\nINSERT INTO orders VALUES (1, 1), (2, 1), (3, 4), (4, 99);",
+    "output": "variant,people,buyers,percent\nblue,2,1,50.0\ngreen,3,1,33.3",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE visitors (id int PRIMARY KEY, variant varchar(10) NOT NULL);\nCREATE TABLE orders (id int PRIMARY KEY, visitor_id int NOT NULL);\nINSERT INTO visitors VALUES (1, 'a'), (2, 'b'), (3, 'b'), (4, 'b');\nINSERT INTO orders VALUES (1, 2), (2, 3);",
+    "output": "variant,people,buyers,percent\na,1,0,0.0\nb,3,2,66.7",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE visitors (id int PRIMARY KEY, variant varchar(10) NOT NULL);\nCREATE TABLE orders (id int PRIMARY KEY, visitor_id int NOT NULL);",
+    "output": "variant,people,buyers,percent",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE visitors (id int PRIMARY KEY, variant varchar(10) NOT NULL);\nCREATE TABLE orders (id int PRIMARY KEY, visitor_id int NOT NULL);\nINSERT INTO visitors VALUES (1, 'x'), (2, 'x'), (3, 'x'), (4, 'x'), (5, 'x'), (6, 'x'), (7, 'x'), (8, 'x'), (9, 'y');\nINSERT INTO orders VALUES (1, 3), (2, 3), (3, 3), (4, 8), (5, 9), (6, 5);",
+    "output": "variant,people,buyers,percent\nx,8,3,37.5\ny,1,1,100.0",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT variant, count(DISTINCT visitors.id) AS people, count(DISTINCT orders.visitor_id) AS buyers,\n    round(100.0 * count(DISTINCT orders.visitor_id) / count(DISTINCT visitors.id), 1) AS percent\nFROM visitors\nLEFT JOIN orders ON orders.visitor_id = visitors.id\nGROUP BY variant\nORDER BY variant;",
+   "MYSQL": "SELECT variant, count(DISTINCT visitors.id) AS people, count(DISTINCT orders.visitor_id) AS buyers,\n    round(100.0 * count(DISTINCT orders.visitor_id) / count(DISTINCT visitors.id), 1) AS percent\nFROM visitors\nLEFT JOIN orders ON orders.visitor_id = visitors.id\nGROUP BY variant\nORDER BY variant;",
+   "PANDAS": "import pandas as pd\n\ndef solve(visitors: pd.DataFrame, orders: pd.DataFrame) -> pd.DataFrame:\n    bought = visitors.assign(bought=visitors['id'].isin(orders['visitor_id']))\n    result = bought.groupby('variant', as_index=False).agg(people=('id', 'count'), buyers=('bought', 'sum')).sort_values('variant')\n    result['percent'] = (100 * result['buyers'] / result['people'] + 1e-9).round(1)\n    return result"
+  },
+  "number": 17614
+ },
+ {
+  "title": "A Few Products Earn Most of It",
+  "slug": "a-few-products-earn-most-of-it",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Analysis",
+   "Window Functions"
+  ],
+  "description": "**products**\n\n| Column | Type |\n| --- | --- |\n| name | text, unique |\n| revenue | int |\n\nOften, a small part of the products brings most of the money. Find the products that it takes to reach 80 percent.\n\nSort the products by their `revenue`, the largest first, and those with the same revenue by `name`. Go down this list, and stop as soon as the products so far have at least 80 percent of the whole revenue. Return `name` and `revenue` of these products, in this order. Every `revenue` is more than 0.\n\n### Example 1\n\n**products**\n\n| name | revenue |\n| --- | --- |\n| phone | 700 |\n| case | 50 |\n| cable | 50 |\n| laptop | 200 |\n\nThe answer is:\n\n| name | revenue |\n| --- | --- |\n| phone | 700 |\n| laptop | 200 |",
+  "editorial": "A product belongs to the list if those before it don't have 80 percent yet. So compare the running sum without the product itself. Comparing the running sum with it is off by one: the product that crosses the line would be missing. With `name` in the window, products with the same revenue come one after the other. Without it, they would all get the same sum. Comparing whole numbers, 100 times the sum with 80 times the total, avoids rounding.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(products: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE products (name varchar(20) PRIMARY KEY, revenue int NOT NULL);\nINSERT INTO products VALUES ('phone', 700), ('case', 50), ('cable', 50), ('laptop', 200);",
+    "output": "name,revenue\nphone,700\nlaptop,200",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE products (name varchar(20) PRIMARY KEY, revenue int NOT NULL);\nINSERT INTO products VALUES ('a', 80), ('b', 10), ('c', 10);",
+    "output": "name,revenue\na,80",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE products (name varchar(20) PRIMARY KEY, revenue int NOT NULL);",
+    "output": "name,revenue",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE products (name varchar(20) PRIMARY KEY, revenue int NOT NULL);\nINSERT INTO products VALUES ('e', 1), ('d', 1), ('c', 1), ('b', 1), ('a', 1);",
+    "output": "name,revenue\na,1\nb,1\nc,1\nd,1",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE products (name varchar(20) PRIMARY KEY, revenue int NOT NULL);\nINSERT INTO products VALUES ('one', 5);",
+    "output": "name,revenue\none,5",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT name, revenue\nFROM (\n    SELECT name, revenue, sum(revenue) OVER (ORDER BY revenue DESC, name) - revenue AS before_it, sum(revenue) OVER () AS total\n    FROM products\n) AS sums\nWHERE before_it * 100 < total * 80\nORDER BY revenue DESC, name;",
+   "MYSQL": "SELECT name, revenue\nFROM (\n    SELECT name, revenue, sum(revenue) OVER (ORDER BY revenue DESC, name) - revenue AS before_it, sum(revenue) OVER () AS total\n    FROM products\n) AS sums\nWHERE before_it * 100 < total * 80\nORDER BY revenue DESC, name;",
+   "PANDAS": "import pandas as pd\n\ndef solve(products: pd.DataFrame) -> pd.DataFrame:\n    ordered = products.sort_values(['revenue', 'name'], ascending=[False, True])\n    before_it = ordered['revenue'].cumsum() - ordered['revenue']\n    return ordered[before_it * 100 < ordered['revenue'].sum() * 80]"
+  },
+  "number": 17615
+ },
+ {
+  "title": "Compared With a Year Ago",
+  "slug": "compared-with-a-year-ago",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Analysis"
+  ],
+  "description": "**months**\n\n| Column | Type |\n| --- | --- |\n| year | int |\n| month | int |\n| revenue | int |\n\nThere is only one row for each `year` and `month`.\n\nShops sell more before holidays, so a month is best compared with the same month a year earlier.\n\nReturn `year`, `month`, `revenue`, and `growth`: by how many percent the revenue is higher than that of the same month in the year before, rounded to one digit. It is negative if it is lower, and `NULL` if there is no such month. Sort by `year` and `month`.\n\n### Example 1\n\n**months**\n\n| year | month | revenue |\n| --- | --- | --- |\n| 2025 | 1 | 200 |\n| 2025 | 2 | 300 |\n| 2026 | 1 | 250 |\n| 2026 | 2 | 240 |\n\nThe answer is:\n\n| year | month | revenue | growth |\n| --- | --- | --- | --- |\n| 2025 | 1 | 200 | NULL |\n| 2025 | 2 | 300 | NULL |\n| 2026 | 1 | 250 | 25.0 |\n| 2026 | 2 | 240 | -20.0 |",
+  "editorial": "Join the table with itself: the same month, and a year that is smaller by 1. `lag(revenue, 12)` looks simpler, but it takes the row 12 places before, which is another month as soon as one is missing. `100.0` instead of `100` avoids that whole numbers are divided without a rest. The growth is the new value divided by the old one, minus 1. Swapping the two is a common mistake.",
+  "checker": {
+   "type": "float",
+   "tolerance": 0.001
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(months: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE months (year int NOT NULL, month int NOT NULL, revenue int NOT NULL, PRIMARY KEY (year, month));\nINSERT INTO months VALUES (2025, 1, 200), (2025, 2, 300), (2026, 1, 250), (2026, 2, 240);",
+    "output": "year,month,revenue,growth\n2025,1,200,NULL\n2025,2,300,NULL\n2026,1,250,25.0\n2026,2,240,-20.0",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE months (year int NOT NULL, month int NOT NULL, revenue int NOT NULL, PRIMARY KEY (year, month));\nINSERT INTO months VALUES (2024, 12, 90), (2025, 11, 50), (2025, 12, 120), (2026, 11, 50), (2027, 11, 75);",
+    "output": "year,month,revenue,growth\n2024,12,90,NULL\n2025,11,50,NULL\n2025,12,120,33.3\n2026,11,50,0.0\n2027,11,75,50.0",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE months (year int NOT NULL, month int NOT NULL, revenue int NOT NULL, PRIMARY KEY (year, month));",
+    "output": "year,month,revenue,growth",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE months (year int NOT NULL, month int NOT NULL, revenue int NOT NULL, PRIMARY KEY (year, month));\nINSERT INTO months VALUES (2025, 3, 700), (2026, 3, 0), (2023, 3, 9), (2024, 3, 7);",
+    "output": "year,month,revenue,growth\n2023,3,9,NULL\n2024,3,7,-22.2\n2025,3,700,9900.0\n2026,3,0,-100.0",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT months.year, months.month, months.revenue, round(100.0 * (months.revenue - earlier.revenue) / earlier.revenue, 1) AS growth\nFROM months\nLEFT JOIN months AS earlier ON earlier.year = months.year - 1 AND earlier.month = months.month\nORDER BY months.year, months.month;",
+   "MYSQL": "SELECT months.year, months.month, months.revenue, round(100.0 * (months.revenue - earlier.revenue) / earlier.revenue, 1) AS growth\nFROM months\nLEFT JOIN months AS earlier ON earlier.year = months.year - 1 AND earlier.month = months.month\nORDER BY months.year, months.month;",
+   "PANDAS": "import pandas as pd\n\ndef solve(months: pd.DataFrame) -> pd.DataFrame:\n    earlier = months.assign(year=months['year'] + 1)\n    joined = months.merge(earlier, on=['year', 'month'], how='left', suffixes=('', '_before')).sort_values(['year', 'month'])\n    joined['growth'] = (100 * (joined['revenue'] - joined['revenue_before']) / joined['revenue_before']).round(1)\n    return joined[['year', 'month', 'revenue', 'growth']]"
+  },
+  "number": 17616
+ },
+ {
+  "title": "Bought Together",
+  "slug": "bought-together",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Analysis"
+  ],
+  "description": "**items**\n\n| Column | Type |\n| --- | --- |\n| order_id | int |\n| product | text |\n\nWhich products do people buy together? **items** has the products of each order. A product can be in an order more than once, but counts once.\n\nReturn `first_product`, `second_product` and `orders`, in how many orders both are, for all pairs that are together in at least 2 orders. `first_product` comes before `second_product` in the alphabet, so each pair is there only once. The most frequent pairs come first, and those with the same number in alphabetical order, by the first product and then the second.\n\n### Example 1\n\n**items**\n\n| order_id | product |\n| --- | --- |\n| 1 | tea |\n| 1 | milk |\n| 2 | milk |\n| 2 | tea |\n| 2 | bread |\n| 3 | bread |\n| 3 | tea |\n\nThe answer is:\n\n| first_product | second_product | orders |\n| --- | --- | --- |\n| bread | tea | 2 |\n| milk | tea | 2 |",
+  "editorial": "Join the table with itself on the order. With `<` instead of `<>` between the products, each pair appears once, and no product with itself. Repeated products have to go first, or a pair would count several times within one order. The number of pairs grows with the square of the products in an order, so a few huge orders can make this join slow. Frequent pairs alone say little: something that everybody buys is in many of them. See [Baskets With Apriori](/problems/baskets-with-apriori) for how to take this into account.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(items: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE items (order_id int NOT NULL, product varchar(20) NOT NULL);\nINSERT INTO items VALUES (1, 'tea'), (1, 'milk'), (2, 'milk'), (2, 'tea'), (2, 'bread'), (3, 'bread'), (3, 'tea');",
+    "output": "first_product,second_product,orders\nbread,tea,2\nmilk,tea,2",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE items (order_id int NOT NULL, product varchar(20) NOT NULL);\nINSERT INTO items VALUES (1, 'a'), (1, 'a'), (1, 'b'), (2, 'b'), (2, 'c'), (3, 'c'), (3, 'b'), (3, 'b');",
+    "output": "first_product,second_product,orders\nb,c,2",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE items (order_id int NOT NULL, product varchar(20) NOT NULL);",
+    "output": "first_product,second_product,orders",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE items (order_id int NOT NULL, product varchar(20) NOT NULL);\nINSERT INTO items VALUES (1, 'x'), (1, 'y'), (1, 'z'), (2, 'z'), (2, 'y'), (2, 'x'), (3, 'z'), (3, 'x'), (4, 'x');",
+    "output": "first_product,second_product,orders\nx,z,3\nx,y,2\ny,z,2",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH products AS (\n    SELECT DISTINCT order_id, product FROM items\n)\nSELECT one.product AS first_product, two.product AS second_product, count(*) AS orders\nFROM products AS one\nJOIN products AS two ON two.order_id = one.order_id AND one.product < two.product\nGROUP BY one.product, two.product\nHAVING count(*) >= 2\nORDER BY orders DESC, first_product, second_product;",
+   "MYSQL": "WITH products AS (\n    SELECT DISTINCT order_id, product FROM items\n)\nSELECT one.product AS first_product, two.product AS second_product, count(*) AS orders\nFROM products AS one\nJOIN products AS two ON two.order_id = one.order_id AND one.product < two.product\nGROUP BY one.product, two.product\nHAVING count(*) >= 2\nORDER BY orders DESC, first_product, second_product;",
+   "PANDAS": "import pandas as pd\n\ndef solve(items: pd.DataFrame) -> pd.DataFrame:\n    products = items.drop_duplicates()\n    pairs = products.merge(products, on='order_id', suffixes=('_1', '_2'))\n    pairs = pairs[pairs['product_1'] < pairs['product_2']]\n    counts = pairs.groupby(['product_1', 'product_2']).size().reset_index(name='orders')\n    counts.columns = ['first_product', 'second_product', 'orders']\n    return counts[counts['orders'] >= 2].sort_values(['orders', 'first_product', 'second_product'], ascending=[False, True, True])"
+  },
+  "number": 17617
+ },
+ {
+  "title": "An Average of Averages",
+  "slug": "an-average-of-averages",
+  "difficulty": "easy",
+  "tags": [
+   "Database",
+   "Data Analysis"
+  ],
+  "description": "**shops**\n\n| Column | Type |\n| --- | --- |\n| id | int, unique |\n| region | text |\n| average | decimal |\n| ratings | int |\n\nSomebody reports the average rating of each region as the average of its shops' averages. That is wrong, because a shop with 3 ratings then counts as much as one with 3000.\n\nReturn `region`, the `wrong` value from above, and the `right` one, which is the average of all single ratings. Both are rounded to two digits. In **shops**, `average` is that of the shop, and `ratings` is how many it has, always at least 1. Call the columns `region`, `wrong_average` and `right_average`, and sort by `region`.\n\n### Example 1\n\n**shops**\n\n| id | region | average | ratings |\n| --- | --- | --- | --- |\n| 1 | north | 5.0 | 3 |\n| 2 | north | 3.0 | 97 |\n| 3 | south | 4.0 | 10 |\n\nThe answer is:\n\n| region | wrong_average | right_average |\n| --- | --- | --- |\n| north | 4.00 | 3.06 |\n| south | 4.00 | 4.00 |",
+  "editorial": "An average times its count gives back the sum. So the right average is the sum of all products, divided by the sum of all counts: a weighted average. The same mistake hides in averages of percentages, and in dashboards that add up tables which are already averages. So keep the sum and the count in such tables, and divide last.",
+  "checker": {
+   "type": "float",
+   "tolerance": 0.001
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(shops: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE shops (id int PRIMARY KEY, region varchar(20) NOT NULL, average decimal(3, 1) NOT NULL, ratings int NOT NULL);\nINSERT INTO shops VALUES (1, 'north', 5.0, 3), (2, 'north', 3.0, 97), (3, 'south', 4.0, 10);",
+    "output": "region,wrong_average,right_average\nnorth,4.00,3.06\nsouth,4.00,4.00",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE shops (id int PRIMARY KEY, region varchar(20) NOT NULL, average decimal(3, 1) NOT NULL, ratings int NOT NULL);\nINSERT INTO shops VALUES (1, 'east', 2.0, 1), (2, 'east', 4.0, 1), (3, 'west', 1.0, 30), (4, 'west', 5.0, 10);",
+    "output": "region,wrong_average,right_average\neast,3.00,3.00\nwest,3.00,2.00",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE shops (id int PRIMARY KEY, region varchar(20) NOT NULL, average decimal(3, 1) NOT NULL, ratings int NOT NULL);",
+    "output": "region,wrong_average,right_average",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE shops (id int PRIMARY KEY, region varchar(20) NOT NULL, average decimal(3, 1) NOT NULL, ratings int NOT NULL);\nINSERT INTO shops VALUES (1, 'a', 4.3, 7), (2, 'a', 3.9, 11), (3, 'a', 4.9, 2), (4, 'b', 1.1, 1), (5, 'b', 2.2, 2);",
+    "output": "region,wrong_average,right_average\na,4.37,4.14\nb,1.65,1.83",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "SELECT region, round(avg(average), 2) AS wrong_average, round(sum(average * ratings) / sum(ratings), 2) AS right_average\nFROM shops\nGROUP BY region\nORDER BY region;",
+   "MYSQL": "SELECT region, round(avg(average), 2) AS wrong_average, round(sum(average * ratings) / sum(ratings), 2) AS right_average\nFROM shops\nGROUP BY region\nORDER BY region;",
+   "PANDAS": "import pandas as pd\n\ndef solve(shops: pd.DataFrame) -> pd.DataFrame:\n    shops['total'] = shops['average'] * shops['ratings']\n    result = shops.groupby('region', as_index=False).agg(wrong_average=('average', 'mean'), total=('total', 'sum'), ratings=('ratings', 'sum')).sort_values('region')\n    result['right_average'] = (result['total'] / result['ratings'] + 1e-9).round(2)\n    result['wrong_average'] = (result['wrong_average'] + 1e-9).round(2)\n    return result[['region', 'wrong_average', 'right_average']]"
+  },
+  "number": 17618
+ },
+ {
+  "title": "The First Ad and the Last",
+  "slug": "the-first-ad-and-the-last",
+  "difficulty": "medium",
+  "tags": [
+   "Database",
+   "Data Analysis",
+   "Window Functions"
+  ],
+  "description": "**clicks**\n\n| Column | Type |\n| --- | --- |\n| user_id | int |\n| channel | text |\n| minute | int |\n\n**signups**\n\n| Column | Type |\n| --- | --- |\n| user_id | int, unique |\n| minute | int |\n\nBefore somebody signs up, they may have seen several ads. Which one gets the credit? Show two common answers.\n\nFor each `channel` in **clicks**, return `channel`, `first_touch` and `last_touch`: how many signups had their first and their last click from this channel. Only clicks before the signup count, or in the same minute. Nobody has two clicks in the same minute. Both can be 0. Sort by `channel`.\n\n### Example 1\n\n**clicks**\n\n| user_id | channel | minute |\n| --- | --- | --- |\n| 1 | video | 1 |\n| 1 | search | 5 |\n| 2 | search | 2 |\n| 3 | video | 4 |\n\n**signups**\n\n| user_id | minute |\n| --- | --- |\n| 1 | 6 |\n| 2 | 2 |\n\nThe answer is:\n\n| channel | first_touch | last_touch |\n| --- | --- | --- |\n| search | 1 | 2 |\n| video | 1 | 0 |",
+  "editorial": "Number the clicks of each user that count, once from the front and once from the back. Number 1 is the first click, or the last. Starting from all channels with a `LEFT JOIN` keeps those with 0. The first touch favors ads that make something known, the last touch those that are there when people have already decided, such as a search for the name of the shop. So the budget depends on the choice, and an experiment tells more than both. [Which Ad Gets the Credit?](/problems/which-ad-gets-the-credit) shares it among all of them.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(clicks: pd.DataFrame, signups: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE clicks (user_id int NOT NULL, channel varchar(20) NOT NULL, minute int NOT NULL);\nCREATE TABLE signups (user_id int PRIMARY KEY, minute int NOT NULL);\nINSERT INTO clicks VALUES (1, 'video', 1), (1, 'search', 5), (2, 'search', 2), (3, 'video', 4);\nINSERT INTO signups VALUES (1, 6), (2, 2);",
+    "output": "channel,first_touch,last_touch\nsearch,1,2\nvideo,1,0",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE clicks (user_id int NOT NULL, channel varchar(20) NOT NULL, minute int NOT NULL);\nCREATE TABLE signups (user_id int PRIMARY KEY, minute int NOT NULL);\nINSERT INTO clicks VALUES (1, 'mail', 1), (1, 'video', 3), (1, 'search', 9), (2, 'mail', 7);\nINSERT INTO signups VALUES (1, 8), (2, 6);",
+    "output": "channel,first_touch,last_touch\nmail,1,0\nsearch,0,0\nvideo,0,1",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE clicks (user_id int NOT NULL, channel varchar(20) NOT NULL, minute int NOT NULL);\nCREATE TABLE signups (user_id int PRIMARY KEY, minute int NOT NULL);",
+    "output": "channel,first_touch,last_touch",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE clicks (user_id int NOT NULL, channel varchar(20) NOT NULL, minute int NOT NULL);\nCREATE TABLE signups (user_id int PRIMARY KEY, minute int NOT NULL);\nINSERT INTO clicks VALUES (1, 'a', 3), (1, 'b', 2), (1, 'a', 1), (2, 'b', 1), (2, 'a', 2), (3, 'c', 1), (4, 'c', 1);\nINSERT INTO signups VALUES (1, 3), (2, 10), (3, 0), (5, 1);",
+    "output": "channel,first_touch,last_touch\na,1,2\nb,1,0\nc,0,0",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH counted AS (\n    SELECT channel,\n        row_number() OVER (PARTITION BY clicks.user_id ORDER BY clicks.minute) AS from_front,\n        row_number() OVER (PARTITION BY clicks.user_id ORDER BY clicks.minute DESC) AS from_back\n    FROM clicks\n    JOIN signups ON signups.user_id = clicks.user_id AND clicks.minute <= signups.minute\n)\nSELECT channels.channel,\n    count(CASE WHEN from_front = 1 THEN 1 END) AS first_touch,\n    count(CASE WHEN from_back = 1 THEN 1 END) AS last_touch\nFROM (SELECT DISTINCT channel FROM clicks) AS channels\nLEFT JOIN counted ON counted.channel = channels.channel\nGROUP BY channels.channel\nORDER BY channels.channel;",
+   "MYSQL": "WITH counted AS (\n    SELECT channel,\n        row_number() OVER (PARTITION BY clicks.user_id ORDER BY clicks.minute) AS from_front,\n        row_number() OVER (PARTITION BY clicks.user_id ORDER BY clicks.minute DESC) AS from_back\n    FROM clicks\n    JOIN signups ON signups.user_id = clicks.user_id AND clicks.minute <= signups.minute\n)\nSELECT channels.channel,\n    count(CASE WHEN from_front = 1 THEN 1 END) AS first_touch,\n    count(CASE WHEN from_back = 1 THEN 1 END) AS last_touch\nFROM (SELECT DISTINCT channel FROM clicks) AS channels\nLEFT JOIN counted ON counted.channel = channels.channel\nGROUP BY channels.channel\nORDER BY channels.channel;",
+   "PANDAS": "import pandas as pd\n\ndef solve(clicks: pd.DataFrame, signups: pd.DataFrame) -> pd.DataFrame:\n    joined = clicks.merge(signups, on='user_id', suffixes=('', '_signup'))\n    counted = joined[joined['minute'] <= joined['minute_signup']].sort_values('minute').groupby('user_id')['channel']\n    result = pd.DataFrame({'channel': sorted(clicks['channel'].unique())})\n    result['first_touch'] = result['channel'].map(counted.first().value_counts()).fillna(0).astype(int)\n    result['last_touch'] = result['channel'].map(counted.last().value_counts()).fillna(0).astype(int)\n    return result"
+  },
+  "number": 17619
+ },
+ {
+  "title": "Users of the Last Seven Days",
+  "slug": "users-of-the-last-seven-days",
+  "difficulty": "hard",
+  "tags": [
+   "Database",
+   "Data Analysis"
+  ],
+  "description": "**activity**\n\n| Column | Type |\n| --- | --- |\n| user_id | int |\n| day | date |\n\nFor each `day` on which anybody was active, count the different users who were active on this day or on one of the 6 days before it.\n\nReturn `day`, `users` of this day, and `users_7_days`, sorted by `day`. A user can have several rows for a day.\n\n### Example 1\n\n**activity**\n\n| user_id | day |\n| --- | --- |\n| 1 | 2026-03-01 |\n| 2 | 2026-03-01 |\n| 1 | 2026-03-02 |\n| 3 | 2026-03-07 |\n| 3 | 2026-03-08 |\n\nThe answer is:\n\n| day | users | users_7_days |\n| --- | --- | --- |\n| 2026-03-01 | 2 | 2 |\n| 2026-03-02 | 1 | 2 |\n| 2026-03-07 | 1 | 3 |\n| 2026-03-08 | 1 | 2 |",
+  "editorial": "Adding up the users of 7 days counts people several times, and windows can't help: `count(DISTINCT …) OVER` isn't allowed in PostgreSQL or MySQL. So join each day with all activity of its 7 days, and count different users there. A window of the last 7 rows would also be wrong, because days without activity have no row. Each row is used up to 7 times, which is fine for 7 days but not for a year. Large systems keep a small sketch of each day instead, which can be merged, as in [Count Without Remembering](/problems/count-without-remembering). Users of a day divided by users of 30 days is known as stickiness.",
+  "checker": {
+   "type": "exact"
+  },
+  "codeStubs": [
+   {
+    "language": "SQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "MYSQL",
+    "startSnippet": "",
+    "userSnippet": "-- Write your query here\n",
+    "endSnippet": ""
+   },
+   {
+    "language": "PANDAS",
+    "startSnippet": "",
+    "userSnippet": "import pandas as pd\n\ndef solve(activity: pd.DataFrame) -> pd.DataFrame:\n    # Write your code here\n    pass\n",
+    "endSnippet": ""
+   }
+  ],
+  "testCases": [
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, day date NOT NULL);\nINSERT INTO activity VALUES (1, '2026-03-01'), (2, '2026-03-01'), (1, '2026-03-02'), (3, '2026-03-07'), (3, '2026-03-08');",
+    "output": "day,users,users_7_days\n2026-03-01,2,2\n2026-03-02,1,2\n2026-03-07,1,3\n2026-03-08,1,2",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, day date NOT NULL);\nINSERT INTO activity VALUES (1, '2026-02-25'), (1, '2026-02-25'), (2, '2026-03-03'), (2, '2026-03-04'), (4, '2026-03-04');",
+    "output": "day,users,users_7_days\n2026-02-25,1,1\n2026-03-03,1,2\n2026-03-04,2,2",
+    "isSample": true
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, day date NOT NULL);",
+    "output": "day,users,users_7_days",
+    "isSample": false
+   },
+   {
+    "input": "CREATE TABLE activity (user_id int NOT NULL, day date NOT NULL);\nINSERT INTO activity VALUES (1, '2025-12-29'), (2, '2025-12-30'), (3, '2025-12-31'), (4, '2026-01-01'), (1, '2026-01-04'), (5, '2026-01-05'), (2, '2026-01-06'), (9, '2026-02-01');",
+    "output": "day,users,users_7_days\n2025-12-29,1,1\n2025-12-30,1,2\n2025-12-31,1,3\n2026-01-01,1,4\n2026-01-04,1,4\n2026-01-05,1,5\n2026-01-06,1,5\n2026-02-01,1,1",
+    "isSample": false
+   }
+  ],
+  "solutions": {
+   "SQL": "WITH active AS (\n    SELECT DISTINCT user_id, day FROM activity\n), days AS (\n    SELECT DISTINCT day FROM activity\n)\nSELECT days.day,\n    count(CASE WHEN active.day = days.day THEN 1 END) AS users,\n    count(DISTINCT active.user_id) AS users_7_days\nFROM days\nJOIN active ON active.day BETWEEN days.day - 6 AND days.day\nGROUP BY days.day\nORDER BY days.day;",
+   "MYSQL": "WITH active AS (\n    SELECT DISTINCT user_id, day FROM activity\n), days AS (\n    SELECT DISTINCT day FROM activity\n)\nSELECT days.day,\n    count(CASE WHEN active.day = days.day THEN 1 END) AS users,\n    count(DISTINCT active.user_id) AS users_7_days\nFROM days\nJOIN active ON active.day BETWEEN days.day - INTERVAL 6 DAY AND days.day\nGROUP BY days.day\nORDER BY days.day;",
+   "PANDAS": "import pandas as pd\n\ndef solve(activity: pd.DataFrame) -> pd.DataFrame:\n    active = activity.drop_duplicates()\n    users = active.groupby('day')['user_id'].agg(set).sort_index()\n    week = [len(set().union(*users[(users.index > day - pd.Timedelta(days=7)) & (users.index <= day)])) for day in users.index]\n    return pd.DataFrame({'day': users.index, 'users': [len(found) for found in users], 'users_7_days': week})"
+  },
+  "number": 17620
+ }
+]

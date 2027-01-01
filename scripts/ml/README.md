@@ -1,6 +1,6 @@
 # Machine learning problems
 
-501 problems of our own about maths, data science, machine learning, deep learning, language processing (NLP), language models, image generation and reinforcement learning, and [45 of a course](#build-an-llm-from-scratch).
+548 problems of our own about maths, data science, machine learning, deep learning, language processing (NLP), language models, image generation, reinforcement learning, data pipelines and applications with language models, and [45 of a course](#build-an-llm-from-scratch).
 266 of ours are the central idea of a research paper, with a link to it. Their texts, solutions and tests are our own. A few topics for language processing were suggested by the [NLP 100 Exercise](https://nlp100.github.io/en/).
 They have the numbers from 11001 on, and `npm run seed` adds them.
 
@@ -26,6 +26,7 @@ Problems are in `source/*.md`, one after the other:
     n(5, 3), 4
 
 - **Types:** `array` (numbers), `ints`, `bools`, `arrays` (a list of them) and `weights` (arrays by name) become NumPy arrays or tensors. `int`, `float`, `str` and lists stay what they are.
+- **Fake models:** a `model` is a function that takes a prompt and returns a text, and `models` are several by name. In a test, a list has its replies one after another, and an object has the reply for each text that a prompt can contain, with `""` for all others. The reply `<error>` raises a `ConnectionError`. The statement explains this on its own.
 - **Tests** are Python, one per line, and only the arguments. The first two are examples, and small. `n(5, 3)` has normal random numbers in this shape, `u(low, high, 5, 3)` even ones, `i(low, high, 5)` whole ones, `b(5)` true or false, and `prob(5, 3)` rows that add up to 1. `Make` in `build.py` has all of them.
 - **Answers** come from the NumPy solution, and the one in PyTorch has to find the same. So a mistake would have to be in both. If a problem makes no sense in PyTorch, a second program under `--- check` takes its place, or answers worked out by hand under `--- expect`, and users only get Python.
 - **Comparing** answers with a tolerance is the rule for everything that returns arrays, so 2.0 is as good as 2. Others, such as lists of words, have to be the same text.
