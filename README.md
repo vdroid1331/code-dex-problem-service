@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 1,158 [questions](#questions) in `scripts/questions`, 593 in Python about machine learning, language processing, maths, data pipelines and applications with language models in [`scripts/ml`](scripts/ml/README.md), 20 about tables for data engineers and analysts in [`scripts/tables`](scripts/tables/README.md), 31 about servers in [`scripts/backend`](scripts/backend/README.md), whose tests send requests to the solution, 64 about the design of classes in [`scripts/design`](scripts/design/README.md), 30 about the design of systems in [`scripts/systems`](scripts/systems/README.md), 74 about behavior in [`scripts/hr`](scripts/hr/README.md), and 39 study plans, four of them for a role. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 1,218 [questions](#questions) in `scripts/questions`, 593 in Python about machine learning, language processing, maths, data pipelines and applications with language models in [`scripts/ml`](scripts/ml/README.md), 20 about tables for data engineers and analysts in [`scripts/tables`](scripts/tables/README.md), 31 about servers in [`scripts/backend`](scripts/backend/README.md), whose tests send requests to the solution, 41 about pages in [`scripts/frontend`](scripts/frontend/README.md), whose tests run in the browser, 64 about the design of classes in [`scripts/design`](scripts/design/README.md), 30 about the design of systems in [`scripts/systems`](scripts/systems/README.md), 74 about behavior in [`scripts/hr`](scripts/hr/README.md), and 40 study plans, five of them for a role. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. A token is only valid for 15 minutes, and checking all takes longer, so check them in parts: `npm run seed:check -- 1/5`, and so on. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -55,7 +55,7 @@ A block ```` ```mermaid ```` is a diagram. [`scripts/design/README.md`](scripts/
 
 ## Questions
 
-A problem has a `kind`: `code`, `choice` or `written`. The last two have a `question` instead of code and tests, and all else that problems have: tags, lists, notes, comments, versions and the audit log.
+A problem has a `kind`: `code`, `choice`, `written` or `page`. The last three have a `question` instead of code and tests, and all else that problems have: tags, lists, notes, comments, versions and the audit log.
 
 | `question.type` | Kind | What is in it |
 |---|---|---|
@@ -63,10 +63,15 @@ A problem has a `kind`: `code`, `choice` or `written`. The last two have a `ques
 | `number` | `choice` | `answer`, the `tolerance` it may be off by, and a `unit` to show |
 | `written` | `written` | A `checklist`. Nobody judges the text: the user compares it with the model answer |
 | `design` | `written` | The design of a system, in seven steps. Up to 6 `estimates`, each with a text, its `answer`, `tolerance` and `unit`, and a `checklist`. Only the estimates are checked |
+| `page` | `page` | `files` in HTML, CSS and JavaScript that users start with, a `library` (`none` or `react`), a `solution`, a `setup` that runs first, and up to 20 `tests`, each with a `name`, its `code` and the `width` of the window |
 
 `editorial` is the explanation or the model answer. `GET /problems/:id` never has what is right, nor the editorial: the submission service gets them from `/internal/questions/check` after an answer. Options have an id made from their text, and another order for each user, so "B" says nothing to somebody else.
 
 Questions are never the problem of the day and not in contests, and only those of the type `design` are in practice interviews. They don't count as solved problems in a profile.
+
+### Pages
+
+The tests of a page run in the user's own browser. So `GET /problems/:id` has them, but not the solution, which comes after an answer. The server can't check what the browser says: it only knows which tests there are, and whether all of them are among those that passed. Somebody could cheat, so pages bring no coins and can't be in contests, interviews or timed tests.
 
 ### Other numbers for everyone
 
@@ -170,11 +175,11 @@ and a `pagination` object with `page`, `limit`, `total` and `totalPages`. `limit
 
 These narrow the list, and can be combined:
 
-- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), design at 17001, tables at 17601, servers at 17701, and problems from the admin panel at 20001. In a contest it isn't shown
+- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), design at 17001, tables at 17601, servers at 17701, pages at 17751, and problems from the admin panel at 20001. In a contest it isn't shown
 - `difficulty`: `easy`, `medium` or `hard`
 - `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each, with `kind` only of one kind
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`
-- `kind`: `code`, `choice` or `written`
+- `kind`: `code`, `choice`, `written` or `page`
 - `ids`: up to 100 ids, separated by commas
 - `progress`: `solved`, `done` (a written answer was sent), `attempted` or `todo`. Needs an access token
 - `bookmarked`: `true` for the user's bookmarks. Needs an access token

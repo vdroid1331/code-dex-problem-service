@@ -12,7 +12,7 @@ These files have questions from other projects. All of them have the MIT license
 
 ## Topics only
 
-These collections showed us what backend engineers, data engineers, analysts and AI engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md` and `18101-backend-engineering.md`, and the problems in `scripts/backend`, `scripts/tables` and `scripts/ml`, are our own.
+These collections showed us what backend engineers, frontend engineers, data engineers, analysts and AI engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md` and `18201-frontend-engineering.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
 
 | From | License |
 |---|---|
@@ -25,6 +25,11 @@ These collections showed us what backend engineers, data engineers, analysts and
 | [Ultimate AI Engineering Guide](https://github.com/mchittineni/ultimate-ai-engineering-guide) | MIT |
 | [Backend Interview Questions](https://github.com/starandtina/backend-interview-questions) | MIT |
 | [Backend SWE Interview Questions](https://github.com/tamhoang1412/backend-swe-interview-questions) | None, so only its topics |
+| [Front-end Developer Interview Questions](https://github.com/h5bp/Front-end-Developer-Interview-Questions) | MIT |
+| [Front End Interview Handbook](https://github.com/yangshun/front-end-interview-handbook) | MIT |
+| [React Interview Questions](https://github.com/sudheerj/reactjs-interview-questions) | MIT |
+| [JavaScript Interview Questions](https://github.com/sudheerj/javascript-interview-questions) | None, so only its topics |
+| [Top JavaScript Interview Questions](https://github.com/greatfrontend/top-javascript-interview-questions) and [Top ReactJS Interview Questions](https://github.com/greatfrontend/top-reactjs-interview-questions) by GreatFrontEnd | None, so only their topics |
 
 ## MIT License
 
