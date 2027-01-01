@@ -3,6 +3,7 @@ module.exports = {
     DailyProblemService: require('./dailyProblem.service'),
     DiscussionService: require('./discussion.service'),
     LearnService: require('./learn.service'),
+    LoopService: require('./loop.service'),
     ModerationService: require('./moderation.service'),
     MyProblemService: require('./myProblem.service'),
     ProblemListService: require('./problemList.service'),

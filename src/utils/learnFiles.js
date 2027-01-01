@@ -2,7 +2,7 @@ const { createHash } = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const { ARTICLE_TOPICS, DIFFICULTIES, PROJECT_ENVIRONMENTS, PROJECT_TRACKS } = require('codedex-shared/contracts');
+const { ARTICLE_TOPICS, DIFFICULTIES, loopSchema, PROJECT_ENVIRONMENTS, PROJECT_TRACKS } = require('codedex-shared/contracts');
 
 const { readProjectFolder } = require('./projectFolder');
 
@@ -94,6 +94,61 @@ function parseMilestone(text, folder) {
 /** From its text, so that an item keeps its mark when others are added or moved. */
 const toItemId = (milestone, text) => createHash('sha256').update(`${milestone}:${text}`).digest('hex').slice(0, 12);
 
+/** Lines such as "role: SDE 1", a summary, and the rounds, each below its "## Title". */
+function parseLoop(slug, text) {
+    const [head, ...rounds] = text.trim().split(/^## /m);
+    const [title, ...lines] = head.trim().split('\n');
+    const { facts: { role, company, asOf, source = [] }, words: summary } = readFacts(lines, ['role', 'company', 'asOf', 'source']);
+    const loop = {
+        slug, title: title.replace(/^# /, ''), role: role?.[0], company: company?.[0], asOf: asOf?.[0], summary,
+        sources: source.map(line => {
+            const [name, url] = line.split(' | ');
+            return { title: name, url };
+        }),
+        rounds: rounds.map(round => parseRound(slug, round))
+    };
+    const { success, error } = loopSchema.safeParse(loop);
+    if(!success) throw new Error(`The loop ${slug} is wrong: ${error.issues.map(({ path, message }) => `${path.join('.')}: ${message}`).join(', ')}`);
+    if(!summary || (loop.company && (!loop.asOf || loop.sources.length === 0 || loop.sources.some(({ url }) => !url?.startsWith('https://'))))) throw new Error(`The loop ${slug} needs a summary, and for a company also sources and when they were read`);
+    return loop;
+}
+
+/** "questions: Aptitude 10, Logic 5", "problems: 2 coding, medium, Backend" with a level and tags if it has any, and plans to prepare with. */
+function parseRound(slug, text) {
+    const [title, ...lines] = text.trim().split('\n');
+    const { facts: { minutes, questions, problems, plan = [] }, words } = readFacts(lines, ['minutes', 'questions', 'problems', 'plan']);
+    const round = { title: title.trim(), minutes: Number(minutes?.[0]), text: words, plans: plan.map(line => {
+        const [name, section] = line.split(' / ');
+        return { title: name, ...(section && { section }) };
+    }) };
+    if(questions) {
+        round.questions = toList(questions[0]).map(item => {
+            const [, tag, count] = item.match(/^(.+) (\d+)$/) ?? [];
+            if(!tag) throw new Error(`The loop ${slug} has "${item}", which is not "tag number"`);
+            return { tag, count: Number(count) };
+        });
+    }
+    if(problems) {
+        const [first, ...rest] = toList(problems[0]);
+        const [, count, kind] = first.match(/^(\d+) (\w+)$/) ?? [];
+        const difficulty = DIFFICULTIES.find(level => level === rest[0]);
+        const tags = difficulty ? rest.slice(1) : rest;
+        round.problems = { kind, count: Number(count), ...(difficulty && { difficulty }), ...(tags.length > 0 && { tags }) };
+    }
+    return round;
+}
+
+/** Splits lines such as "minutes: 45" from the text around them. A name can be there several times. */
+function readFacts(lines, names) {
+    const facts = {}, words = [];
+    for(const line of lines) {
+        const [, name, value] = line.match(/^(\w+): (.+)$/) ?? [];
+        if(names.includes(name)) (facts[name] ??= []).push(value.trim());
+        else words.push(line);
+    }
+    return { facts, words: words.join(' ').trim() };
+}
+
 /** "SDE 1 / Trees: 4" are four problems of one section, and "Heaps: 5" five of the whole plan. */
 function parsePlan(text) {
     const [, title, section, goal] = text.match(/^(.+?)(?: \/ (.+))?: (\d+)$/) ?? [];
@@ -104,7 +159,7 @@ function parsePlan(text) {
 const readFolder = (name, parse) => fs.readdirSync(path.join(FOLDER, name)).filter(file => file.endsWith('.md')).sort()
     .map(file => parse(file.replace(/^\d+-|\.md$/g, ''), fs.readFileSync(path.join(FOLDER, name, file), 'utf8')));
 
-/** All articles, roadmaps and projects, in the order of their file names, articles by topic. Throws if a step leads to something that isn't there. */
+/** All articles, roadmaps, projects and loops, in the order of their file names, articles by topic. Throws if a step leads to something that isn't there. */
 function readLearnFiles() {
     const articles = readFolder('articles', parseArticle).sort((a, b) => ARTICLE_TOPICS.indexOf(a.topic) - ARTICLE_TOPICS.indexOf(b.topic));
     const roadmaps = readFolder('roadmaps', parseRoadmap);
@@ -130,7 +185,7 @@ function readLearnFiles() {
             for(const { id } of steps) before.add(id);
         }
     }
-    return { articles, roadmaps, projects };
+    return { articles, roadmaps, projects, loops: readFolder('loops', parseLoop) };
 }
 
-module.exports = { parseArticle, parseProject, parseRoadmap, readLearnFiles };
+module.exports = { parseArticle, parseLoop, parseProject, parseRoadmap, readLearnFiles };

@@ -43,10 +43,10 @@ class ProblemRepository {
     }
 
     /** The ids of `count` problems that match, at random. If there are too few, also solved ones. `among` are the only ones that can be taken. */
-    async pickIds({ filter, among, count, solved }) {
+    async pickIds({ filter, among, count, solved, exclude }) {
         const known = toIds(solved);
         const pick = async (ids, count) => count === 0 ? [] : Problem.aggregate([
-            { $match: { $and: [filter, { _id: ids }, ...(among ? [{ _id: { $in: toIds(among) } }] : [])] } }, { $sample: { size: count } }, { $project: { _id: 1 } }
+            { $match: { $and: [filter, { _id: ids }, { _id: { $nin: toIds(exclude) } }, ...(among ? [{ _id: { $in: toIds(among) } }] : [])] } }, { $sample: { size: count } }, { $project: { _id: 1 } }
         ]);
         const fresh = await pick({ $nin: known }, count);
         return [...fresh, ...await pick({ $in: known }, count - fresh.length)].map(({ _id }) => String(_id));

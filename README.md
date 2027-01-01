@@ -53,7 +53,7 @@ They ask for one class with several methods, and tests call these in an order, a
 
 A block ```` ```mermaid ```` is a diagram. [`scripts/design/README.md`](scripts/design/README.md) explains how to add a problem. Those with the tag "Low-Level Design" or "Design Patterns" are never the problem of the day, and not in interviews.
 
-## Articles, roadmaps and projects
+## Articles, roadmaps, projects and loops
 
 They are files in [`learn`](learn/README.md), read when the service starts, so a change needs a restart but no seeding. A mistake in them, such as an article that doesn't exist, stops the start. Only what a user has read, which steps they know already, and what they checked in a project, is in MongoDB. What they solved comes from the submission service: while that is down, pages show no progress instead of a wrong one.
 
@@ -62,6 +62,8 @@ Most projects are built on the user's own computer. For these, the service keeps
 Projects of the kind `browser` are built on CodeDex, with several files and tests for each milestone. Everything runs in the browser of the user, and the service only keeps the files: up to 200, and 2 MB together. Each save names the version it changed, so a second tab gets a 409 instead of replacing newer files. The tests decide what is done, and as the browser reports that itself, it brings no coins. A post has its own copy of the files, made when it is saved. The solutions never leave the service.
 
 Those of the kind `sandbox` have the same files, but the judge runs them. The submission service asks `GET /internal/projects/:slug/run-info` whether a milestone exists, and the evaluator fetches the saved files and the tests from `GET /internal/projects/:slug/run`. It reports to `POST /internal/projects/:slug/milestones/:id/passed` what has passed, so here nobody can say so by themselves.
+
+Loops are all rounds of an interview, for a role or for a company. For companies, each names its sources and when they were read. `scripts/plans/loopPlans.js` makes a study plan from each loop, "All Rounds: Google SDE 1", and two mixed ones. Each round of them gets its share of the plans that the loop names.
 
 ## Questions
 
@@ -77,7 +79,7 @@ A problem has a `kind`: `code`, `choice`, `written` or `page`. The last three ha
 
 `editorial` is the explanation or the model answer. `GET /problems/:id` never has what is right, nor the editorial: the submission service gets them from `/internal/questions/check` after an answer. Options have an id made from their text, and another order for each user, so "B" says nothing to somebody else.
 
-Questions are never the problem of the day and not in contests, and only those of the type `design` are in practice interviews. They don't count as solved problems in a profile.
+Questions are never the problem of the day and not in contests, and in practice interviews only those of the types `design`, `written` and `page`. They don't count as solved problems in a profile.
 
 ### Pages
 
@@ -206,7 +208,7 @@ With an access token, each problem also has the user's `progress`. It comes from
 
 `GET /api/v1/problems/:id/similar` returns up to five problems like it, see below.
 
-`POST /internal/problems/pick` chooses random problems for the interviews of the submission service. Solved ones are only taken if there are too few others. `GET /internal/problems/:id/public` is what the AI service gets for users: only what everyone can see. For setters, `GET /internal/problems/:id/source` has the newest version with a reference solution and the start of ten tests, and the AI service checks whose problem it is.
+`POST /internal/problems/pick` chooses random problems for the interviews of the submission service. Solved ones are only taken if there are too few others. `tags` narrows them, and where a company or the tags have too few, others fill up. `GET /internal/problems/:id/public` is what the AI service gets for users: only what everyone can see. For setters, `GET /internal/problems/:id/source` has the newest version with a reference solution and the start of ten tests, and the AI service checks whose problem it is.
 
 ## Similar problems
 
@@ -240,6 +242,8 @@ Below `/api/v1`. What a user keeps is only for them:
 | `GET /articles/:slug` | One article, with its quiz. `PUT .../read` with `{ isRead }` marks it |
 | `GET /roadmaps` | Roadmaps, in pages |
 | `GET /roadmaps/:slug` | One roadmap with its steps and how far the user is. `PUT .../steps/:id/known` with `{ isKnown }` skips a step |
+| `GET /loops?role=&company=` | Loops of interviews, in pages. `company=none` has those of no company, and `GET /loops/companies` names the companies |
+| `GET /loops/:slug` | One loop with its rounds, sources and study plans. `GET /internal/loops/:slug` is the same for the submission service |
 | `GET /projects?kind=&track=&level=` | Projects, in pages. `kind` is `guided`, `browser` or `sandbox` |
 | `GET /projects/:slug` | One project with its milestones and how far the user is. `PUT .../items/:id` with `{ isChecked }` checks an item, and `PUT .../links` with `{ repoUrl, demoUrl }` keeps the addresses |
 | `GET`, `PUT`, `DELETE /projects/:slug/workspace` | The user's files of a project that is built here. `PUT` takes `{ files, version }` |

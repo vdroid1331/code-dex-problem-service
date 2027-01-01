@@ -4,6 +4,7 @@ const { requireServiceToken } = require('codedex-shared/server');
 
 const { INTERNAL_API_KEY } = require('../config/server.config');
 const { adminProblemController, problemController } = require('../controllers');
+const loopController = require('../controllers/loop.controller');
 const practiceController = require('../controllers/practice.controller');
 const projectController = require('../controllers/project.controller');
 const questionController = require('../controllers/question.controller');
@@ -30,6 +31,9 @@ internalRouter.post('/questions/pick', express.json({ limit: '1mb' }), questionC
 internalRouter.get('/projects/:slug/run-info', projectController.getRunInfo);
 internalRouter.get('/projects/:slug/run', projectController.getRun);
 internalRouter.post('/projects/:slug/milestones/:id/passed', express.json(), projectController.savePassed);
+
+// What the rounds of an interview loop ask
+internalRouter.get('/loops/:slug', loopController.getRounds);
 
 // Who solved it gets coins
 internalRouter.get('/daily/:date', practiceController.getDailyOf);

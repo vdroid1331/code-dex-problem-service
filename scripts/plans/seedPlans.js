@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 
 const { Problem, ProblemList } = require('../../src/models');
+const { readLearnFiles } = require('../../src/utils/learnFiles');
+const { makeLoopPlans } = require('./loopPlans');
 
 /** A title, a line about it, and sections with one slug per line. The README of the service has an example. */
 function parsePlan(text) {
@@ -21,9 +23,12 @@ function parsePlan(text) {
 const readRecentPlans = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'recent.json'), 'utf8'))
     .map(({ sections, ...plan }) => ({ ...plan, items: Object.entries(sections).flatMap(([section, slugs]) => slugs.map(slug => ({ slug, section }))) }));
 
-/** In the order of their file names, which is also the order on the page. */
-const readPlans = () => [...fs.readdirSync(__dirname).filter(file => file.endsWith('.md')).sort()
-    .map(file => parsePlan(fs.readFileSync(path.join(__dirname, file), 'utf8'))), ...readRecentPlans()];
+/** In the order of their file names, which is also the order on the page. Those of interview loops are made from the others. */
+function readPlans() {
+    const plans = [...fs.readdirSync(__dirname).filter(file => file.endsWith('.md')).sort()
+        .map(file => parsePlan(fs.readFileSync(path.join(__dirname, file), 'utf8'))), ...readRecentPlans()];
+    return [...plans, ...makeLoopPlans(readLearnFiles().loops, plans)];
+}
 
 /**
  * Adds plans of well-known problems, and brings those up to date that nobody has changed in the panel.
