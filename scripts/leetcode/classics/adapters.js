@@ -404,6 +404,7 @@ GLUE.PYTHON += '\n\ndef _judge_list(text):\n    return [int(item) for item in te
 const FIXED = { int: 7, long: 7, double: 1.5, bool: true, char: 'c', string: 'ab', 'int[]': [1, 2], 'double[]': [1.5, 2.5], 'string[]': ['a', 'b'], 'int[][]': [[1, 2], [3]] };
 const nameOf = type => isList(type) ? `${nameOf(type[0])}[]` : type;
 const LITERALS = {
+    CPP: { 'int[]': '{1, 2}', 'double[]': '{1.5, 2.5}', 'string[]': '{"a", "b"}', 'int[][]': '{{1, 2}, {3}}' },
     C: { int: '7', long: '7', double: '1.5', bool: 'true', char: "'c'", string: '"ab"' },
     GO: { int: '7', long: '7', double: '1.5', bool: 'true', char: "'c'", string: '"ab"', 'int[]': '[]int{1, 2}', 'double[]': '[]float64{1.5, 2.5}', 'string[]': '[]string{"a", "b"}', 'int[][]': '[][]int{{1, 2}, {3}}' }
 };
@@ -435,7 +436,7 @@ function simpleClass(language, { className, init, calls }) {
     // The bodies of a stub come in order: what makes the object, and then the methods
     const bodies = [{ C: `return calloc(1, sizeof(${className}));`, GO: `return ${className}{}` }[language] ?? '', ...methods.map(answer), 'free(obj);'];
     const code = language === 'PYTHON' ? CLASS_STUBS[language](className, made, methods).replace(/\bpass\b/g, () => bodies.shift() || 'pass')
-        : CLASS_STUBS[language](className, made, methods).replace(/ {8}\/\/ Write your code here|(?<=\{\n) +(?=\n *\})/g, () => `        ${bodies.shift()}${['C', 'JAVA'].includes(language) ? ';' : ''}`)
+        : CLASS_STUBS[language](className, made, methods).replace(/ {8}\/\/ Write your code here|(?<=\{\n) +(?=\n *\})/g, () => `        ${bodies.shift()}${['C', 'CPP', 'JAVA'].includes(language) ? ';' : ''}`)
         .replace('// Write your code here', language === 'C' ? 'int unused;' : '');
     const samples = { int: ['3', 3], long: ['12345678901', 12345678901], char: ['q', 'q'], string: ['xyz', 'xyz'], 'int[]': ['[5,-6]', [5, -6]], 'string[]': ['[c,de]', ['c', 'de']] };
     return {

@@ -1,5 +1,5 @@
 const {
-    createListSchema, saveBookmarkSchema, saveListSchema, saveNoteSchema, setListCuratedSchema, setListHiddenSchema
+    createListSchema, saveBookmarkSchema, saveChecklistSchema, saveListSchema, saveNoteSchema, setListCuratedSchema, setListHiddenSchema
 } = require('codedex-shared/contracts');
 const { createAuditor, parseBody } = require('codedex-shared/server');
 
@@ -32,6 +32,7 @@ module.exports = {
     }),
     getMine: answer(async req => ({ data: await mine.get(req.user, req.params.id) })),
     saveNote: answer(req => mine.saveNote(req.user, req.params.id, parseBody(saveNoteSchema, req.body))),
+    saveChecklist: answer(req => mine.saveChecklist(req.user, req.params.id, parseBody(saveChecklistSchema, req.body))),
     saveBookmark: answer(req => mine.saveBookmark(req.user, req.params.id, parseBody(saveBookmarkSchema, req.body))),
 
     listLists: answer(async req => {

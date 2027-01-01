@@ -8,7 +8,7 @@ const { useLocalImages } = require("../utils/localImages");
 const parsePagination = require("../utils/pagination");
 const parseFilter = require("../utils/problemFilter");
 const { parseSort } = parseFilter;
-const { isReadable, isUsable, LISTED, NOT_ML, READABLE, takesCode } = require("../utils/problemState");
+const { GENERAL, isReadable, isUsable, LISTED, READABLE, takesCode } = require("../utils/problemState");
 const { personalize } = require("../generators");
 const { toShown } = require("../utils/question");
 
@@ -140,7 +140,7 @@ class ProblemService {
     async pick({ kind, count, difficulty, company, solved, exclude }) {
         const toIds = ids => ids.filter(id => OBJECT_ID.test(id)).map(id => new Types.ObjectId(id)); // aggregate doesn't do that
         const filter = {
-            'codeStubs.language': { $in: kind === 'sql' ? TABLE_LANGUAGES : METHOD_LANGUAGES }, ...NOT_ML,
+            'codeStubs.language': { $in: kind === 'sql' ? TABLE_LANGUAGES : METHOD_LANGUAGES }, ...GENERAL,
             ...(difficulty && { difficulty }), ...(company && { companies: company })
         };
         const [known, never] = [toIds(solved), toIds(exclude)];
@@ -189,6 +189,7 @@ class ProblemService {
         // These would help too much
         delete shown.number;
         delete shown.editorial;
+        delete shown.checklist;
         delete shown.tags;
         delete shown.hasCompanies;
         return { info: { title, slug, difficulty, authorId, isReserved: status === 'reserved' }, problem: shown };
@@ -227,10 +228,10 @@ function toJudgingData(problem) {
 /** Everything users may see. Hidden tests, solutions, the checker and the key of a question would give the answer away. */
 function toPublic(stored, userId) {
     const problem = personalize(stored.toObject(), userId);
-    const { _id, number, title, slug, difficulty, tags, companies = [], description, editorial, codeStubs, testCases, status, kind } = problem;
+    const { _id, number, title, slug, difficulty, tags, companies = [], description, editorial, checklist = [], codeStubs, testCases, status, kind } = problem;
     return {
         _id, number, title, slug, difficulty, tags, codeStubs,
-        ...(takesCode(problem) ? { editorial } : { kind, question: toShown(problem, userId) }),
+        ...(takesCode(problem) ? { editorial, ...(checklist.length > 0 && { checklist }) } : { kind, question: toShown(problem, userId) }),
         description: useLocalImages(description),
         testCases: testCases.filter(testCase => testCase.isSample),
         ...(companies.length > 0 && { hasCompanies: true }),

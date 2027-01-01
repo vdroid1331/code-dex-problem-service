@@ -125,8 +125,8 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
     await t.test('notes and bookmarks are only for the user', async () => {
         await Promise.all([mine.saveNote(ANN, 'one', { note: 'Use a map' }), mine.saveBookmark(ANN, 'one', { isBookmarked: true })]);
         await mine.saveNote(ANN, ids[1], { note: 'Sort it' });
-        assert.deepStrictEqual(await mine.get(ANN, ids[0]), { isBookmarked: true, note: 'Use a map' });
-        assert.deepStrictEqual(await mine.get(BOB, 'one'), { isBookmarked: false, note: '' });
+        assert.deepStrictEqual(await mine.get(ANN, ids[0]), { isBookmarked: true, note: 'Use a map', ticked: [] });
+        assert.deepStrictEqual(await mine.get(BOB, 'one'), { isBookmarked: false, note: '', ticked: [] });
         await assert.rejects(mine.saveNote(ANN, 'draft', { note: 'x' }), { statusCode: 404 });
 
         const { notes, pagination } = await mine.listNotes(ANN, { limit: '1' });
@@ -137,8 +137,19 @@ test('the daily problem, notes and lists', { skip: !url && 'set TEST_DB_URL' }, 
 
         await mine.saveNote(ANN, 'one', { note: '  ' });
         await mine.saveBookmark(ANN, 'one', { isBookmarked: false });
-        assert.deepStrictEqual(await mine.get(ANN, 'one'), { isBookmarked: false, note: '' });
+        assert.deepStrictEqual(await mine.get(ANN, 'one'), { isBookmarked: false, note: '', ticked: [] });
         assert.strictEqual((await mine.listNotes(ANN, {})).pagination.total, 1);
+    });
+
+    await t.test('a checklist can be ticked, and is no secret', async () => {
+        await Problem.updateOne({ _id: ids[0] }, { checklist: ['One class for each job', 'No global state'] });
+        assert.deepStrictEqual((await problemService.getProblem('one')).checklist, ['One class for each job', 'No global state']);
+        assert.ok(!('checklist' in await problemService.getProblem('two')));
+        await mine.saveChecklist(ANN, 'one', { ticked: [1, 0, 1] });
+        assert.deepStrictEqual([(await mine.get(ANN, 'one')).ticked, (await mine.get(BOB, 'one')).ticked], [[1, 0], []]);
+        for(const [id, ticked] of [['one', [2]], ['two', [0]]]) await assert.rejects(mine.saveChecklist(ANN, id, { ticked }), { statusCode: 400 });
+        await mine.saveChecklist(ANN, 'one', { ticked: [] });
+        assert.deepStrictEqual((await mine.get(ANN, 'one')).ticked, []);
     });
 
     await t.test('a list has pages, sections and progress, and a private one is invisible', async () => {

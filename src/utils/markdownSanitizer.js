@@ -2,7 +2,7 @@ const marked = require('marked');
 const sanitizeHtmlLibrary = require('sanitize-html');
 const TurndownService = require('turndown')
 
-const SPECIAL_BLOCKS = ['language-math', 'language-chart'];
+const SPECIAL_BLOCKS = ['language-math', 'language-chart', 'language-mermaid'];
 
 
 function sanitizeMarkdownContent(markdownContent) {
@@ -36,7 +36,7 @@ function sanitizeMarkdownContent(markdownContent) {
     return sanitizedMarkdown;
 }
 
-/** Formulas are written as ```math blocks, and charts as ```chart blocks. Turndown would indent them like other code, and forget what they are. */
+/** Formulas are written as ```math blocks, and charts as ```chart blocks, and diagrams as ```mermaid blocks. Turndown would indent them like other code, and forget what they are. */
 function addSpecialBlocks(turndownService) {
     turndownService.addRule('specialBlock', {
         filter: node => node.nodeName === 'PRE' && SPECIAL_BLOCKS.includes(node.firstChild?.className) && !node.textContent.includes('```'),

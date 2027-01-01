@@ -30,7 +30,7 @@ const START_QUESTIONS = {
     written: { type: 'written', checklist: [''] }
 };
 
-const EMPTY = { tags: [], companies: [], editorial: '', checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: [] };
+const EMPTY = { tags: [], companies: [], editorial: '', checklist: [], checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: [] };
 
 /** How many tests the AI service gets to see. */
 const SOURCE_TESTS = 10;
