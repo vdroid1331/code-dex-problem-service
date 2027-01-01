@@ -1,5 +1,5 @@
 const { fetchProgress } = require('../apis/submissionApi');
-const { DiscussionRepository, LearnProgressRepository, ProblemRepository, ProjectProgressRepository } = require('../repositories');
+const { DiscussionRepository, LearnProgressRepository, ProblemRepository, ProjectProgressRepository, WorkspaceRepository } = require('../repositories');
 const { ProblemService, ProjectService } = require('../services');
 const { readLearnFiles } = require('../utils/learnFiles');
 
@@ -13,7 +13,8 @@ function createProjectService() {
         problemService: new ProblemService(problemRepository, fetchProgress),
         learnProgressRepository: new LearnProgressRepository(),
         projectProgressRepository: new ProjectProgressRepository(),
-        discussionRepository: new DiscussionRepository()
+        discussionRepository: new DiscussionRepository(),
+        workspaceRepository: new WorkspaceRepository()
     });
 }
 

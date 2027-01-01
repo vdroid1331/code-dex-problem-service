@@ -87,6 +87,7 @@ class DiscussionService {
             kind, problemId, title, body, tags, isAnonymous, ...(kind === 'general' && { topic, job: toStoredJob(job), project: shown }), ...(kind === 'solution' && { language }),
             authorId: user.id, authorName: nameOf(user)
         });
+        if(shown) await this.projectService.showWorkspace(post);
         return this.getPost(user, String(post._id));
     }
 
@@ -100,16 +101,24 @@ class DiscussionService {
     }
 
     async savePost(user, id, { title, body, language, tags, job }) {
-        const { kind, topic } = await this.#readOwn(user, 'post', id);
+        const post = await this.#readOwn(user, 'post', id);
+        const { kind, topic } = post;
         if(!fitsTopic(topic, job)) throw new BadRequestError('This needs the company and role, and for compensation the pay');
         await this.discussionRepository.update('post', id, { title, body, tags, ...(job && { job: toStoredJob(job) }), ...(kind === 'solution' && language && { language }), editedAt: new Date() });
+        if(topic === 'project') await this.projectService.showWorkspace(post);
         return this.getPost(user, id);
+    }
+
+    /** The files that a post shows, for those who can read it. */
+    async getWorkspace(user, id) {
+        return this.projectService.getShownWorkspace(await this.read(user, 'post', id));
     }
 
     /** With all its comments. */
     async deletePost(user, id) {
-        await this.#readOwn(user, 'post', id);
+        const { topic } = await this.#readOwn(user, 'post', id);
         await this.discussionRepository.deletePost(id);
+        if(topic === 'project') await this.projectService.deleteShownWorkspace(id);
     }
 
     async listComments(user, postId, query) {

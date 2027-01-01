@@ -4,6 +4,8 @@ const path = require('path');
 
 const { ARTICLE_TOPICS, DIFFICULTIES, PROJECT_TRACKS } = require('codedex-shared/contracts');
 
+const { readBrowserProject } = require('./browserProject');
+
 const FOLDER = path.join(__dirname, '../../learn');
 const WORDS_PER_MINUTE = 180;
 
@@ -47,8 +49,8 @@ function parseStep(text) {
     return { ...step, text: words.join('\n').trim() };
 }
 
-/** Lines such as "track: Backend", an introduction, and a milestone below each "## id: Title". */
-function parseProject(slug, text) {
+/** Lines such as "track: Backend", an introduction, and a milestone below each "## id: Title". With `browser`, tests are the checklists. */
+function parseProject(slug, text, browser) {
     const [head, ...milestones] = text.trim().split(/^## /m);
     const [about, ...rest] = head.split('\n---\n');
     const [title, ...lines] = about.trim().split('\n');
@@ -59,7 +61,12 @@ function parseProject(slug, text) {
         else words.push(line);
     }
     const { track, level, skills = '' } = facts;
-    const project = { slug, title: title.replace(/^# /, ''), summary: words.join(' ').trim(), track, level, hours: Number(facts.hours), skills: toList(skills), content: rest.join('\n---\n').trim(), milestones: milestones.map(parseMilestone) };
+    const project = { kind: browser ? 'browser' : 'guided', slug, title: title.replace(/^# /, ''), summary: words.join(' ').trim(), track, level, hours: Number(facts.hours), skills: toList(skills), content: rest.join('\n---\n').trim(), milestones: milestones.map(milestone => parseMilestone(milestone, browser)) };
+    if(browser) {
+        project.workspace = { files: browser.files, setup: browser.setup, solution: browser.solution };
+        const unused = Object.keys(browser.tests).find(name => !project.milestones.some(({ id }) => id === name));
+        if(unused) throw new Error(`The project ${slug} has tests for "${unused}", which isn't a milestone`);
+    }
     if(!project.summary || !project.content || !PROJECT_TRACKS.includes(track) || !DIFFICULTIES.includes(level) || !(project.hours > 0) || project.milestones.length === 0) {
         throw new Error(`The project ${slug} needs a summary, a track, a level, hours, an introduction and milestones`);
     }
@@ -69,7 +76,7 @@ function parseProject(slug, text) {
 }
 
 /** Lines with "- [ ]" are its checklist, and those with "> hint:" its hints. */
-function parseMilestone(text) {
+function parseMilestone(text, browser) {
     const { id, title, read, solve, text: body } = parseStep(text);
     const hints = [], checklist = [], words = [];
     for(const line of body.split('\n')) {
@@ -77,8 +84,10 @@ function parseMilestone(text) {
         else if(line.startsWith('> hint: ')) hints.push(line.slice(8));
         else words.push(line);
     }
-    if(checklist.length === 0) throw new Error(`The milestone "${id}" has no checklist`);
-    return { id, title, read, solve, hints, checklist, text: words.join('\n').trim() };
+    const tests = browser?.tests[id];
+    if(tests) checklist.push(...tests.map(({ name }) => ({ id: toItemId(id, name), text: name })));
+    if(checklist.length === 0 || (browser && checklist.length !== tests?.length)) throw new Error(`The milestone "${id}" has no checklist`);
+    return { id, title, read, solve, hints, checklist, ...(tests && { tests }), text: words.join('\n').trim() };
 }
 
 /** From its text, so that an item keeps its mark when others are added or moved. */
@@ -98,7 +107,10 @@ const readFolder = (name, parse) => fs.readdirSync(path.join(FOLDER, name)).filt
 function readLearnFiles() {
     const articles = readFolder('articles', parseArticle).sort((a, b) => ARTICLE_TOPICS.indexOf(a.topic) - ARTICLE_TOPICS.indexOf(b.topic));
     const roadmaps = readFolder('roadmaps', parseRoadmap);
-    const projects = readFolder('projects', parseProject).sort((a, b) => PROJECT_TRACKS.indexOf(a.track) - PROJECT_TRACKS.indexOf(b.track));
+    // Those for the browser are folders
+    const folders = fs.readdirSync(path.join(FOLDER, 'projects'), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(({ name }) => path.join(FOLDER, 'projects', name)).sort();
+    const inBrowser = folders.map(folder => parseProject(path.basename(folder).replace(/^\d+-/, ''), fs.readFileSync(path.join(folder, 'project.md'), 'utf8'), readBrowserProject(folder)));
+    const projects = [...readFolder('projects', parseProject), ...inBrowser].sort((a, b) => PROJECT_TRACKS.indexOf(a.track) - PROJECT_TRACKS.indexOf(b.track));
     const slugs = new Set(articles.map(({ slug }) => slug));
     const built = new Set(projects.map(({ slug }) => slug));
     for(const { slug, milestones } of projects) {

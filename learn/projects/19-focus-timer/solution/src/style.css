@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+main {
+  max-width: 30rem;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+#time {
+  margin: 0;
+  font-size: 5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  min-height: 1.5em;
+  color: #b00020;
+}

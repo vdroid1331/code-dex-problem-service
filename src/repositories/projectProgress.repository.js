@@ -12,6 +12,10 @@ class ProjectProgressRepository {
         await this.#update({ userId, project }, isChecked ? { $addToSet: { checked: item } } : { $pull: { checked: item } });
     }
 
+    async addChecked(userId, project, items) {
+        await this.#update({ userId, project }, { $addToSet: { checked: { $each: items } } });
+    }
+
     async setLinks(userId, project, { repoUrl, demoUrl }) {
         await this.#update({ userId, project }, { $set: { repoUrl, demoUrl } });
     }
