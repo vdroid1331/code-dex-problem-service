@@ -85,6 +85,11 @@ class ProblemRepository {
         return Problem.find({ $and: [{ _id: { $in: ids } }, filter] }).select(SUMMARY).lean();
     }
 
+    /** Listed ones with these slugs, in no particular order. */
+    async getSummariesBySlug(slugs) {
+        return slugs.length === 0 ? [] : Problem.find({ $and: [{ slug: { $in: slugs } }, LISTED] }).select(SUMMARY).lean();
+    }
+
     /** For example { easy: 3, hard: 1 }. Of all problems with code, or of those with these ids. */
     async countByDifficulty(ids) {
         // Unlike find, aggregate doesn't turn text into ids

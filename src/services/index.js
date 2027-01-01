@@ -2,6 +2,7 @@ module.exports = {
     AdminProblemService: require('./adminProblem.service'),
     DailyProblemService: require('./dailyProblem.service'),
     DiscussionService: require('./discussion.service'),
+    LearnService: require('./learn.service'),
     ModerationService: require('./moderation.service'),
     MyProblemService: require('./myProblem.service'),
     ProblemListService: require('./problemList.service'),
