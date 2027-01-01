@@ -1,5 +1,5 @@
 const { COMMENT_SORTS, fitsTopic, LANGUAGES, POST_KINDS, POST_SORTS, POST_TOPICS, THREAD } = require('codedex-shared/contracts');
-const { BadRequestError, ForbiddenError, hasPermission, NotFoundError, TooManyRequestsError } = require('codedex-shared/server');
+const { BadRequestError, ConflictError, ForbiddenError, hasPermission, NotFoundError, TooManyRequestsError } = require('codedex-shared/server');
 
 const toExcerpt = require('../utils/excerpt');
 const parsePagination = require('../utils/pagination');
@@ -16,9 +16,10 @@ const NAMES = { post: 'Post', comment: 'Comment' };
 /** What users write to each other: posts, comments and votes. */
 class DiscussionService {
 
-    constructor({ discussionRepository, problemService, fetchProgress, notify }) {
+    constructor({ discussionRepository, problemService, projectService, fetchProgress, notify }) {
         this.discussionRepository = discussionRepository;
         this.problemService = problemService;
+        this.projectService = projectService;
         this.fetchProgress = fetchProgress;
         this.notify = notify;
     }
@@ -32,6 +33,7 @@ class DiscussionService {
         const tag = parseText('tag', query.tag).toLowerCase();
         const company = toKey(parseText('company', query.company));
         const problemId = parseText('problemId', query.problemId);
+        const project = parseText('project', query.project);
         const authorId = parseText('author', query.author);
         const search = parseText('search', query.search);
         if(problemId && !OBJECT_ID.test(problemId)) throw new BadRequestError('problemId has to be an id');
@@ -41,7 +43,7 @@ class DiscussionService {
         const filter = {
             kind: topic ? 'general' : kind ?? { $in: POST_KINDS },
             ...(topic && { topic: topic === 'general' ? { $in: [topic, null] } : topic }), // older ones have none
-            ...(problemId && { problemId }), ...(language && { language }), ...(tag && { tags: tag }), ...(company && { 'job.companyKey': company }),
+            ...(problemId && { problemId }), ...(project && { 'project.slug': project }), ...(language && { language }), ...(tag && { tags: tag }), ...(company && { 'job.companyKey': company }),
             ...(search && { $or: [{ title }, { 'job.company': title }] }),
             // Or everyone could look up who wrote an anonymous post. Users still find their own
             ...(authorId && { authorId, ...(!isOwn && { isAnonymous: { $ne: true } }) }),
@@ -72,19 +74,29 @@ class DiscussionService {
         return { ...(await this.#describePosts(user, [post]))[0], body: post.body };
     }
 
-    async createPost(user, { kind, problemId, topic = 'general', title, body, language, tags, job, isAnonymous }) {
+    async createPost(user, { kind, problemId, topic = 'general', title, body, language, tags, job, isAnonymous, project }) {
         if(problemId) {
             if(!(await this.problemService.getSummaries([problemId])).has(problemId)) throw new NotFoundError('Problem', problemId);
             if(kind === 'solution' && !(await this.fetchProgress(user.id)).solved.includes(problemId)) {
                 throw new ForbiddenError('Solve this problem first, then you can share your solution.');
             }
         }
+        const shown = project && await this.projectService.getFinished(user, project);
         await this.#checkSpeed(user, 'post');
-        const post = await this.discussionRepository.createPost({
-            kind, problemId, title, body, tags, isAnonymous, ...(kind === 'general' && { topic, job: toStoredJob(job) }), ...(kind === 'solution' && { language }),
+        const post = await this.#create({
+            kind, problemId, title, body, tags, isAnonymous, ...(kind === 'general' && { topic, job: toStoredJob(job), project: shown }), ...(kind === 'solution' && { language }),
             authorId: user.id, authorName: nameOf(user)
         });
         return this.getPost(user, String(post._id));
+    }
+
+    async #create(post) {
+        try {
+            return await this.discussionRepository.createPost(post);
+        } catch(error) {
+            if(error.code !== 11000) throw error;
+            throw new ConflictError('You show this project already. Edit your post instead');
+        }
     }
 
     async savePost(user, id, { title, body, language, tags, job }) {
@@ -203,7 +215,7 @@ class DiscussionService {
         return posts.map(post => ({
             ...toWritten(post, user, votes?.get(String(post._id))),
             kind: post.kind, title: post.title, language: post.language, tags: post.tags ?? [], excerpt: toExcerpt(post.start ?? post.body),
-            ...(post.kind === 'general' && { topic: post.topic ?? 'general', job: toJob(post.job) }),
+            ...(post.kind === 'general' && { topic: post.topic ?? 'general', job: toJob(post.job), project: post.project }),
             commentCount: post.commentCount,
             activeAt: post.activeAt.toISOString(),
             problem: problems.get(String(post.problemId))

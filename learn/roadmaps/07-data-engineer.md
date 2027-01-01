@@ -51,6 +51,7 @@ Pay only for what you read.
 after: many, streams
 read: tests-you-can-trust
 plan: Data Engineer / Data you can trust: 4
+build: pipeline-with-checks
 The worst mistake is the one that nobody notices.
 
 ## The interview

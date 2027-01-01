@@ -70,6 +70,7 @@ What can happen between two lines of code?
 after: dp
 plan: SDE 2 / Structures of your own: 2
 plan: SDE 2 / Build the tools you use: 2
+build: small-judge
 Fewer problems, but with a clean solution and tests.
 
 ## Lead

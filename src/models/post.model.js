@@ -23,6 +23,8 @@ const postSchema = new mongoose.Schema({
     language: { type: String, enum: LANGUAGES },
     tags: [String],
     job: jobSchema,
+    // Only in posts that show one
+    project: { type: new mongoose.Schema({ slug: String, title: String, repoUrl: String, demoUrl: String }, { _id: false }), default: undefined },
     isAnonymous: { type: Boolean, default: false },
     authorId: { type: String, required: true },
     authorName: { type: String, required: true },
@@ -40,6 +42,8 @@ postSchema.index({ isHidden: 1, score: -1 });
 postSchema.index({ topic: 1, activeAt: -1 });
 postSchema.index({ tags: 1, activeAt: -1 });
 postSchema.index({ 'job.companyKey': 1, activeAt: -1 });
+// Each user shows a project once
+postSchema.index({ 'project.slug': 1, authorId: 1 }, { unique: true, partialFilterExpression: { 'project.slug': { $exists: true } } });
 postSchema.index({ problemId: 1, activeAt: -1 });
 postSchema.index({ authorId: 1, createdAt: -1 });
 

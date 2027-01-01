@@ -71,6 +71,7 @@ What sets you apart from others with the same grades.
 after: print
 read: design-classes-in-an-interview
 plan: SDE Intern / Small designs: 1
+build: url-shortener
 One class that does its job well, with good names.
 
 ## Week 8: the interview

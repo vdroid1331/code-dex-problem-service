@@ -7,13 +7,14 @@ const { parseText } = require('../utils/problemFilter');
 /** Articles and roadmaps. They come from files, so they are always as new as the code. Only the progress of users is in the database. */
 class LearnService {
 
-    constructor({ articles, roadmaps, problemRepository, listRepository, progressRepository, problemService }) {
+    constructor({ articles, roadmaps, problemRepository, listRepository, progressRepository, problemService, projectService }) {
         this.articles = articles;
         this.roadmaps = roadmaps;
         this.problemRepository = problemRepository;
         this.listRepository = listRepository;
         this.progressRepository = progressRepository;
         this.problemService = problemService;
+        this.projectService = projectService;
     }
 
     async listArticles(user, query) {
@@ -77,9 +78,11 @@ class LearnService {
     /** With what each step has, and how far the user is. Loads all of it at once. */
     async #describe(user, roadmaps) {
         const steps = roadmaps.flatMap(({ stages }) => stages.flatMap(({ steps }) => steps));
-        const [progress, problems, lists] = await Promise.all([
+        const builds = [...new Set(steps.flatMap(({ build }) => build))];
+        const [progress, problems, projects, lists] = await Promise.all([
             this.#getProgress(user),
             this.problemRepository.getSummariesBySlug([...new Set(steps.flatMap(({ solve }) => solve))]),
+            this.projectService.getSummaries(user, builds),
             this.listRepository.getSeeded([...new Set(steps.flatMap(({ plans }) => plans.map(({ title }) => title)))])
         ]);
         const ids = [...new Set(lists.flatMap(({ items }) => items.map(({ problemId }) => String(problemId))))].map(_id => ({ _id }));
@@ -88,15 +91,16 @@ class LearnService {
         const isCounted = user !== undefined && [...problems, ...ids].every(({ progress }) => progress);
         const solved = new Set(ids.filter(isFinished).map(({ _id }) => _id));
 
-        const describe = (roadmap, { id, title, text, after, read, solve, plans }) => {
+        const describe = (roadmap, { id, title, text, after, read, solve, build, plans }) => {
             const articles = read.map(slug => toSummary(this.articles.find(article => article.slug === slug), progress));
             const chosen = inOrder(solve, problems);
+            const built = build.map(slug => projects.find(project => project.slug === slug));
             const parts = plans.flatMap(plan => toPlan(plan, lists, isCounted && solved));
-            const total = articles.length + chosen.length + sum(parts.map(({ goal }) => goal));
-            const done = articles.filter(({ isRead }) => isRead).length + chosen.filter(isFinished).length + sum(parts.map(({ goal, solved }) => Math.min(goal, solved)));
+            const total = articles.length + chosen.length + built.length + sum(parts.map(({ goal }) => goal));
+            const done = articles.filter(({ isRead }) => isRead).length + chosen.filter(isFinished).length + built.filter(({ done, milestones }) => done === milestones).length + sum(parts.map(({ goal, solved }) => Math.min(goal, solved)));
             const isKnown = progress?.known.has(`${roadmap.slug}/${id}`);
             return {
-                id, title, text, after, articles, problems: chosen, plans: parts, total,
+                id, title, text, after, articles, problems: chosen, projects: built, plans: parts, total,
                 ...(isCounted && { done, isDone: isKnown || done >= total }),
                 ...(isKnown && { isKnown })
             };

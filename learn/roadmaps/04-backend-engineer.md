@@ -53,6 +53,7 @@ Measure first. The slow part is rarely where you think it is.
 after: logins
 read: find-the-bug, tests-you-can-trust
 plan: Backend Engineer / Run it: 6
+build: chat
 Logs, health, releases, and the way back.
 
 ## All together

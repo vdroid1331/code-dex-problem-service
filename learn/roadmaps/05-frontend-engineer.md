@@ -53,6 +53,7 @@ Measure on a cheap phone with a slow connection.
 after: react
 read: tests-you-can-trust
 plan: Frontend Engineer / Tests and old code: 3
+build: kanban-board
 Look for a button by its name, as a user does.
 
 ## The interview

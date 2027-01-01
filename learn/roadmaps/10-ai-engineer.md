@@ -42,6 +42,7 @@ What a user may not see must never get to the model.
 after: agents, safety
 read: caching, queues-and-failure
 plan: AI Engineer / Cheap, fast and always there: 7
+build: ask-your-documents
 The small model first, caches, limits, and a second provider.
 
 ## The interview

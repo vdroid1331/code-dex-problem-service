@@ -66,6 +66,7 @@ after: write, tags
 read: answers-from-your-own-documents
 plan: NLP From the Beginning / Use it: 2
 plan: NLP From the Beginning / Measure it: 5
+build: spam-filter
 BLEU, ROUGE and friends, and why you shouldn't trust them alone.
 
 ## Ready

@@ -55,6 +55,7 @@ Ask at the moment when people see why. And try your app with the largest letters
 after: fast
 read: tests-you-can-trust
 plan: Mobile Engineer / Out into the stores: 3
+build: offline-notes
 Once it's out, you can't take it back.
 
 ## The interview
