@@ -1,6 +1,6 @@
 # Where questions come from
 
-These files have questions from other projects. All of them have the MIT license, which is below. All other files here are our own work.
+These files have questions from other projects. All of them have the MIT license, which is below, except the last one. All other files here are our own work.
 
 | File | From | What we took |
 |---|---|---|
@@ -9,10 +9,11 @@ These files have questions from other projects. All of them have the MIT license
 | `14801-words-and-sayings.json` | [CSE Aptitude Test Practice Hub](https://github.com/rohanmistry231/CSE-Aptitude-Test-Practice-Hub) | Only the words and sayings that we checked by hand. Its other parts have too many mistakes. |
 | `15201-cs-interview.json` | [CS Fundamentals Interview Questions](https://github.com/Ralpberry-Labs/cs-fundamentals-interview-questions) | All 74 questions and answers. The titles and checklists are ours. |
 | `15301-javascript.json` | [JavaScript Questions](https://github.com/lydiahallie/javascript-questions) | 145 of 155 questions. We ran the code of each, and left out those that need a browser, an image, or gave something else. |
+| `18401-ai-and-ml.json` | [AI and ML Questions](https://github.com/CristobalSantana/ai-ml-questions) by Cristobal Santana | 101 of 103 questions in English, without the two about current tools. We added titles, and put the reasons for each option into the explanation. **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)**, which also holds for this file |
 
 ## Topics only
 
-These collections showed us what backend engineers, frontend engineers, data engineers, analysts and AI engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md` and `18201-frontend-engineering.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
+These collections showed us what backend engineers, frontend engineers, data engineers, analysts, AI engineers and ML engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md`, `18201-frontend-engineering.md` and `18301-ml-engineering.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
 
 | From | License |
 |---|---|
@@ -23,6 +24,9 @@ These collections showed us what backend engineers, frontend engineers, data eng
 | [AI Engineering Interview Questions](https://github.com/amitshekhariitbhu/ai-engineering-interview-questions) | Apache 2.0 |
 | [AI Engineer Interview Questions](https://github.com/ombharatiya/AI-Engineer-Interview-Questions) | MIT |
 | [Ultimate AI Engineering Guide](https://github.com/mchittineni/ultimate-ai-engineering-guide) | MIT |
+| [MLOps Interview Questions](https://github.com/SepidehHosseinian/MLOPs-Interview-Questions) | CC0 |
+| [ML Engineer from Scratch](https://github.com/ggbifulco/ml-engineer-from-scratch) | MIT and CC BY 4.0 |
+| [MLOps Infrastructure](https://huggingface.co/datasets/AYI-NEDJIMI/mlops-infrastructure-en) | MIT |
 | [Backend Interview Questions](https://github.com/starandtina/backend-interview-questions) | MIT |
 | [Backend SWE Interview Questions](https://github.com/tamhoang1412/backend-swe-interview-questions) | None, so only its topics |
 | [Front-end Developer Interview Questions](https://github.com/h5bp/Front-end-Developer-Interview-Questions) | MIT |

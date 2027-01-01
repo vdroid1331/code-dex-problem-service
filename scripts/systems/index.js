@@ -28,7 +28,7 @@ function calculate(text) {
 const toLinks = more => `*Another solution to read: ${more.split(', ').map(name => `[${name}](https://github.com/linnykoleh/awesome-system-design/blob/master/solutions/${name}.md)`).join(', ')}.*`;
 
 function parse(text) {
-    const [, title, difficulty, tags, from, more, rest] = text.match(/^# (.+)\n(easy|medium|hard) \| (.+)\n(?:from: (.+)\n)?(?:more: (.+)\n)?\n([\s\S]+)$/) ?? [];
+    const [, title, difficulty, tags, from, more, read, rest] = text.match(/^# (.+)\n(easy|medium|hard) \| (.+)\n(?:from: (.+)\n)?(?:more: (.+)\n)?(?:read: (.+)\n)?\n([\s\S]+)$/) ?? [];
     const [description, ...parts] = (rest ?? '').split(/^## (?=(?:Estimates|Checklist|Answer)$)/m);
     if(!title || parts.map(part => part.split('\n', 1)[0]).join() !== 'Estimates,Checklist,Answer') throw new Error(`"${text.slice(0, 50)}" has parts that are missing or in the wrong order`);
     const [estimates, checklist, answer] = parts.map(part => part.slice(part.indexOf('\n')).trim());
@@ -46,7 +46,7 @@ function parse(text) {
             }),
             checklist: checklist.split('\n').map(line => line.replace(/^- /, ''))
         },
-        editorial: [answer, ...(from ? [toCredit(from)] : []), ...(more ? [toLinks(more)] : [])].join('\n\n')
+        editorial: [answer, ...(from ? [toCredit(from)] : []), ...(more ? [toLinks(more)] : []), ...(read ? [`*How companies do it: ${read}.*`] : [])].join('\n\n')
     };
 }
 
