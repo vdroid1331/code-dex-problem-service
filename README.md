@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 943 [questions](#questions) in `scripts/questions`, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), 64 about the design of classes in [`scripts/design`](scripts/design/README.md), and 33 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 943 [questions](#questions) in `scripts/questions`, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), 64 about the design of classes in [`scripts/design`](scripts/design/README.md), 30 about the design of systems in [`scripts/systems`](scripts/systems/README.md), and 34 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. A token is only valid for 15 minutes, and checking all takes longer, so check them in parts: `npm run seed:check -- 1/5`, and so on. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -62,10 +62,11 @@ A problem has a `kind`: `code`, `choice` or `written`. The last two have a `ques
 | `options` | `choice` | `options` with `text` and `isRight`. With `hasSeveral`, all of the right ones together are the answer. Without `isShuffled`, they stay in order |
 | `number` | `choice` | `answer`, the `tolerance` it may be off by, and a `unit` to show |
 | `written` | `written` | A `checklist`. Nobody judges the text: the user compares it with the model answer |
+| `design` | `written` | The design of a system, in seven steps. Up to 6 `estimates`, each with a text, its `answer`, `tolerance` and `unit`, and a `checklist`. Only the estimates are checked |
 
 `editorial` is the explanation or the model answer. `GET /problems/:id` never has what is right, nor the editorial: the submission service gets them from `/internal/questions/check` after an answer. Options have an id made from their text, and another order for each user, so "B" says nothing to somebody else.
 
-Questions are never the problem of the day and not in contests or practice interviews, and don't count as solved problems in a profile.
+Questions are never the problem of the day and not in contests, and only those of the type `design` are in practice interviews. They don't count as solved problems in a profile.
 
 ### Other numbers for everyone
 

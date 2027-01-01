@@ -36,7 +36,7 @@ class ProblemRepository {
     /** Listed problems that match, picked at random. */
     async pick(filter, count) {
         return Problem.aggregate([
-            { $match: { $and: [LISTED, { 'testCases.0': { $exists: true } }, filter] } }, { $sample: { size: count } },
+            { $match: { $and: [LISTED, filter] } }, { $sample: { size: count } },
             { $project: { title: 1, slug: 1, difficulty: 1 } }
         ]);
     }
