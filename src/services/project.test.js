@@ -4,8 +4,8 @@ const assert = require('node:assert');
 
 const mongoose = require('mongoose');
 
-const { Post, Problem, ProjectProgress } = require('../models');
-const { DiscussionRepository, LearnProgressRepository, ProblemRepository, ProjectProgressRepository } = require('../repositories');
+const { Post, Problem, ProjectProgress, ShownWorkspace, Workspace } = require('../models');
+const { DiscussionRepository, LearnProgressRepository, ProblemRepository, ProjectProgressRepository, WorkspaceRepository } = require('../repositories');
 const { parseArticle, parseProject } = require('../utils/learnFiles');
 const DiscussionService = require('./discussion.service');
 const ProblemService = require('./problem.service');
@@ -34,7 +34,11 @@ Do it
 - [ ] It has a test
 ## last: End
 - [ ] It is ready`),
-    parseProject('board', '# A Board\ntrack: Frontend\nlevel: hard\nhours: 9\nskills: CSS\nMove cards\n---\nWhy\n## only: All\n- [ ] Done')
+    parseProject('board', '# A Board\ntrack: Frontend\nlevel: hard\nhours: 9\nskills: CSS\nMove cards\n---\nWhy\n## only: All\n- [ ] Done'),
+    parseProject('timer', '# A Timer\ntrack: Frontend\nlevel: medium\nhours: 9\nskills: JS\nCount\n---\nWhy\n## page: See it\n## clock: Run it', {
+        files: { 'index.html': 'start' }, setup: 's', solution: { 'index.html': 'secret' },
+        tests: { page: [{ name: 'It shows', code: 'a' }, { name: 'It fits', code: 'b', width: 400 }], clock: [{ name: 'It runs', code: 'c' }] }
+    })
 ];
 
 test('projects', { skip: !url && 'set TEST_DB_URL' }, async t => {
@@ -42,7 +46,7 @@ test('projects', { skip: !url && 'set TEST_DB_URL' }, async t => {
     const fetchProgress = async () => ({ solved: [], attempted: [] });
     const problemService = new ProblemService(problemRepository, fetchProgress);
     const discussionRepository = new DiscussionRepository();
-    const service = new ProjectService({ articles, projects, problemRepository, problemService, learnProgressRepository: new LearnProgressRepository(), projectProgressRepository: new ProjectProgressRepository(), discussionRepository });
+    const service = new ProjectService({ articles, projects, problemRepository, problemService, learnProgressRepository: new LearnProgressRepository(), projectProgressRepository: new ProjectProgressRepository(), discussionRepository, workspaceRepository: new WorkspaceRepository() });
     const discussions = new DiscussionService({ discussionRepository, problemService, projectService: service, fetchProgress, notify: () => {} });
     const itemsOf = async user => (await service.get(user, 'shop')).milestones.flatMap(({ checklist }) => checklist);
     const finish = async user => {
@@ -54,7 +58,7 @@ test('projects', { skip: !url && 'set TEST_DB_URL' }, async t => {
     t.before(() => mongoose.connect(url, { dbName: 'codedex_project_test' }));
     t.beforeEach(async () => {
         await mongoose.connection.dropDatabase();
-        await Promise.all([Post, Problem, ProjectProgress].map(model => model.init().then(() => model.syncIndexes())));
+        await Promise.all([Post, Problem, ProjectProgress, Workspace].map(model => model.init().then(() => model.syncIndexes())));
         await Problem.create({ title: 'One', slug: 'one', description: 'd', difficulty: 'easy', status: 'published', testCases: [], codeStubs: [] });
     });
     t.after(async () => {
@@ -77,6 +81,58 @@ test('projects', { skip: !url && 'set TEST_DB_URL' }, async t => {
         assert.deepStrictEqual([first.articles.map(({ slug }) => slug), first.problems.map(({ slug }) => slug)], [['loops'], ['one']]); // one of them isn't here
     });
 
+    await t.test('in the browser, tests are the goals, and the solution stays here', async () => {
+        const project = await service.get(undefined, 'timer');
+        assert.deepStrictEqual([project.kind, project.workspace], ['browser', { files: { 'index.html': 'start' }, setup: 's' }]);
+        assert.ok(!JSON.stringify(project).includes('secret'));
+        assert.deepStrictEqual(project.milestones[0].checklist.map(({ text }) => text), project.milestones[0].tests.map(({ name }) => name));
+        assert.deepStrictEqual((await service.list(undefined, { kind: 'browser' })).projects.map(({ slug }) => slug), ['timer']);
+
+        const [page, clock] = project.milestones;
+        await assert.rejects(service.saveItem(ANN, 'timer', page.checklist[0].id, { isChecked: true }), { statusCode: 400 });
+        const passed = page.checklist.map(({ id }) => id);
+        await service.saveResults(ANN, 'timer', 'page', { passed: [passed[0], clock.checklist[0].id, 'nothing'] }); // only its own count
+        assert.strictEqual((await service.get(ANN, 'timer')).done, 0);
+        await service.saveResults(ANN, 'timer', 'page', { passed: [passed[1]] });
+        const mine = await service.get(ANN, 'timer');
+        assert.deepStrictEqual([mine.done, mine.milestones[1].checklist[0].isChecked], [1, false]);
+        await assert.rejects(service.saveResults(ANN, 'timer', 'nothing', { passed }), { statusCode: 404 });
+        await assert.rejects(service.saveResults(ANN, 'shop', 'first', { passed }), { statusCode: 400 });
+    });
+
+    await t.test('of two tabs, only the one with the last files can save', async () => {
+        const save = (version, text, user = ANN) => service.saveWorkspace(user, 'timer', { files: { 'index.html': text, 'src/a.b.js': '' }, version });
+        assert.deepStrictEqual(await service.getWorkspace(ANN, 'timer'), { version: 0 });
+        const first = await Promise.allSettled([save(0, 'one'), save(0, 'one')]);
+        assert.deepStrictEqual(first.map(({ status }) => status).sort(), ['fulfilled', 'rejected']);
+        assert.deepStrictEqual(await save(1, 'two'), { version: 2 });
+        await assert.rejects(save(1, 'old'), { statusCode: 409 });
+        const { files, version } = await service.getWorkspace(ANN, 'timer');
+        assert.deepStrictEqual([files, version], [{ 'index.html': 'two', 'src/a.b.js': '' }, 2]);
+        assert.deepStrictEqual(await service.getWorkspace(BOB, 'timer'), { version: 0 });
+        await service.deleteWorkspace(ANN, 'timer');
+        await assert.rejects(save(2, 'from a tab that is still open'), { statusCode: 409 });
+        await assert.rejects(service.saveWorkspace(ANN, 'shop', { files: {}, version: 0 }), { statusCode: 400 });
+    });
+
+    await t.test('a post has the files as they were', async () => {
+        const post = { kind: 'general', topic: 'project', title: 'My timer', body: 'Look', project: 'timer' };
+        for(const { id, checklist } of (await service.get(ANN, 'timer')).milestones) await service.saveResults(ANN, 'timer', id, { passed: checklist.map(({ id }) => id) });
+        await assert.rejects(discussions.createPost(ANN, post), { statusCode: 400 }); // no files
+        const { version } = await service.saveWorkspace(ANN, 'timer', { files: { 'index.html': 'one' }, version: 0 });
+        const { id, project } = await discussions.createPost(ANN, post);
+        assert.strictEqual(project.kind, 'browser');
+        await service.saveWorkspace(ANN, 'timer', { files: { 'index.html': 'two' }, version });
+        const shown = async user => (await discussions.getWorkspace(user, id)).files['index.html'];
+        assert.strictEqual(await shown(BOB), 'one');
+        await discussions.savePost(ANN, id, { title: 'My timer', body: 'Better', tags: [] });
+        assert.strictEqual(await shown(undefined), 'two');
+        await Post.updateOne({ _id: id }, { isHidden: true });
+        await assert.rejects(shown(BOB), { statusCode: 404 });
+        await discussions.deletePost(ANN, id);
+        assert.strictEqual(await ShownWorkspace.countDocuments(), 0);
+    });
+
     await t.test('a milestone is done with all its items, and only for this user', async () => {
         const [a, b] = await itemsOf(ANN);
         const done = async user => (await service.list(user, {})).projects[0].done;
@@ -96,7 +152,7 @@ test('projects', { skip: !url && 'set TEST_DB_URL' }, async t => {
         await assert.rejects(show(ANN), { statusCode: 400 }, 'without an address');
         await service.saveLinks(ANN, 'shop', LINKS);
         const post = await show(ANN);
-        assert.deepStrictEqual(post.project, { slug: 'shop', title: 'A Shop', ...LINKS });
+        assert.deepStrictEqual(post.project, { slug: 'shop', title: 'A Shop', kind: 'guided', ...LINKS });
         assert.strictEqual((await service.get(ANN, 'shop')).postId, post.id);
         await assert.rejects(show(ANN), { statusCode: 409 });
         await finish(BOB);

@@ -1,12 +1,12 @@
-const { DIFFICULTIES, PROJECT_TRACKS } = require('codedex-shared/contracts');
-const { BadRequestError, ForbiddenError, NotFoundError } = require('codedex-shared/server');
+const { DIFFICULTIES, PROJECT_KINDS, PROJECT_TRACKS } = require('codedex-shared/contracts');
+const { BadRequestError, ConflictError, ForbiddenError, NotFoundError } = require('codedex-shared/server');
 
 const parsePagination = require('../utils/pagination');
 
-/** Guided projects. Like articles, they come from files. Users build them on their own computer, and CodeDex never runs or loads any of it. */
+/** Projects. Like articles, they come from files. Users build them on their own computer or in their browser, so nothing of theirs ever runs on a server. */
 class ProjectService {
 
-    constructor({ articles, projects, problemRepository, problemService, learnProgressRepository, projectProgressRepository, discussionRepository }) {
+    constructor({ articles, projects, problemRepository, problemService, learnProgressRepository, projectProgressRepository, discussionRepository, workspaceRepository }) {
         this.articles = articles;
         this.projects = projects;
         this.problemRepository = problemRepository;
@@ -14,14 +14,16 @@ class ProjectService {
         this.learnProgressRepository = learnProgressRepository;
         this.projectProgressRepository = projectProgressRepository;
         this.discussionRepository = discussionRepository;
+        this.workspaceRepository = workspaceRepository;
     }
 
     async list(user, query) {
         const { page, limit } = parsePagination(query);
-        const { track, level } = query;
+        const { kind, track, level } = query;
+        if(kind !== undefined && !PROJECT_KINDS.includes(kind)) throw new BadRequestError(`kind has to be one of ${PROJECT_KINDS.join(', ')}`);
         if(track !== undefined && !PROJECT_TRACKS.includes(track)) throw new BadRequestError(`track has to be one of ${PROJECT_TRACKS.join(', ')}`);
         if(level !== undefined && !DIFFICULTIES.includes(level)) throw new BadRequestError(`level has to be one of ${DIFFICULTIES.join(', ')}`);
-        const found = this.projects.filter(project => (!track || project.track === track) && (!level || project.level === level));
+        const found = this.projects.filter(project => (!kind || project.kind === kind) && (!track || project.track === track) && (!level || project.level === level));
         const projects = await this.getSummaries(user, found.slice((page - 1) * limit, page * limit).map(({ slug }) => slug));
         return { projects, pagination: { page, limit, total: found.length, totalPages: Math.ceil(found.length / limit) } };
     }
@@ -46,8 +48,8 @@ class ProjectService {
         return {
             ...toSummary(project, user && checked),
             content: project.content,
-            milestones: project.milestones.map(({ id, title, text, hints, checklist, read, solve }) => ({
-                id, title, text, hints,
+            milestones: project.milestones.map(({ id, title, text, hints, checklist, tests, read, solve }) => ({
+                id, title, text, hints, ...(tests && { tests }),
                 checklist: checklist.map(item => ({ ...item, ...(user && { isChecked: checked.has(item.id) }) })),
                 articles: read.map(name => {
                     const { slug, title, summary, topic, minutes } = this.articles.find(article => article.slug === name);
@@ -55,21 +57,67 @@ class ProjectService {
                 }),
                 problems: solve.flatMap(name => problems.find(problem => problem.slug === name) ?? [])
             })),
+            ...(project.workspace && { workspace: { files: project.workspace.files, setup: project.workspace.setup } }),
             ...(user && { links }),
             ...(post && { postId: String(post._id) })
         };
     }
 
     async saveItem(user, slug, id, { isChecked }) {
-        if(!this.#find(slug).milestones.some(({ checklist }) => checklist.some(item => item.id === id))) throw new NotFoundError('Item', id);
+        const project = this.#find(slug);
+        if(project.workspace) throw new BadRequestError('The tests decide what is done here');
+        if(!project.milestones.some(({ checklist }) => checklist.some(item => item.id === id))) throw new NotFoundError('Item', id);
         await this.projectProgressRepository.setChecked(user.id, slug, id, isChecked);
+    }
+
+    /** What the tests in the browser of the user have found. What has passed once stays done. The server can't check it, so it brings no coins. */
+    async saveResults(user, slug, id, { passed }) {
+        const milestone = this.#findInBrowser(slug).milestones.find(milestone => milestone.id === id);
+        if(!milestone) throw new NotFoundError('Milestone', id);
+        const known = milestone.checklist.map(item => item.id).filter(item => passed.includes(item));
+        if(known.length > 0) await this.projectProgressRepository.addChecked(user.id, slug, known);
+    }
+
+    async getWorkspace(user, slug) {
+        this.#findInBrowser(slug);
+        return await this.workspaceRepository.get(user.id, slug) ?? { version: 0 };
+    }
+
+    async saveWorkspace(user, slug, { files, version }) {
+        this.#findInBrowser(slug);
+        const saved = await this.workspaceRepository.save(user.id, slug, files, version);
+        if(saved === null) throw new ConflictError('There are newer files, from another tab or device');
+        return { version: saved };
+    }
+
+    /** Back to the start. What was done stays done. */
+    async deleteWorkspace(user, slug) {
+        this.#findInBrowser(slug);
+        await this.workspaceRepository.delete(user.id, slug);
+    }
+
+    /** Copies the files for the readers of a post, so that they only change when the post does. */
+    async showWorkspace(post) {
+        if(post.project?.kind !== 'browser') return;
+        const workspace = await this.workspaceRepository.get(post.authorId, post.project.slug);
+        if(workspace) await this.workspaceRepository.show(post._id, workspace.files);
+    }
+
+    async getShownWorkspace({ _id, project, authorName }) {
+        const files = project?.kind === 'browser' && await this.workspaceRepository.getShown(_id);
+        if(!files) throw new NotFoundError('Workspace', _id);
+        return { title: project.title, authorName, files };
+    }
+
+    async deleteShownWorkspace(postId) {
+        await this.workspaceRepository.deleteShown(postId);
     }
 
     /** Also in the post that shows it, if there is one. */
     async saveLinks(user, slug, links) {
         this.#find(slug);
         const post = await this.discussionRepository.findShown(user.id, slug);
-        if(post && !links.repoUrl) throw new BadRequestError('Your post leads to the code. Delete the post first');
+        if(post && !links.repoUrl && !this.#find(slug).workspace) throw new BadRequestError('Your post leads to the code. Delete the post first');
         await this.projectProgressRepository.setLinks(user.id, slug, links);
         if(post) await this.discussionRepository.update('post', post._id, { 'project.repoUrl': links.repoUrl, 'project.demoUrl': links.demoUrl });
     }
@@ -77,10 +125,18 @@ class ProjectService {
     /** What a post about it says. Only for those who are done. */
     async getFinished(user, slug) {
         const project = this.#find(slug);
-        const { checked = new Set(), links } = (await this.projectProgressRepository.get(user.id, [slug])).get(slug) ?? {};
+        const { checked = new Set(), links = { repoUrl: '', demoUrl: '' } } = (await this.projectProgressRepository.get(user.id, [slug])).get(slug) ?? {};
         if(countDone(project, checked) < project.milestones.length) throw new ForbiddenError('Finish all milestones first, then you can show your project.');
-        if(!links.repoUrl) throw new BadRequestError('Add the address of your code first');
-        return { slug, title: project.title, ...links };
+        if(project.workspace) {
+            if(!await this.workspaceRepository.get(user.id, slug)) throw new BadRequestError('There are no files to show');
+        } else if(!links.repoUrl) throw new BadRequestError('Add the address of your code first');
+        return { slug, title: project.title, kind: project.kind, ...links };
+    }
+
+    #findInBrowser(slug) {
+        const project = this.#find(slug);
+        if(!project.workspace) throw new BadRequestError('This project is built on your own computer');
+        return project;
     }
 
     #find(slug) {
@@ -93,8 +149,8 @@ class ProjectService {
 const countDone = ({ milestones }, checked) => milestones.filter(({ checklist }) => checklist.every(({ id }) => checked.has(id))).length;
 /** With progress only if `checked` is given. */
 function toSummary(project, checked) {
-    const { slug, title, summary, track, level, hours, skills, milestones } = project;
-    return { slug, title, summary, track, level, hours, skills, milestones: milestones.length, ...(checked && { done: countDone(project, checked) }) };
+    const { kind, slug, title, summary, track, level, hours, skills, milestones } = project;
+    return { kind, slug, title, summary, track, level, hours, skills, milestones: milestones.length, ...(checked && { done: countDone(project, checked) }) };
 }
 
 module.exports = ProjectService;

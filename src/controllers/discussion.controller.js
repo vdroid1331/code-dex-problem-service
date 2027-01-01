@@ -32,6 +32,7 @@ module.exports = {
         return { data, pagination };
     }),
     getThread: answer(async req => ({ data: await discussions.getThread(req.user, req.params.id) })),
+    getWorkspace: answer(async req => ({ data: await discussions.getWorkspace(req.user, req.params.id) })),
     getPost: answer(async req => ({ data: await discussions.getPost(req.user, req.params.id) })),
     createPost: answer(async req => ({ data: await discussions.createPost(req.user, parseBody(createPostSchema, req.body)) }), 201),
     savePost: answer(async req => ({ data: await discussions.savePost(req.user, req.params.id, parseBody(savePostSchema, req.body)) })),

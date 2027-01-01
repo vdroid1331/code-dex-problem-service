@@ -12,5 +12,6 @@ module.exports = {
     ReportCase: require('./reportCase.model'),
     TestSet: require('./testSet.model'),
     Vote: require('./vote.model'),
-    Warning: require('./warning.model')
+    Warning: require('./warning.model'),
+    ...require('./workspace.model')
 };

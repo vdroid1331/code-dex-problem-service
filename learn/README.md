@@ -54,4 +54,16 @@ A step is done when all articles are read, all problems under `solve` are solved
 
 The track is one of `PROJECT_TRACKS` in `codedex-shared`, and each has at least two projects. A milestone is done when its whole checklist is, which only the user can tell. An item is saved under a hash of its text, so it may move, but a changed text has to be checked again.
 
+## A project in the browser: `projects/NN-name/`
+
+| File | What it has |
+|---|---|
+| `project.md` | The same as above, without checklists |
+| `start/` | The files one begins with. `index.html` is where the page starts |
+| `tests/id.js` | The tests of the milestone with this id. Each begins with `// test: What has to be so`, which is also the goal that users see. `(360 px)` at the end of that line sets the width of the window |
+| `tests/setup.js` | Runs before the code of the user in all tests, for example to stop the clock. It can be left out |
+| `solution/` | Files that are different in the end. They never leave the service |
+
+Tests have the helpers from [scripts/frontend](../scripts/frontend/README.md), and `load("src/money.js")`, which gives what a file exports. `npm run check:pages` in the frontend runs all of them: the solution has to pass everything, and the files from the start have to fail in each milestone.
+
 All texts are our own. Please don't copy from other roadmaps: most don't allow it.

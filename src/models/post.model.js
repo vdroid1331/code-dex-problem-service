@@ -24,7 +24,7 @@ const postSchema = new mongoose.Schema({
     tags: [String],
     job: jobSchema,
     // Only in posts that show one
-    project: { type: new mongoose.Schema({ slug: String, title: String, repoUrl: String, demoUrl: String }, { _id: false }), default: undefined },
+    project: { type: new mongoose.Schema({ slug: String, title: String, kind: String, repoUrl: String, demoUrl: String }, { _id: false }), default: undefined },
     isAnonymous: { type: Boolean, default: false },
     authorId: { type: String, required: true },
     authorName: { type: String, required: true },

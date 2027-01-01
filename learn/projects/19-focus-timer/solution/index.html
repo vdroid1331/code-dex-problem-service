@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Focus Timer</title>
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Focus Timer</h1>
+      <p role="status" id="phase"></p>
+      <p role="timer" id="time"></p>
+      <p>
+        <button id="toggle"></button>
+        <button id="reset">Reset</button>
+      </p>
+      <form id="settings">
+        <label>Focus minutes <input name="focus" type="number" min="1" max="120" aria-describedby="focus-error" /></label>
+        <p id="focus-error" class="error"></p>
+        <label>Break minutes <input name="rest" type="number" min="1" max="120" aria-describedby="rest-error" /></label>
+        <p id="rest-error" class="error"></p>
+      </form>
+    </main>
+  </body>
+</html>

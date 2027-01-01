@@ -27,6 +27,8 @@ app.use(cors())
 app.use('/api/v1/admin/problems', adminProblemRouter);
 app.use('/internal', internalRouter);
 
+// A whole project is larger than anything else. After this, the parser below leaves the body alone
+app.use('/api/v1/projects/:slug/workspace', bodyParser.json({ limit: '6mb' }));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.text());

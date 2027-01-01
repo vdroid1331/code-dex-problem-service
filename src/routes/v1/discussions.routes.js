@@ -14,6 +14,7 @@ router.post('/posts', loggedIn, controller.createPost);
 router.get('/posts/companies', controller.listCompanies);
 router.get('/posts/threads/:id', allowGuests, controller.getThread);
 router.get('/posts/:id', allowGuests, controller.getPost);
+router.get('/posts/:id/workspace', allowGuests, controller.getWorkspace);
 router.put('/posts/:id', loggedIn, controller.savePost);
 router.delete('/posts/:id', loggedIn, controller.deletePost);
 router.get('/posts/:id/comments', allowGuests, controller.listComments);

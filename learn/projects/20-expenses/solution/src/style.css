@@ -1,0 +1,39 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.error {
+  margin: 0;
+  color: #b00020;
+}
+
+.expenses,
+.chart {
+  padding: 0;
+  list-style: none;
+}
+
+.expenses li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.what {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  height: 0.75rem;
+  border-radius: 4px;
+  background: #3b6fd6;
+}

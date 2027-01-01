@@ -57,7 +57,9 @@ A block ```` ```mermaid ```` is a diagram. [`scripts/design/README.md`](scripts/
 
 They are files in [`learn`](learn/README.md), read when the service starts, so a change needs a restart but no seeding. A mistake in them, such as an article that doesn't exist, stops the start. Only what a user has read, which steps they know already, and what they checked in a project, is in MongoDB. What they solved comes from the submission service: while that is down, pages show no progress instead of a wrong one.
 
-Users build projects on their own computer. The service keeps the address of their code, which has to begin with `https://`, and never opens it. A finished project can be shown once, as a post with the topic `project`, so comments, votes, reports and hiding work as for all posts. The post has a copy of the addresses, which changes with them.
+Most projects are built on the user's own computer. For these, the service keeps the address of their code, which has to begin with `https://`, and never opens it. A finished project can be shown once, as a post with the topic `project`, so comments, votes, reports and hiding work as for all posts. The post has a copy of the addresses, which changes with them.
+
+Projects of the kind `browser` are built on CodeDex, with several files and tests for each milestone. Everything runs in the browser of the user, and the service only keeps the files: up to 200, and 2 MB together. Each save names the version it changed, so a second tab gets a 409 instead of replacing newer files. The tests decide what is done, and as the browser reports that itself, it brings no coins. A post has its own copy of the files, made when it is saved. The solutions never leave the service.
 
 ## Questions
 
@@ -236,8 +238,11 @@ Below `/api/v1`. What a user keeps is only for them:
 | `GET /articles/:slug` | One article, with its quiz. `PUT .../read` with `{ isRead }` marks it |
 | `GET /roadmaps` | Roadmaps, in pages |
 | `GET /roadmaps/:slug` | One roadmap with its steps and how far the user is. `PUT .../steps/:id/known` with `{ isKnown }` skips a step |
-| `GET /projects?track=&level=` | Guided projects, in pages |
+| `GET /projects?kind=&track=&level=` | Projects, in pages. `kind` is `guided` or `browser` |
 | `GET /projects/:slug` | One project with its milestones and how far the user is. `PUT .../items/:id` with `{ isChecked }` checks an item, and `PUT .../links` with `{ repoUrl, demoUrl }` keeps the addresses |
+| `GET`, `PUT`, `DELETE /projects/:slug/workspace` | The user's files of a project in the browser. `PUT` takes `{ files, version }` |
+| `PUT /projects/:slug/milestones/:id/results` | `{ passed }`: which goals the tests have found to be done |
+| `GET /posts/:id/workspace` | The files that a post shows |
 | `GET /my-notes` | Problems with notes, the last changed first, in pages |
 | `GET /lists` | Lists in pages. `kind` is `curated`, `recent` (what companies asked lately), `public` or `mine`, and `search` looks at titles. With `problemId`, each says whether it has that problem |
 | `POST /lists`, `GET`, `PUT`, `DELETE /lists/:id` | One list, with its problems in pages |
