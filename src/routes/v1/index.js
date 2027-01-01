@@ -1,6 +1,7 @@
 const express = require('express');
 
 const discussionRouter = require('./discussions.routes');
+const learnRouter = require('./learn.routes');
 const practiceRouter = require('./practice.routes');
 const problemRouter = require('./problems.routes');
 
@@ -11,5 +12,6 @@ v1Router.use('/problems', problemRouter);
 
 v1Router.use(practiceRouter);
 v1Router.use(discussionRouter);
+v1Router.use(learnRouter);
 
 module.exports = v1Router;

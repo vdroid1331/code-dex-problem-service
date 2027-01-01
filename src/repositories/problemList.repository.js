@@ -16,6 +16,11 @@ class ProblemListRepository {
         return { lists, total };
     }
 
+    /** Plans that came with CodeDex, by their titles. */
+    getSeeded(titles) {
+        return titles.length === 0 ? [] : ProblemList.find({ title: { $in: titles }, ownerId: { $exists: false }, isPublic: true, isHidden: false }).select('title items').lean();
+    }
+
     countOf(ownerId) {
         return ProblemList.countDocuments({ ownerId });
     }

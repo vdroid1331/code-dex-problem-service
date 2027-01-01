@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 1,587 [questions](#questions) in `scripts/questions`, 655 in Python about machine learning, language processing, maths, data pipelines, applications with language models and work at customers in [`scripts/ml`](scripts/ml/README.md), 20 about tables for data engineers and analysts in [`scripts/tables`](scripts/tables/README.md), 31 about servers in [`scripts/backend`](scripts/backend/README.md), whose tests send requests to the solution, 41 about pages in [`scripts/frontend`](scripts/frontend/README.md), whose tests run in the browser, 100 about the design of classes, the logic of mobile apps and the tools of engineers in [`scripts/design`](scripts/design/README.md), 37 about the design of systems in [`scripts/systems`](scripts/systems/README.md), 74 about behavior in [`scripts/hr`](scripts/hr/README.md), and 46 study plans, seven of them for a role. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 1,615 [questions](#questions) in `scripts/questions`, 655 in Python about machine learning, language processing, maths, data pipelines, applications with language models and work at customers in [`scripts/ml`](scripts/ml/README.md), 20 about tables for data engineers and analysts in [`scripts/tables`](scripts/tables/README.md), 31 about servers in [`scripts/backend`](scripts/backend/README.md), whose tests send requests to the solution, 41 about pages in [`scripts/frontend`](scripts/frontend/README.md), whose tests run in the browser, 100 about the design of classes, the logic of mobile apps and the tools of engineers in [`scripts/design`](scripts/design/README.md), 37 about the design of systems in [`scripts/systems`](scripts/systems/README.md), 74 about behavior in [`scripts/hr`](scripts/hr/README.md), and 46 study plans, seven of them for a role. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. A token is only valid for 15 minutes, and checking all takes longer, so check them in parts: `npm run seed:check -- 1/5`, and so on. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -52,6 +52,10 @@ A block ```` ```math ```` in a statement is a formula in LaTeX.
 They ask for one class with several methods, and tests call these in an order, as in LeetCode's design problems. What tests can't see is how the code is built. For that, any problem with code can have a `checklist`, which the admin panel edits under "Statement". The page shows it below the editorial. `PUT /api/v1/my-problems/:id/checklist` saves what a user ticks, which only they see.
 
 A block ```` ```mermaid ```` is a diagram. [`scripts/design/README.md`](scripts/design/README.md) explains how to add a problem. Those with the tag "Low-Level Design" or "Design Patterns" are never the problem of the day, and not in interviews.
+
+## Articles and roadmaps
+
+They are files in [`learn`](learn/README.md), read when the service starts, so a change needs a restart but no seeding. A mistake in them, such as an article that doesn't exist, stops the start. Only what a user has read, and which steps they know already, is in MongoDB. What they solved comes from the submission service: while that is down, pages show no progress instead of a wrong one.
 
 ## Questions
 
@@ -226,6 +230,10 @@ Below `/api/v1`. What a user keeps is only for them:
 | `GET /daily` | The problem of the day, the same for everyone, from midnight to midnight in India |
 | `GET /internal/daily/:date` | Only for other services: the id of that day's problem, for coins |
 | `GET /my-problems/:id`, `PUT /my-problems/:id/note`, `/bookmark` | The user's note and bookmark for a problem |
+| `GET /articles?topic=&search=` | Articles, in pages |
+| `GET /articles/:slug` | One article, with its quiz. `PUT .../read` with `{ isRead }` marks it |
+| `GET /roadmaps` | Roadmaps, in pages |
+| `GET /roadmaps/:slug` | One roadmap with its steps and how far the user is. `PUT .../steps/:id/known` with `{ isKnown }` skips a step |
 | `GET /my-notes` | Problems with notes, the last changed first, in pages |
 | `GET /lists` | Lists in pages. `kind` is `curated`, `recent` (what companies asked lately), `public` or `mine`, and `search` looks at titles. With `problemId`, each says whether it has that problem |
 | `POST /lists`, `GET`, `PUT`, `DELETE /lists/:id` | One list, with its problems in pages |

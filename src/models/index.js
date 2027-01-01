@@ -2,6 +2,7 @@ module.exports = {
     Comment: require('./comment.model'),
     DailyProblem: require('./dailyProblem.model'),
     Embedding: require('./embedding.model'),
+    LearnProgress: require('./learnProgress.model'),
     MyProblem: require('./myProblem.model'),
     Post: require('./post.model'),
     Problem: require('./problem.model'),
