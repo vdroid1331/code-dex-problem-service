@@ -192,16 +192,16 @@ return [[3, 3, 3, 40], [4, 4, 4, 80], [6, 7, 4, 200], [9, 12, 5, 500], [20, 20, 
 # A Game of Chess
 hard | Polymorphism, Matrix
 class ChessGame()
-move(string from, string to) string
+move(string start, string to) string
 piece(string square) string
 targets(string square) string[]
 turn() string
 
 Write the rules of chess. White begins, and squares are called `a1` to `h8`, with White on the rows 1 and 2. The queens stand on `d1` and `d8`.
 
-- `move(from, to)`: return the first of these that is true:
+- `move(start, to)`: return the first of these that is true:
   - `over` if the game is over
-  - `nothing` if the player whose turn it is has no piece on `from`
+  - `nothing` if the player whose turn it is has no piece on `start`
   - `illegal` if this piece can't go to `to`
   - `exposed` if the player's own king could be taken afterwards
 

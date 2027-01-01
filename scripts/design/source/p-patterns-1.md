@@ -638,7 +638,7 @@ return [20, 80, 300].map(count => [[], callsOf(r, count, [[2, () => `table t${r.
 easy | Object-Oriented Programming
 class DrawingCopies()
 shape(string name, string kind, int size, string color) bool
-copy(string from, string to) bool
+copy(string original, string to) bool
 paint(string name, string color) bool
 label(string name, string text) bool
 show(string name) string
@@ -672,7 +672,7 @@ classDiagram
 Write the shapes of a drawing program.
 
 - `shape(name, kind, size, color)`: a new shape of the kind `circle` or `square`. Return `false` if the name is taken.
-- `copy(from, to)`: a copy of a shape under a new name, with its labels. Return `false` if there is no such shape, or if the new name is taken.
+- `copy(original, to)`: a copy of a shape under a new name, with its labels. Return `false` if there is no such shape, or if the new name is taken.
 - `paint(name, color)`: only this shape gets a new color. Return whether it exists.
 - `label(name, text)`: only this shape gets one more label. Return whether it exists.
 - `show(name)`: such as `circle:5:red:big,new`, with the labels in their order, or `circle:5:red:-` without labels. It is `none` for an unknown shape.

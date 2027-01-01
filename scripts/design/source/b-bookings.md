@@ -474,20 +474,20 @@ return [[3, 3, 40], [6, 5, 150], [15, 10, 500], [30, 12, 900]].map(([people, tit
 medium | Strategy, Object-Oriented Programming
 class HotelRooms(int discount)
 add(int number, string kind, int price) void
-book(string guest, string kind, int from, int until) int
-cancel(string guest, int number, int from) bool
-available(string kind, int from, int until) int
+book(string guest, string kind, int start, int until) int
+cancel(string guest, int number, int start) bool
+available(string kind, int start, int until) int
 bill(string guest) int
 
 Write the bookings of a hotel. Days are numbers, and a guest who books from 3 until 5 sleeps there in the nights 3 and 4. On day 5, somebody else can come.
 
 - `add(number, kind, price)`: a new room, such as 12, `double`, 80 for each night. No number comes twice.
-- `book(guest, kind, from, until)`: books the cheapest room of this kind that is free in all of these nights, and of several, the one with the lowest number. Return its number, or `-1` if there is none.
-- `cancel(guest, number, from)`: cancels the booking of this guest for this room that begins on this day. Return whether there was one.
-- `available(kind, from, until)`: how many rooms of this kind are free in all of these nights.
+- `book(guest, kind, start, until)`: books the cheapest room of this kind that is free in all of these nights, and of several, the one with the lowest number. Return its number, or `-1` if there is none.
+- `cancel(guest, number, start)`: cancels the booking of this guest for this room that begins on this day. Return whether there was one.
+- `available(kind, start, until)`: how many rooms of this kind are free in all of these nights.
 - `bill(guest)`: what all bookings of the guest cost together. A booking of 7 nights or more is `discount` percent cheaper. Each booking is rounded down to a whole number.
 
-It is always `from < until`.
+It is always `start < until`.
 
 ## Sample
 [10]
@@ -681,19 +681,19 @@ return [[4, 12, 40], [10, 30, 150], [25, 60, 500], [40, 200, 800]].map(([rooms, 
 # Meeting Rooms of an Office
 medium | Strategy, Object-Oriented Programming
 class OfficeRooms(string[] rooms, int[] seats)
-book(string title, int people, int from, int until) string
-repeat(string title, int people, int from, int until, int every, int times) string
+book(string title, int people, int start, int until) string
+repeat(string title, int people, int start, int until, int every, int times) string
 extend(string title, int until) bool
 cancel(string title) bool
-agenda(string room, int from, int until) string[]
+agenda(string room, int start, int until) string[]
 
 An office has rooms with names, and `seats[i]` people fit into `rooms[i]`. A meeting from 10 until 12 and another one from 12 until 13 can be in the same room.
 
-- `book(title, people, from, until)`: takes the room with the fewest seats in which all people fit, and which is free. Of several with as many seats, it is the one that comes first in `rooms`. Return its name, `none` if there is no such room, or `exists` if there is a meeting with this title.
-- `repeat(title, people, from, until, every, times)`: the same for a meeting that takes place `times` times, always `every` later. All of them have to be in the same room. They never overlap each other.
+- `book(title, people, start, until)`: takes the room with the fewest seats in which all people fit, and which is free. Of several with as many seats, it is the one that comes first in `rooms`. Return its name, `none` if there is no such room, or `exists` if there is a meeting with this title.
+- `repeat(title, people, start, until, every, times)`: the same for a meeting that takes place `times` times, always `every` later. All of them have to be in the same room. They never overlap each other.
 - `extend(title, until)`: a meeting ends later. For one that repeats, `until` is the new end of the first time, and all others get as much longer. Return whether that is possible: there has to be such a meeting, the end has to be later than before, and the room has to be free, also between its own times. Otherwise nothing changes.
 - `cancel(title)`: cancels all times of a meeting. Return whether there was one. The title can be used again.
-- `agenda(room, from, until)`: all times that overlap with this part of the day, such as `standup:10-12`, sorted by their beginning.
+- `agenda(room, start, until)`: all times that overlap with this part of the day, such as `standup:10-12`, sorted by their beginning.
 
 ## Sample
 [["small", "large"], [4, 10]]
@@ -911,17 +911,17 @@ return [[2, 30, 40], [4, 80, 150], [8, 300, 400], [12, 800, 700]].map(([n, day, 
 # Seats of a Train
 medium | Observer, Object-Oriented Programming
 class TrainSeats(string[] stations, int seats)
-book(string passenger, string from, string to) int
+book(string passenger, string start, string to) int
 cancel(string passenger) string[]
 seat(string passenger) int
-vacant(string from, string to) int
+vacant(string start, string to) int
 
 A train goes through `stations` in this order, and has the seats 1 to `seats`. If somebody gets off in the middle, somebody else can have the same seat from there on.
 
-- `book(passenger, from, to)`: gives the passenger the seat with the lowest number that is free all the way from `from` to `to`. Return its number. If there is none, the passenger goes to the end of the waiting list, and you return `0`. Return `-1` if the train doesn't go this way, if a station is unknown, or if the passenger has a booking or waits already.
+- `book(passenger, start, to)`: gives the passenger the seat with the lowest number that is free all the way from `start` to `to`. Return its number. If there is none, the passenger goes to the end of the waiting list, and you return `0`. Return `-1` if the train doesn't go this way, if a station is unknown, or if the passenger has a booking or waits already.
 - `cancel(passenger)`: cancels a booking, or takes the passenger off the waiting list. If a seat becomes free, go through the waiting list once, from the front to the back: everyone for whom there is a seat now gets the one with the lowest number. Return the names of those, in this order. If nobody gets one, or there is no such passenger, return a list with only `nobody`.
 - `seat(passenger)`: the seat, `0` for somebody who waits, and `-1` for anybody else.
-- `vacant(from, to)`: how many seats are free all the way. It is `0` if the train doesn't go this way or a station is unknown.
+- `vacant(start, to)`: how many seats are free all the way. It is `0` if the train doesn't go this way or a station is unknown.
 
 ## Sample
 [["Pune", "Surat", "Delhi", "Agra"], 2]

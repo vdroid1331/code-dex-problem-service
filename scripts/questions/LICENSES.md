@@ -14,7 +14,7 @@ These files have questions from other projects. All of them have the MIT license
 
 ## Topics only
 
-These collections showed us what backend engineers, frontend engineers, data engineers, analysts, AI engineers, ML engineers and forward deployed engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md`, `18201-frontend-engineering.md`, `18301-ml-engineering.md` and `18601-forward-deployed.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
+These collections showed us what backend engineers, frontend engineers, data engineers, analysts, AI engineers, ML engineers, forward deployed engineers and mobile engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md`, `18201-frontend-engineering.md`, `18301-ml-engineering.md`, `18601-forward-deployed.md` and `18801-mobile-development.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
 
 | From | License |
 |---|---|
@@ -38,6 +38,10 @@ These collections showed us what backend engineers, frontend engineers, data eng
 | [AI Engineer Interview Handbook](https://github.com/bicced/ai-engineer-interview-handbook) | CC BY 4.0 |
 | [FDE Interview Fieldbook](https://github.com/dataPro-lgtm/fde-interview-fieldbook) | MIT |
 | [Forward Deployed Engineer Roadmap](https://github.com/amitshekhariitbhu/forward-deployed-engineer-roadmap) | Apache 2.0 |
+| [Android Interview Questions](https://github.com/amitshekhariitbhu/android-interview-questions) | Apache 2.0 |
+| [Awesome iOS Interview](https://github.com/dashvlas/awesome-ios-interview) | MIT |
+| [iOS Developer and Designer Interview Questions](https://github.com/9magnets/iOS-Developer-and-Designer-Interview-Questions) | MIT |
+| [Flutter Interview Questions](https://github.com/justsandip/flutter-interview-questions) | MIT |
 
 ## MIT License
 

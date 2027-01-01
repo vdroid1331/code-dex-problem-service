@@ -7,7 +7,7 @@ const Problem = require('../../src/models/problem.model');
 const { parsePlan } = require('../plans/seedPlans');
 const { describeTables, parse } = require('./format');
 const tables = require('.');
-const sources = ['ml', 'questions', 'systems', 'hr', 'problems', 'backend'].flatMap(name => require(`../${name}`));
+const sources = ['ml', 'questions', 'systems', 'hr', 'problems', 'backend', 'design'].flatMap(name => require(`../${name}`));
 
 test('problems.json has every problem in source, with solutions in all three languages', async () => {
     const source = readdirSync(join(__dirname, 'source')).flatMap(file => parse(readFileSync(join(__dirname, 'source', file), 'utf8')));
@@ -29,13 +29,22 @@ test('the columns of a table are read from its SQL', () => {
 
 test('the plans of the roles have all problems that were made for them, and nothing unknown', () => {
     const all = [...sources, ...tables].map(({ problem }) => problem);
-    const inPlans = new Set(['100-data-engineer', '101-data-analyst', '102-ai-engineer', '103-backend-engineer', '105-ml-engineer', '106-forward-deployed-engineer'].flatMap(name =>
+    const inPlans = new Set(['100-data-engineer', '101-data-analyst', '102-ai-engineer', '103-backend-engineer', '105-ml-engineer', '106-forward-deployed-engineer', '107-mobile-engineer'].flatMap(name =>
         parsePlan(readFileSync(join(__dirname, `../plans/${name}.md`), 'utf8')).items.map(({ slug }) => slug)));
     // Those from 18401 to 18501 are from an open quiz, and for practice beside the plans
     const made = all.filter(({ number }) => number < 18401 || number > 18501)
-        .filter(({ tags }) => tags.some(tag => ['Data Engineering', 'Data Analysis', 'AI Engineering', 'Backend', 'ML Engineering', 'Forward Deployed'].includes(tag))).map(({ slug }) => slug);
+        .filter(({ tags }) => tags.some(tag => ['Data Engineering', 'Data Analysis', 'AI Engineering', 'Backend', 'ML Engineering', 'Forward Deployed', 'Mobile Development'].includes(tag))).map(({ slug }) => slug);
     assert.ok(made.length > 200);
     assert.deepStrictEqual(made.filter(slug => !inPlans.has(slug)), []);
     const known = new Set(all.map(({ slug }) => slug));
     assert.deepStrictEqual([...inPlans].filter(slug => !known.has(slug)), []);
+});
+
+// Seeding goes by title, so one would overwrite the other
+test('no two problems have the same title', () => {
+    const numbers = new Map();
+    for(const name of ['ml', 'questions', 'systems', 'hr', 'problems', 'backend', 'frontend', 'tables', 'design']) {
+        for(const { problem: { slug, number } } of require(`../${name}`)) numbers.set(slug, new Set([...numbers.get(slug) ?? [], number]));
+    }
+    assert.deepStrictEqual([...numbers].filter(([, found]) => found.size > 1).map(([slug]) => slug), []);
 });

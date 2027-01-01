@@ -1,6 +1,6 @@
 # Questions about the design of systems
 
-34 questions as in an interview about system design. Users go through seven steps: requirements, estimates, API, data, drawing, deep dives and trade-offs. The estimates are numbers and get checked. For the rest, they compare their design with a model answer and tick a checklist.
+37 questions as in an interview about system design. Users go through seven steps: requirements, estimates, API, data, drawing, deep dives and trade-offs. The estimates are numbers and get checked. For the rest, they compare their design with a model answer and tick a checklist.
 
 `source/*.md` has the questions, with a line of `=====` between two of them:
 
