@@ -10,6 +10,8 @@ KINDS = {
     "bools": ("np.ndarray", "torch.Tensor"),
     "arrays": ("List[np.ndarray]", "List[torch.Tensor]"),
     "weights": ("Dict[str, np.ndarray]", "Dict[str, torch.Tensor]"),
+    "model": ("Model", "Model"),
+    "models": ("List[Model]", "List[Model]"),
 }
 
 IMPORTS = """import collections, functools, heapq, itertools, json, math, random, re, string, sys
@@ -42,6 +44,26 @@ _tensor = lambda value, kind: torch.tensor(value, dtype=_TYPES[kind])
 _is_tensor = lambda value: isinstance(value, torch.Tensor)
 """,
 }
+
+# Stands in for a language model, which would cost money and answer differently each time.
+# Only in the code of problems that have one as an argument.
+MODEL = '''
+class Model:
+    """A fake language model. `replies` is a list, used one after the other, or a dictionary: the
+    reply is then that of its first key which is in the prompt, or that of "" if there is none."""
+    def __init__(self, replies):
+        self._replies, self.calls = replies, 0
+
+    def ask(self, prompt: str) -> str:
+        self.calls += 1
+        if isinstance(self._replies, list):
+            if self.calls > len(self._replies): raise RuntimeError("The model was asked too often")
+            reply = self._replies[self.calls - 1]
+        else:
+            reply = next((reply for key, reply in self._replies.items() if key and key in prompt), self._replies.get("", ""))
+        if reply == "<error>": raise ConnectionError("The model can't be reached")
+        return reply
+'''
 
 RUN = """
 def _read(kind, line):
@@ -86,6 +108,9 @@ def stub(language, signature):
 
 def around(language, signature):
     name, params, _ = signature
+    if any(kind in ("model", "models") for _, kind in params):
+        run = RUN.replace('    return value\n\ndef _plain', '    if kind == "model": return Model(value)\n    if kind == "models": return [Model(item) for item in value]\n    return value\n\ndef _plain')
+        return START[language] + MODEL, END[language] + run % (json.dumps([kind for _, kind in params]), name)
     return START[language], END[language] + RUN % (json.dumps([kind for _, kind in params]), name)
 
 

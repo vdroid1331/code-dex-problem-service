@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 943 [questions](#questions) in `scripts/questions`, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), 64 about the design of classes in [`scripts/design`](scripts/design/README.md), 30 about the design of systems in [`scripts/systems`](scripts/systems/README.md), 74 about behavior in [`scripts/hr`](scripts/hr/README.md), and 35 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 1,090 [questions](#questions) in `scripts/questions`, 593 in Python about machine learning, language processing, maths, data pipelines and applications with language models in [`scripts/ml`](scripts/ml/README.md), 20 about tables for data engineers and analysts in [`scripts/tables`](scripts/tables/README.md), 64 about the design of classes in [`scripts/design`](scripts/design/README.md), 30 about the design of systems in [`scripts/systems`](scripts/systems/README.md), 74 about behavior in [`scripts/hr`](scripts/hr/README.md), and 38 study plans, three of them for a role. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. A token is only valid for 15 minutes, and checking all takes longer, so check them in parts: `npm run seed:check -- 1/5`, and so on. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -43,7 +43,7 @@ evaluator keeps the tests until then.
 
 ## Machine learning problems
 
-Their solutions are functions for NumPy or PyTorch, and they have no signature. [`scripts/ml/README.md`](scripts/ml/README.md) explains how to add one, and how to import those of Deep-ML. All have the tag "Machine Learning": those are never the problem of the day, and not in interviews.
+Their solutions are functions for NumPy or PyTorch, and they have no signature. [`scripts/ml/README.md`](scripts/ml/README.md) explains how to add one, and how to import those of Deep-ML. Those with the tag "Machine Learning", "Data Engineering" or "AI Engineering" are never the problem of the day, and not in interviews. Problems about applications with language models get a fake model with fixed replies, so they need no key and always have the same verdict.
 
 A block ```` ```math ```` in a statement is a formula in LaTeX.
 
@@ -94,7 +94,7 @@ A code block with the language `chart` is drawn as a chart, of the type `bar`, `
 
 ### Questions that come with CodeDex
 
-`scripts/questions` has the ones that `seed` adds, as JSON, and the generated ones. [LICENSES.md](scripts/questions/LICENSES.md) says which files come from other projects. The admin panel takes the same format:
+`scripts/questions` has the ones that `seed` adds, as JSON or as text, and the generated ones. Text is quicker to write: `# Title`, `easy | Tag, Another Tag`, what is asked, one line for each option with `+` before the right ones, which come first, and `-` before the others, or `= 62 hosts` for a number, and `> ` with the explanation. [LICENSES.md](scripts/questions/LICENSES.md) says which files come from other projects. The admin panel takes the same format:
 
     { "questions": [{ "title": "Hosts in a subnet", "difficulty": "easy", "tags": ["Networks"], "description": "…",
       "question": { "type": "number", "answer": 62 }, "editorial": "…" }] }

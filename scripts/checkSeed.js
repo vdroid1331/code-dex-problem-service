@@ -6,7 +6,7 @@
 const { isJudged } = require('codedex-shared/contracts');
 
 const { PORT } = require('../src/config/server.config');
-const problems = require('./problems');
+const problems = [...require('./problems'), ...require('./tables')];
 
 const PROBLEMS_URL = `http://localhost:${PORT}/api/v1/problems`;
 const SUBMISSIONS_URL = `${process.env.SUBMISSION_SERVICE_URL || 'http://localhost:3001'}/api/v1/submissions`;

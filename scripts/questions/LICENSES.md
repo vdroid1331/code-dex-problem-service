@@ -10,6 +10,20 @@ These files have questions from other projects. All of them have the MIT license
 | `15201-cs-interview.json` | [CS Fundamentals Interview Questions](https://github.com/Ralpberry-Labs/cs-fundamentals-interview-questions) | All 74 questions and answers. The titles and checklists are ours. |
 | `15301-javascript.json` | [JavaScript Questions](https://github.com/lydiahallie/javascript-questions) | 145 of 155 questions. We ran the code of each, and left out those that need a browser, an image, or gave something else. |
 
+## Topics only
+
+These collections showed us what data engineers, analysts and AI engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md` and `18001-ai-engineering.md`, and the problems in `scripts/tables` and `scripts/ml`, are our own.
+
+| From | License |
+|---|---|
+| [Data Engineering Interview Questions](https://github.com/OBenner/data-engineering-interview-questions) | CC BY-NC-SA 4.0 |
+| [Data Engineering Interview Questions](https://github.com/datadriven-io/data-engineering-interview-questions) by datadriven.io | CC BY-SA 4.0 |
+| [Data Science Interviews](https://github.com/alexeygrigorev/data-science-interviews) | CC BY 4.0 |
+| [Data Science Interview Questions and Answers](https://github.com/iamtodor/data-science-interview-questions-and-answers) | MIT |
+| [AI Engineering Interview Questions](https://github.com/amitshekhariitbhu/ai-engineering-interview-questions) | Apache 2.0 |
+| [AI Engineer Interview Questions](https://github.com/ombharatiya/AI-Engineer-Interview-Questions) | MIT |
+| [Ultimate AI Engineering Guide](https://github.com/mchittineni/ultimate-ai-engineering-guide) | MIT |
+
 ## MIT License
 
 - `14401-word-problems.json`: Copyright (c) 2021 OpenAI, and the authors of GSM8K-Platinum (Madry Lab)
