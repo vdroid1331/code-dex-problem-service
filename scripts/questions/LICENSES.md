@@ -10,10 +10,11 @@ These files have questions from other projects. All of them have the MIT license
 | `15201-cs-interview.json` | [CS Fundamentals Interview Questions](https://github.com/Ralpberry-Labs/cs-fundamentals-interview-questions) | All 74 questions and answers. The titles and checklists are ours. |
 | `15301-javascript.json` | [JavaScript Questions](https://github.com/lydiahallie/javascript-questions) | 145 of 155 questions. We ran the code of each, and left out those that need a browser, an image, or gave something else. |
 | `18401-ai-and-ml.json` | [AI and ML Questions](https://github.com/CristobalSantana/ai-ml-questions) by Cristobal Santana | 101 of 103 questions in English, without the two about current tools. We added titles, and put the reasons for each option into the explanation. **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)**, which also holds for this file |
+| `18701-customer-cases.md` | [FDE Decomposition Interview Guide](https://github.com/pingananth/fde-decomp-interview-guide) | The tasks of five cases: medicine, dispatchers, tickets, cold chain and fraud, in our own words. The checklists, the answers and the other cases are ours. |
 
 ## Topics only
 
-These collections showed us what backend engineers, frontend engineers, data engineers, analysts, AI engineers and ML engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md`, `18201-frontend-engineering.md` and `18301-ml-engineering.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
+These collections showed us what backend engineers, frontend engineers, data engineers, analysts, AI engineers, ML engineers and forward deployed engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md`, `18201-frontend-engineering.md`, `18301-ml-engineering.md` and `18601-forward-deployed.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
 
 | From | License |
 |---|---|
@@ -34,6 +35,9 @@ These collections showed us what backend engineers, frontend engineers, data eng
 | [React Interview Questions](https://github.com/sudheerj/reactjs-interview-questions) | MIT |
 | [JavaScript Interview Questions](https://github.com/sudheerj/javascript-interview-questions) | None, so only its topics |
 | [Top JavaScript Interview Questions](https://github.com/greatfrontend/top-javascript-interview-questions) and [Top ReactJS Interview Questions](https://github.com/greatfrontend/top-reactjs-interview-questions) by GreatFrontEnd | None, so only their topics |
+| [AI Engineer Interview Handbook](https://github.com/bicced/ai-engineer-interview-handbook) | CC BY 4.0 |
+| [FDE Interview Fieldbook](https://github.com/dataPro-lgtm/fde-interview-fieldbook) | MIT |
+| [Forward Deployed Engineer Roadmap](https://github.com/amitshekhariitbhu/forward-deployed-engineer-roadmap) | Apache 2.0 |
 
 ## MIT License
 
@@ -42,6 +46,7 @@ These collections showed us what backend engineers, frontend engineers, data eng
 - `14801-words-and-sayings.json`: Copyright (c) 2025 rohanmistry231
 - `15201-cs-interview.json`: Copyright (c) 2026 Ralpberry Labs
 - `15301-javascript.json`: Copyright (c) 2019 Lydia Hallie
+- `18701-customer-cases.md`: Copyright (c) 2026 Ananth
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

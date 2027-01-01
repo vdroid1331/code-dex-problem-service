@@ -14,21 +14,24 @@ const FIRST_GENERATED = 14001;
 /**
  * Questions as text, which are quicker to write: a title, "difficulty | tags", what is asked, the options, with + before
  * the right ones, which come first, and - before the others, or "= number unit", and the explanation after >. Each is one line.
+ * A case to write about has the points of its checklist after *, and each paragraph of the explanation in a line of its own.
  */
 function parseText(text) {
     return { questions: text.split(/^# /m).slice(1).map(block => {
         const [title, head, ...lines] = block.trim().split('\n');
         const [difficulty, tags] = head.split(' | ');
-        const end = lines.findIndex(line => /^[+=] /.test(line));
-        const [answers, editorial] = [lines.slice(end, -1), lines.at(-1)];
-        if(end < 1 || !editorial.startsWith('> ') || answers.some(line => !/^[-+=] /.test(line))) throw new Error(`"${title}" can't be read`);
+        const end = lines.findIndex(line => /^[+=*] /.test(line));
+        const explained = lines.findIndex(line => line.startsWith('> '));
+        const [answers, editorial] = [lines.slice(end, explained), lines.slice(explained)];
+        if(end < 1 || explained <= end || editorial.some(line => !line.startsWith('> ')) || answers.some(line => !/^[-+=*] /.test(line))) throw new Error(`"${title}" can't be read`);
         const [, answer, unit] = answers[0].match(/^= (-?[\d.]+) (.+)$/) ?? [];
         return {
             title, difficulty, tags: tags.split(', '),
             description: lines.slice(0, end).join('\n'),
             question: answer ? { type: 'number', answer: Number(answer), tolerance: 0, unit }
+                : answers[0].startsWith('* ') ? { type: 'written', checklist: answers.map(line => line.slice(2)) }
                 : { type: 'options', options: answers.map(line => ({ text: line.slice(2), isRight: line.startsWith('+') })) },
-            editorial: editorial.slice(2)
+            editorial: editorial.map(line => line.slice(2)).join('\n\n')
         };
     }) };
 }

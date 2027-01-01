@@ -20,7 +20,7 @@ TOLERANCE = 1e-5
 SAMPLES = 2
 FIRST_NUMBER = 11001
 # Plain Python for other roles, which has nothing to do with models that learn
-NO_MODELS = {"Data Engineering", "AI Engineering"}
+NO_MODELS = {"Data Engineering", "AI Engineering", "Forward Deployed"}
 FAKE_MODEL = """
 
 In the examples, a model is shown by its fixed replies. Those in a list come one after the other. In a dictionary, the reply belongs to the first key that is in the prompt, or to `""` if there is none. `<error>` raises a `ConnectionError`."""
@@ -67,6 +67,15 @@ def run(language, code, signature, inputs):
         args = [space["_read"](kind, line) for (_, kind), line in zip(signature[1], lines)]
         outputs.append(space["_plain"](space[signature[0]](*args)))
     return outputs
+
+
+def prove_bug(code, signature, inputs, outputs):
+    """Users start with this code and look for its mistake. So it has to be right sometimes, and wrong sometimes."""
+    right = 0
+    for lines, output in zip(inputs, outputs):
+        try: right += not differ(run("PYTHON", code, signature, [lines])[0], output)
+        except Exception: pass
+    assert 0 < right < len(outputs), f"the broken code passes {right} of {len(outputs)} tests"
 
 
 def differ(a, b):
@@ -121,6 +130,8 @@ def build(problem):
             assert not differ(outputs[i], json.loads(line)), f"test {i + 1}: {shown(outputs[i])[:300]} is not {line[:300]}"
     assert second or "expect" in problem, "nothing checks the answers"
 
+    if "broken" in problem: prove_bug(problem["broken"], signature, inputs, outputs)
+
     outputs = shorter(outputs)
     solutions = {"PYTHON": f"import numpy as np\n\n{problem['numpy']}"}
     if "torch" in problem: solutions["PYTORCH"] = f"import torch\n\n{problem['torch']}"
@@ -143,7 +154,7 @@ def build(problem):
             for i, (lines, output) in enumerate(zip(inputs, outputs))
         ],
         "codeStubs": [
-            {"language": language, "userSnippet": format.stub(language, signature), **dict(zip(("startSnippet", "endSnippet"), format.around(language, signature)))}
+            {"language": language, "userSnippet": problem.get("broken") or format.stub(language, signature), **dict(zip(("startSnippet", "endSnippet"), format.around(language, signature)))}
             for language in solutions
         ],
         "solutions": solutions,
