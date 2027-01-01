@@ -1883,7 +1883,7 @@ return [30, 100, 400, 900].map(count => [[], callsOf(r, count, [
 medium | Strategy, Chain of Responsibility
 class NotificationService(string[] channels, int again)
 prefer(string user, string[] channels) void
-quiet(string user, int from, int until) void
+quiet(string user, int start, int until) void
 fail(string channel) bool
 repair(string channel) bool
 send(string user, string text, string kind, int time) string
@@ -1892,7 +1892,7 @@ tick(int time) string[]
 An app tells its users what is new. It can do this over the `channels`, such as `push`, `mail` and `sms`, which are all working at first. Times are in minutes from 0 on, and a day has 1440 of them.
 
 - `prefer(user, channels)`: the channels that the user wants, the best one first. Without this, it is all of them in the order of the constructor.
-- `quiet(user, from, until)`: the user doesn't want to be disturbed each day from the minute `from` until just before `until`. If `from` is larger than `until`, this goes over midnight. They are never the same.
+- `quiet(user, start, until)`: the user doesn't want to be disturbed each day from the minute `start` until just before `until`. If `start` is larger than `until`, this goes over midnight. They are never the same.
 - `fail(channel)` and `repair(channel)`: a channel stops working, or works again. Return whether that is a change. The channel always exists.
 - `send(user, text, kind, time)`: return the first of these that is true. The kind is `urgent` or `normal`.
   - `repeated` if the user got the same text less than `again` minutes ago, or if it is waiting for this user already

@@ -3,7 +3,7 @@ const { existsSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 
-const { METHOD_LANGUAGES, TABLE_LANGUAGES } = require('codedex-shared/contracts');
+const { CLASS_LANGUAGES, METHOD_LANGUAGES } = require('codedex-shared/contracts');
 
 const Problem = require('../../src/models/problem.model');
 const slugify = require('../../src/utils/slugify');
@@ -13,14 +13,15 @@ const { readSources } = require('./format');
 test('every problem about design is valid and complete', async () => {
     for(const { problem, solutions } of problems) {
         await new Problem(problem).validate();
-        assert.deepStrictEqual(problem.codeStubs.map(({ language }) => language).sort(), METHOD_LANGUAGES.filter(language => !TABLE_LANGUAGES.includes(language)).sort(), problem.title);
-        assert.deepStrictEqual(Object.keys(solutions), ['PYTHON', 'JAVA']);
+        assert.deepStrictEqual(problem.codeStubs.map(({ language }) => language).sort(), [...METHOD_LANGUAGES, ...CLASS_LANGUAGES].sort(), problem.title);
+        assert.deepStrictEqual(Object.keys(solutions), ['PYTHON', problem.tags[0] === 'Mobile Development' ? 'KOTLIN' : 'JAVA']);
         assert.ok(problem.checklist.length >= 3 && problem.editorial.length > 200, problem.title);
         assert.ok(problem.testCases.some(({ isSample }) => isSample) && problem.testCases.filter(({ isSample }) => !isSample).length >= 3, problem.title);
-        assert.match(`${problem.description}\n${problem.editorial}`, /^```mermaid\n/m, problem.title);
+        if(solutions.JAVA) assert.match(`${problem.description}\n${problem.editorial}`, /^```mermaid\n/m, problem.title); // these are about the classes
     }
     assert.strictEqual(problems.filter(({ problem }) => problem.tags[0] === 'Low-Level Design').length, 41);
     assert.strictEqual(problems.filter(({ problem }) => problem.tags[0] === 'Design Patterns').length, 23);
+    assert.strictEqual(problems.filter(({ problem }) => problem.tags[0] === 'Mobile Development').length, 24);
 });
 
 test('problems.json was made from what is in source now', () => {

@@ -1,5 +1,5 @@
-// Makes problems.json from source/*.md. The Python solution says what is right, and the one in Java has to agree.
-// Needs python3 and a JDK. Usage: node scripts/design/build.js [part of a name]
+// Makes problems.json from source/*.md. The Python solution says what is right, and the one in Java has to agree,
+// or the one in Kotlin for mobile apps. Needs python3, a JDK, and Docker with the evaluator's image for Kotlin. Usage: node scripts/design/build.js [part of a name]
 // With a name, it only checks those problems and writes nothing.
 const { execFile } = require('child_process');
 const fs = require('fs');
@@ -7,12 +7,16 @@ const os = require('os');
 const path = require('path');
 
 const { toStdin } = require('../leetcode/literals');
+const { parseMethod } = require('../leetcode/classics/adapters');
 const { callsOf, Random } = require('../leetcode/classics/random');
 const exercism = require('./exercism.json');
 const { readSources, toStubs, typesOf } = require('./format');
+const { runKotlin } = require('./runKotlin');
 
 /** Problems come first, and then the patterns. */
-const FIRST_NUMBERS = { 'Low-Level Design': 17001, 'Design Patterns': 17101 };
+const FIRST_NUMBERS = { 'Low-Level Design': 17001, 'Design Patterns': 17101, 'Mobile Development': 17151 };
+/** Words that no parameter can be called. */
+const TAKEN = 'as auto case char class const def default del delete double enum final float for from func go if in int is lambda long map new not object or package pass range select short static string struct switch this type union val var when with'.split(' ');
 const AT_ONCE = Math.max(2, os.availableParallelism() - 2);
 const TIMEOUT_MS = 20000;
 
@@ -37,9 +41,17 @@ function toExample(args, calls, output, init, i) {
 const FORMAT = '**Input and output:** The input has the arguments of the constructor, then the number of calls, and then one call per line. The output has what each call returned, and `null` for those that return nothing. Names and texts have no spaces.';
 const HINT = 'Tests only see what your methods return, so any code that works is accepted. But this is about design: write the classes that you would show to a colleague. Then compare them with ours, and tick the checklist, under Editorial.';
 
+async function prepareJava(dir, code) {
+    fs.writeFileSync(path.join(dir, 'Main.java'), code);
+    await run('javac', ['-nowarn', 'Main.java'], { cwd: dir });
+    return input => run('java', ['-Xmx256m', 'Main'], { cwd: dir, input });
+}
+
 async function build(source, number, folder) {
     const { title, slug, difficulty, tags, className, init, calls, statement, samples, checklist, design, tests, solutions } = source;
     const stubs = toStubs(source);
+    const reserved = [`init(${init}) void`, ...calls].flatMap(text => parseMethod(text).params).find(({ name }) => TAKEN.includes(name));
+    if(reserved) throw new Error(`"${reserved.name}" has a meaning in one of the languages`);
     const types = typesOf(init);
     const hidden = new Function('r', 'callsOf', 'exercism', tests)(new Random(slug), callsOf, exercism);
     const all = [...samples, ...hidden];
@@ -58,15 +70,15 @@ async function build(source, number, folder) {
     const dir = path.join(folder, slug);
     fs.mkdirSync(dir);
     fs.writeFileSync(path.join(dir, 'main.py'), join(stubs, 'PYTHON', solutions.PYTHON));
-    fs.writeFileSync(path.join(dir, 'Main.java'), join(stubs, 'JAVA', solutions.JAVA));
-    await run('javac', ['-nowarn', 'Main.java'], { cwd: dir });
+    const [language, name] = solutions.JAVA ? ['JAVA', 'Java'] : ['KOTLIN', 'Kotlin'];
+    const other = solutions.JAVA ? await prepareJava(dir, join(stubs, 'JAVA', solutions.JAVA)) : await runKotlin(join(stubs, 'KOTLIN', solutions.KOTLIN), inputs).then(outputs => (_, i) => outputs[i]);
     const testCases = [];
     for(const [i, input] of inputs.entries()) {
-        const [python, java] = await Promise.all([run('python3', ['main.py'], { cwd: dir, input }), run('java', ['-Xmx256m', 'Main'], { cwd: dir, input })]);
+        const [python, java] = await Promise.all([run('python3', ['main.py'], { cwd: dir, input }), other(input, i)]);
         if(python !== java) {
             const [a, b] = [python, java].map(text => JSON.parse(text));
             const at = a.findIndex((value, j) => JSON.stringify(value) !== JSON.stringify(b[j]));
-            throw new Error(`test ${i + 1}, call ${at + 1}: "${all[i][1].slice(Math.max(0, at - 6), at + 1).join('; ')}" returns ${JSON.stringify(a[at])} in Python and ${JSON.stringify(b[at])} in Java`);
+            throw new Error(`test ${i + 1}, call ${at + 1}: "${all[i][1].slice(Math.max(0, at - 6), at + 1).join('; ')}" returns ${JSON.stringify(a[at])} in Python and ${JSON.stringify(b[at])} in ${name}`);
         }
         // What others say that is right, for some calls
         for(const [at, value] of (all[i][2] ?? []).entries()) {
@@ -86,7 +98,7 @@ async function build(source, number, folder) {
     return {
         title, slug, number, difficulty, tags: [source.topic, ...tags],
         description: [statement, ...examples, FORMAT, HINT].join('\n\n'),
-        editorial: `${design}\n\n## In Java\n\n\`\`\`java\n${solutions.JAVA}\n\`\`\``,
+        editorial: `${design}\n\n## In ${name}\n\n\`\`\`${name.toLowerCase()}\n${solutions[language]}\n\`\`\``,
         checklist, className, init, calls, testCases, solutions
     };
 }

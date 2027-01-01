@@ -2,9 +2,9 @@
 medium | Strategy, Greedy
 class SharedExpenses()
 add(string payer, int amount, string kind, string[] people, int[] values) bool
-pay(string from, string to, int amount) void
+pay(string giver, string to, int amount) void
 balance(string person) int
-owes(string from, string to) int
+owes(string debtor, string to) int
 settle() string[]
 
 Friends pay for each other, and want to know who owes whom. All amounts are whole numbers.
@@ -15,9 +15,9 @@ Friends pay for each other, and want to know who owes whom. All amounts are whol
   - `percent`: `values[i]` is the share in percent. Their sum has to be 100.
 
   Shares are rounded down. What is left is given to the first people of the list, 1 for each. Return `false`, and change nothing, if `values` has the wrong length or the wrong sum.
-- `pay(from, to, amount)`: one person gives money to another.
+- `pay(giver, to, amount)`: one person gives money to another.
 - `balance(person)`: how much the person gets from all others together. It is negative for somebody who owes more.
-- `owes(from, to)`: how much one person owes another, after everything between these two is set off. It is `0` if it is the other way round.
+- `owes(debtor, to)`: how much one person owes another, after everything between these two is set off. It is `0` if it is the other way round.
 - `settle()`: the payments after which everybody has a balance of 0, such as `bob>ann:20`. Always take the person who owes the most and the one who gets the most, and let the first pay as much as possible to the second. Of several with the same amount, take the name that comes first in the alphabet. This only makes a plan: nothing is paid.
 
 ## Sample

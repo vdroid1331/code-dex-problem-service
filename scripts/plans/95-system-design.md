@@ -1,5 +1,5 @@
 # System Design
-Design a URL shortener, a chat, a payment system and 31 more, as in an interview: requirements, estimates, API, data, a drawing, deep dives and trade-offs. Your estimates are checked, and a model answer helps you judge the rest.
+Design a URL shortener, a chat, a payment system and 34 more, as in an interview: requirements, estimates, API, data, a drawing, deep dives and trade-offs. Your estimates are checked, and a model answer helps you judge the rest.
 
 ## Before you begin
 requests-per-second
@@ -56,3 +56,8 @@ design-the-arrival-time-of-a-delivery
 design-video-recommendations
 design-fraud-detection-for-payments
 design-the-ranking-of-ads
+
+## In an app
+design-a-library-that-loads-images
+design-a-feed-that-works-offline
+design-an-app-that-tracks-a-run
