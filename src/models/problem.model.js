@@ -98,6 +98,8 @@ const problemSchema = new mongoose.Schema({
     editorial: {
         type: String
     },
+    // Of code: what a good design has, and tests can't see. Users tick it themselves
+    checklist: { type: [String], default: undefined },
     // Reference solutions. Never for users
     solutions: [{ _id: false, language: { type: String, enum: LANGUAGES, required: true }, code: { type: String, required: true } }],
     status: {

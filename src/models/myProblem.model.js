@@ -7,7 +7,9 @@ const myProblemSchema = new mongoose.Schema({
     problemId: { type: mongoose.Schema.Types.ObjectId, required: true },
     bookmarkedAt: Date,
     note: { type: String, maxlength: MAX_NOTE_LENGTH },
-    noteUpdatedAt: Date
+    noteUpdatedAt: Date,
+    // The points of the problem's checklist, by their number
+    ticked: { type: [Number], default: undefined }
 });
 myProblemSchema.index({ userId: 1, problemId: 1 }, { unique: true });
 myProblemSchema.index({ userId: 1, noteUpdatedAt: -1 });

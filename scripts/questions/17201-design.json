@@ -1,0 +1,644 @@
+{
+  "questions": [
+    {
+      "title": "One Interface for Two Services",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "Your shop uses the interface `PaymentProvider`. A new provider has a library with other method names, which you can't change. You write a class that implements `PaymentProvider` and calls the library. Which pattern is this?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Adapter",
+            "isRight": true
+          },
+          {
+            "text": "Facade",
+            "isRight": false
+          },
+          {
+            "text": "Proxy",
+            "isRight": false
+          },
+          {
+            "text": "Bridge",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "An adapter gives something that exists the interface that is expected. A facade would also hide a library, but behind a new and simpler interface of its own choice."
+    },
+    {
+      "title": "The Same Order of Steps",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "A base class imports files: it opens, reads, checks and saves, always in this order. Subclasses only write how one line is read. Which pattern is this?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Template Method",
+            "isRight": true
+          },
+          {
+            "text": "Strategy",
+            "isRight": false
+          },
+          {
+            "text": "Factory Method",
+            "isRight": false
+          },
+          {
+            "text": "Builder",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The order is fixed in one method of the base class, and subclasses fill in the steps. With a strategy, the step would be an object that is passed in, without a subclass."
+    },
+    {
+      "title": "Like a Document in an Office",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "An order behaves differently as `new`, `paid`, `sent` and `returned`, and it moves from one to the next by itself. Every method has the same long `switch`. Which pattern removes it?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "State",
+            "isRight": true
+          },
+          {
+            "text": "Strategy",
+            "isRight": false
+          },
+          {
+            "text": "Observer",
+            "isRight": false
+          },
+          {
+            "text": "Memento",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Each state becomes a class with these methods, and the order passes its calls on. A strategy has the same diagram, but is chosen from outside and doesn't change by itself."
+    },
+    {
+      "title": "Undo in a Drawing Program",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "Each action of a drawing program should be able to be taken back and done again, and written into a list. Which pattern makes an object of each action?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Command",
+            "isRight": true
+          },
+          {
+            "text": "Memento",
+            "isRight": false
+          },
+          {
+            "text": "Visitor",
+            "isRight": false
+          },
+          {
+            "text": "Mediator",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A command knows how to do something and how to take it back. A memento would also allow undo, but by storing the whole state, which is large for a drawing."
+    },
+    {
+      "title": "A Folder in a Folder",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "`size()` should work for a file as well as for a folder with more folders in it, without asking what it is. Which pattern is this?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Composite",
+            "isRight": true
+          },
+          {
+            "text": "Decorator",
+            "isRight": false
+          },
+          {
+            "text": "Flyweight",
+            "isRight": false
+          },
+          {
+            "text": "Iterator",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Files and folders have the same interface, and a folder adds up what is in it. A decorator also contains something with the same interface, but exactly one, to which it adds something."
+    },
+    {
+      "title": "Layers of a Stream",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "`new BufferedReader(new InputStreamReader(new GZIPInputStream(file)))`: each object wraps another one and adds something. Which pattern is behind the streams of Java?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Decorator",
+            "isRight": true
+          },
+          {
+            "text": "Composite",
+            "isRight": false
+          },
+          {
+            "text": "Chain of Responsibility",
+            "isRight": false
+          },
+          {
+            "text": "Builder",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A `GZIPInputStream` and a file are both an `InputStream`, and one can wrap the other, in any combination. The `InputStreamReader` in the middle is, strictly speaking, an adapter: it makes a reader out of a stream."
+    },
+    {
+      "title": "Who Is Logged In",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "A web server calls one function after the other: check the login, count the requests, check the rights, and show the page. Each can stop the request or pass it on. Which pattern is this?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Chain of Responsibility",
+            "isRight": true
+          },
+          {
+            "text": "Observer",
+            "isRight": false
+          },
+          {
+            "text": "Template Method",
+            "isRight": false
+          },
+          {
+            "text": "Mediator",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The middleware of Express and the filters of Spring work like this. Observers would all be called, and none of them could stop the others."
+    },
+    {
+      "title": "Letters of a Long Text",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "An editor has a million letters. Each object would store its font, size and color. Instead, letters that look the same share one object. Which pattern is this, and what must the shared object be?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Flyweight, and it must not change",
+            "isRight": true
+          },
+          {
+            "text": "Prototype, and it must be copied deeply",
+            "isRight": false
+          },
+          {
+            "text": "Singleton, and it must be made first",
+            "isRight": false
+          },
+          {
+            "text": "Proxy, and it must be loaded late",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "What is the same is shared, and the place in the text stays outside. If somebody could change the shared object, a whole lot of letters would change."
+    },
+    {
+      "title": "Loaded on the First Click",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "`order.getCustomer()` looks like a simple getter, but the customer is loaded from the database only when it is called. What does the framework put there?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "A proxy",
+            "isRight": true
+          },
+          {
+            "text": "An adapter",
+            "isRight": false
+          },
+          {
+            "text": "A prototype",
+            "isRight": false
+          },
+          {
+            "text": "A mediator",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The proxy looks like a customer, and loads the real one when it is needed. That is why such a getter in a loop can send a thousand queries without anybody noticing."
+    },
+    {
+      "title": "Pizza With Everything",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "`new Pizza(true, false, false, true, null, 2)`: nobody knows what the values mean. Which pattern helps, if the pizza shouldn't change after it is made?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Builder",
+            "isRight": true
+          },
+          {
+            "text": "Abstract Factory",
+            "isRight": false
+          },
+          {
+            "text": "Decorator",
+            "isRight": false
+          },
+          {
+            "text": "Singleton",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "`Pizza.builder().cheese().size(2).build()` names every part and checks the whole at the end. In languages with named arguments, a constructor is enough."
+    },
+    {
+      "title": "Buttons of Two Systems",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "A program runs on Windows and macOS. It makes buttons, menus and windows, and they must never be mixed. Which pattern makes sure of that?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Abstract Factory",
+            "isRight": true
+          },
+          {
+            "text": "Factory Method",
+            "isRight": false
+          },
+          {
+            "text": "Strategy",
+            "isRight": false
+          },
+          {
+            "text": "Composite",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "There is one factory for each system, with a method for each thing. Whoever has the factory for macOS can't get a button for Windows from it. A factory method makes only one kind of thing."
+    },
+    {
+      "title": "Too Many Subclasses",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "There are `RedCircle`, `BlueCircle`, `RedSquare` and `BlueSquare`, and next, somebody wants a triangle and green. Which idea stops this from growing?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Shapes get a color as a part, which is a bridge",
+            "isRight": true
+          },
+          {
+            "text": "Each class becomes a singleton",
+            "isRight": false
+          },
+          {
+            "text": "Colors inherit from shapes",
+            "isRight": false
+          },
+          {
+            "text": "One class with a large `switch`",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Shape and color have nothing to do with each other. If a shape has a color, there are 3 + 3 classes and not 3 × 3. This is also what \"prefer composition over inheritance\" means."
+    },
+    {
+      "title": "Everybody Talks to Everybody",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "In a form, choosing a country changes the list of cities, the tax and the button, and each of them changes others. Each part knows all others. Which pattern brings this into one place?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Mediator",
+            "isRight": true
+          },
+          {
+            "text": "Facade",
+            "isRight": false
+          },
+          {
+            "text": "Visitor",
+            "isRight": false
+          },
+          {
+            "text": "Iterator",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The parts only tell the mediator what has happened, and it knows what follows. A facade makes a group of classes easier for those outside, but the classes don't know it."
+    },
+    {
+      "title": "A New Check for Every Node",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "A compiler has 40 kinds of nodes that hardly change. Every month, there is another operation on all of them. Which pattern fits, and when would it not?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Visitor, but not if there are often new kinds of nodes",
+            "isRight": true
+          },
+          {
+            "text": "Visitor, but not if there are often new operations",
+            "isRight": false
+          },
+          {
+            "text": "Observer, but not if there are many nodes",
+            "isRight": false
+          },
+          {
+            "text": "Interpreter, but not if nodes are in a tree",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Each operation is a new class, and no node is touched. But a new kind of node needs a new method in every visitor."
+    },
+    {
+      "title": "The Trouble With One Object",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "Which of these is the usual argument against a singleton?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Its state is shared by everything, so tests influence each other, and nobody sees who depends on it",
+            "isRight": true
+          },
+          {
+            "text": "It needs more memory than several objects",
+            "isRight": false
+          },
+          {
+            "text": "It can't implement an interface",
+            "isRight": false
+          },
+          {
+            "text": "It is slower than a static method",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "A singleton is a global variable with a nicer name. Passing the one object to those who need it keeps the advantage, and a test can pass another one."
+    },
+    {
+      "title": "Keep the Right Things Together",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "A design is good if classes have...",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "high cohesion and low coupling",
+            "isRight": true
+          },
+          {
+            "text": "low cohesion and high coupling",
+            "isRight": false
+          },
+          {
+            "text": "high cohesion and high coupling",
+            "isRight": false
+          },
+          {
+            "text": "low cohesion and low coupling",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Cohesion: what is in a class belongs together. Coupling: how much a class has to know about others. So a change usually stays within one class."
+    },
+    {
+      "title": "Don't Talk to Strangers",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "`order.getCustomer().getAddress().getCity().getTax()` appears in many places. Which rule does it break, and what would help?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "The Law of Demeter: ask the order for `tax()`",
+            "isRight": true
+          },
+          {
+            "text": "Open and closed: make all classes final",
+            "isRight": false
+          },
+          {
+            "text": "Substitution by Liskov: use an interface for the city",
+            "isRight": false
+          },
+          {
+            "text": "Interface segregation: split the address",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Each of these places knows how four classes are connected, and breaks if one of them changes. If the order answers itself, only it has to know."
+    },
+    {
+      "title": "An Arrow With a Filled Diamond",
+      "difficulty": "medium",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "In a class diagram, a line from `Order` to `OrderLine` has a **filled** diamond at `Order`. What does it say?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Order lines are parts of the order, and don't exist without it",
+            "isRight": true
+          },
+          {
+            "text": "An order line is a kind of order",
+            "isRight": false
+          },
+          {
+            "text": "The order uses order lines only for a moment",
+            "isRight": false
+          },
+          {
+            "text": "Both exist independently of each other",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "That is a composition. An empty diamond, an aggregation, is for parts that also live on their own, such as the players of a team. A hollow triangle would be inheritance."
+    },
+    {
+      "title": "How to Begin",
+      "difficulty": "easy",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "In an interview, you hear: \"Design a parking lot.\" What do you do first?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Ask what it has to do and what not, and how large it is",
+            "isRight": true
+          },
+          {
+            "text": "Draw all classes with their fields",
+            "isRight": false
+          },
+          {
+            "text": "Choose three patterns that fit",
+            "isRight": false
+          },
+          {
+            "text": "Write the class for a car",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "The task is open on purpose. Are there several floors, who pays, and how? Then name the main objects, say what they do, write the most important methods, and only then look for patterns."
+    },
+    {
+      "title": "Two Cars, One Space",
+      "difficulty": "hard",
+      "tags": [
+        "CS Basics",
+        "OOP",
+        "Design"
+      ],
+      "description": "Two cars get the last free space at the same time: both threads see it as free, and both take it. What is the best fix?",
+      "question": {
+        "type": "options",
+        "options": [
+          {
+            "text": "Find and take the space in one step that nobody can interrupt, such as with a lock or `compareAndSet`",
+            "isRight": true
+          },
+          {
+            "text": "Look twice whether the space is free",
+            "isRight": false
+          },
+          {
+            "text": "Make the list of spaces `volatile`",
+            "isRight": false
+          },
+          {
+            "text": "Make the parking lot a singleton",
+            "isRight": false
+          }
+        ]
+      },
+      "editorial": "Looking and taking have to be one step. Looking twice only makes the gap smaller. `volatile` makes changes visible to others, but doesn't join two steps. A lock for each floor lets more cars through than one for the whole lot."
+    }
+  ]
+}

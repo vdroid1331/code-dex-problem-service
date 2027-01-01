@@ -31,6 +31,12 @@ class MyProblemRepository {
             : MyProblem.updateOne({ userId, problemId }, { $unset: { bookmarkedAt: 1 } });
     }
 
+    saveTicked(userId, problemId, ticked) {
+        return ticked.length > 0
+            ? this.#update(userId, problemId, { $set: { ticked } })
+            : MyProblem.updateOne({ userId, problemId }, { $unset: { ticked: 1 } });
+    }
+
     countBookmarks(userId) {
         return MyProblem.countDocuments({ userId, bookmarkedAt: { $exists: true } });
     }

@@ -12,8 +12,8 @@ const isReadable = ({ status, publishedVersion }) => status === 'published' || (
 /** Problems with code. Most were saved before there were other kinds */
 const CODE = { kind: { $in: [null, 'code'] } };
 const takesCode = ({ kind }) => CODE.kind.$in.includes(kind ?? null);
-/** Nobody expects machine learning in an interview about algorithms, or as the problem of the day. All of those have this tag. */
-const NOT_ML = { tags: { $ne: 'Machine Learning' } };
+/** Nobody expects machine learning in an interview about algorithms, or as the problem of the day. And to design classes takes longer. All of those have one of these tags. */
+const GENERAL = { tags: { $nin: ['Machine Learning', 'Low-Level Design', 'Design Patterns'] } };
 /** Also by contests, which show a problem that nobody else can read yet. */
 const isUsable = problem => problem.status === 'reserved' || isReadable(problem);
 
@@ -24,7 +24,7 @@ function checkMayEdit(user) {
 
 /** What the panel edits, from a problem that was added by a script. */
 function toContent(problem) {
-    const { _id, kind, question, title, slug, difficulty, tags, companies, description, editorial, checker, limits, signature, codeStubs, solutions } = problem;
+    const { _id, kind, question, title, slug, difficulty, tags, companies, description, editorial, checklist, checker, limits, signature, codeStubs, solutions } = problem;
     return {
         kind: kind ?? 'code',
         ...(question && { question }),
@@ -35,6 +35,7 @@ function toContent(problem) {
         companies: companies ?? [],
         description,
         editorial: editorial ?? '',
+        checklist: checklist ?? [],
         checker: checker ?? { type: 'exact' },
         limits: limits ?? {},
         ...(signature && { signature }),
@@ -43,9 +44,9 @@ function toContent(problem) {
     };
 }
 
-/** Versions from before kinds, companies or signatures were saved have none. The code often tells the signature. */
+/** Versions from before kinds, companies, checklists or signatures were saved have none. The code often tells the signature. */
 function withSignature(older) {
-    const content = { kind: 'code', companies: [], ...older };
+    const content = { kind: 'code', companies: [], checklist: [], ...older };
     if(!takesCode(content)) return content;
     const signature = content.signature ?? findSignature(content.codeStubs);
     return signature ? { ...content, signature } : content;
@@ -57,6 +58,7 @@ const toTests = problem => problem.testCases.map(({ input, output, isSample }) =
 function findMissing({ content, testStats, validation }, enabledLanguages) {
     if(!takesCode(content)) return findMissingInQuestion(content);
     const missing = [];
+    if(content.checklist?.some(point => !point.trim())) missing.push('Write all points of the checklist');
     if(testStats.count === 0) missing.push('Add tests');
     else if(testStats.samples === 0) missing.push('Mark at least one test as a sample');
     const languages = content.codeStubs.map(({ language }) => language).filter(language => enabledLanguages.includes(language));
@@ -70,4 +72,4 @@ function findMissing({ content, testStats, validation }, enabledLanguages) {
     return missing;
 }
 
-module.exports = { checkMayEdit, CODE, findMissing, isReadable, isUsable, LISTED, NOT_ML, READABLE, takesCode, toContent, toTests, withSignature };
+module.exports = { checkMayEdit, CODE, findMissing, GENERAL, isReadable, isUsable, LISTED, READABLE, takesCode, toContent, toTests, withSignature };

@@ -20,7 +20,7 @@ Fill in `INTERNAL_API_KEY` in `.env` first. The submission service and the evalu
     npm run seed
     npm run seed:check
 
-`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 923 [questions](#questions) in `scripts/questions`, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), and 31 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
+`seed` adds the 39 problems in `scripts/problems`, 25 of them about databases, the 943 [questions](#questions) in `scripts/questions`, 546 about machine learning, language processing, maths and data science in [`scripts/ml`](scripts/ml/README.md), 64 about the design of classes in [`scripts/design`](scripts/design/README.md), and 33 study plans. It also adds the plans of LeetCode, NeetCode and Striver (TUF), and our own for techniques such as sliding windows and union find, in `scripts/plans`, if at least half of their problems are here. For that, import those of LeetCode first, as `scripts/leetcode/README.md` describes: `seed:leetcode` adds the plans, too. `seed:check` submits their reference solutions in
 every language, which all have to be accepted. A token is only valid for 15 minutes, and checking all takes longer, so check them in parts: `npm run seed:check -- 1/5`, and so on. For that, all services have to be running, and `CHECK_TOKEN`
 has to be an access token: `npm run --silent cli -- check-token` in the auth service prints one.
 
@@ -46,6 +46,12 @@ evaluator keeps the tests until then.
 Their solutions are functions for NumPy or PyTorch, and they have no signature. [`scripts/ml/README.md`](scripts/ml/README.md) explains how to add one, and how to import those of Deep-ML. All have the tag "Machine Learning": those are never the problem of the day, and not in interviews.
 
 A block ```` ```math ```` in a statement is a formula in LaTeX.
+
+## Design problems
+
+They ask for one class with several methods, and tests call these in an order, as in LeetCode's design problems. What tests can't see is how the code is built. For that, any problem with code can have a `checklist`, which the admin panel edits under "Statement". The page shows it below the editorial. `PUT /api/v1/my-problems/:id/checklist` saves what a user ticks, which only they see.
+
+A block ```` ```mermaid ```` is a diagram. [`scripts/design/README.md`](scripts/design/README.md) explains how to add a problem. Those with the tag "Low-Level Design" or "Design Patterns" are never the problem of the day, and not in interviews.
 
 ## Questions
 
@@ -163,7 +169,7 @@ and a `pagination` object with `page`, `limit`, `total` and `totalPages`. `limit
 
 These narrow the list, and can be combined:
 
-- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), and problems from the admin panel at 20001. In a contest it isn't shown
+- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), design at 17001, and problems from the admin panel at 20001. In a contest it isn't shown
 - `difficulty`: `easy`, `medium` or `hard`
 - `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each, with `kind` only of one kind
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`

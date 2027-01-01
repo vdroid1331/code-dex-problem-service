@@ -1,4 +1,4 @@
-const { ConflictError } = require('codedex-shared/server');
+const { BadRequestError, ConflictError } = require('codedex-shared/server');
 
 const parsePagination = require('../utils/pagination');
 
@@ -16,12 +16,19 @@ class MyProblemService {
     async get(user, idOrSlug) {
         const problem = await this.problemService.getProblem(idOrSlug);
         const mine = await this.myProblemRepository.get(user.id, problem._id);
-        return { isBookmarked: Boolean(mine?.bookmarkedAt), note: mine?.note ?? '' };
+        return { isBookmarked: Boolean(mine?.bookmarkedAt), note: mine?.note ?? '', ticked: mine?.ticked ?? [] };
     }
 
     async saveNote(user, idOrSlug, { note }) {
         const problem = await this.problemService.getProblem(idOrSlug);
         await this.myProblemRepository.saveNote(user.id, problem._id, note.trim() ? note : '');
+    }
+
+    async saveChecklist(user, idOrSlug, { ticked }) {
+        const problem = await this.problemService.getProblem(idOrSlug);
+        const points = problem.checklist?.length ?? 0;
+        if(ticked.some(index => index >= points)) throw new BadRequestError('The checklist has changed. Reload the page.');
+        await this.myProblemRepository.saveTicked(user.id, problem._id, [...new Set(ticked)]);
     }
 
     async saveBookmark(user, idOrSlug, { isBookmarked }) {

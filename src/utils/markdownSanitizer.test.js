@@ -59,6 +59,12 @@ test('keeps charts as they are', () => {
     assert.doesNotMatch(render('~~~chart\n<script>alert(1)</script>\n~~~'), /<script/i);
 });
 
+test('keeps diagrams as they are', () => {
+    const diagram = '```mermaid\nclassDiagram\n    class Shape {\n        <<interface>>\n        +area() int\n    }\n    Shape <|-- Circle\n    Shape "1" o-- "*" Group~T~\n```';
+    assert.ok(sanitize(`Our classes:\n\n${diagram}\n\nMore`).includes(diagram));
+    assert.doesNotMatch(render('~~~mermaid\n<script>alert(1)</script>\n~~~'), /<script/i);
+});
+
 test('goes on counting after something between two items', () => {
     assert.match(sanitize('1. One\n\n```math\nx\n```\n\n2. Two\n3. Three'), /^1\. +One[^]*\n2\. +Two\n3\. +Three/);
 });
