@@ -2,18 +2,19 @@ const { saveKnownSchema, saveReadSchema } = require('codedex-shared/contracts');
 const { parseBody } = require('codedex-shared/server');
 
 const { fetchProgress } = require('../apis/submissionApi');
+const { createProjectService, files } = require('../config/projects');
 const { LearnProgressRepository, ProblemListRepository, ProblemRepository } = require('../repositories');
 const { LearnService, ProblemService } = require('../services');
 const { answer } = require('../utils/answer');
-const { readLearnFiles } = require('../utils/learnFiles');
 
 const problemRepository = new ProblemRepository();
 const learn = new LearnService({
-    ...readLearnFiles(),
+    articles: files.articles, roadmaps: files.roadmaps,
     problemRepository,
     listRepository: new ProblemListRepository(),
     progressRepository: new LearnProgressRepository(),
-    problemService: new ProblemService(problemRepository, fetchProgress)
+    problemService: new ProblemService(problemRepository, fetchProgress),
+    projectService: createProjectService()
 });
 
 module.exports = {

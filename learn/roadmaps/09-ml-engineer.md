@@ -59,6 +59,7 @@ Shadow, canary, test, and a way back.
 after: problem
 plan: ML Engineer / Keep an eye on it: 7
 plan: ML Engineer / Fair and explainable: 2
+build: recommendations
 Labels come late. What do you watch until then?
 
 ## The interview

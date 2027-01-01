@@ -38,6 +38,11 @@ class DiscussionRepository {
         return (await Post.create(post)).toObject();
     }
 
+    /** The post in which a user shows a project. */
+    findShown(authorId, slug) {
+        return Post.findOne({ authorId, 'project.slug': slug }).select('_id').lean();
+    }
+
     /** What the comments below a problem belong to. Made when it is asked for the first time. */
     async getThread(problemId, title) {
         const find = () => Post.findOneAndUpdate(

@@ -1,11 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { readPlans } = require('../../scripts/plans/seedPlans');
-const { parseArticle, parseRoadmap, readLearnFiles } = require('./learnFiles');
+const { PROJECT_TRACKS } = require('codedex-shared/contracts');
 
-const { articles, roadmaps } = readLearnFiles();
-const seeded = new Map(['problems', 'questions', 'systems', 'hr', 'tables', 'backend', 'frontend'].flatMap(name => require(`../../scripts/${name}`)).map(({ problem }) => [problem.slug, problem]));
+const { readPlans } = require('../../scripts/plans/seedPlans');
+const { parseArticle, parseProject, parseRoadmap, readLearnFiles } = require('./learnFiles');
+
+const { articles, roadmaps, projects } = readLearnFiles();
+const seeded = new Map(['problems', 'questions', 'systems', 'hr', 'ml', 'design', 'tables', 'backend', 'frontend'].flatMap(name => require(`../../scripts/${name}`)).map(({ problem }) => [problem.slug, problem]));
 
 test('Every article has a quiz that can be checked, and its links lead somewhere', () => {
     assert.ok(articles.length >= 40);
@@ -40,9 +42,26 @@ test('Every step of a roadmap has something to do, also without the import', () 
     }
 });
 
+test('Every track has two projects, and their milestones lead to problems that exist', () => {
+    for(const track of PROJECT_TRACKS) assert.ok(projects.filter(project => project.track === track).length >= 2, track);
+    for(const { slug, summary, skills, milestones } of projects) {
+        assert.ok(summary.length <= 200 && skills.length >= 3 && milestones.length >= 4, slug);
+        for(const { id, solve, checklist } of milestones) {
+            assert.ok(checklist.length >= 2, `${slug}/${id}`);
+            for(const problem of solve) assert.ok(seeded.has(problem), `${slug}/${id}: ${problem}`);
+        }
+    }
+});
+
 test('Mistakes in the files are found', () => {
     assert.throws(() => parseArticle('a', '# Title\nCooking\nSummary\n---\nText'), /needs a title/);
     const { stages: [{ steps: [step] }] } = parseRoadmap('r', '# R\n1 week\nAbout it\n## One\n### a: First\nread: x, y\nplan: P / Trees: and more: 3\nSome *text*');
-    assert.deepStrictEqual(step, { id: 'a', title: 'First', after: [], read: ['x', 'y'], solve: [], plans: [{ title: 'P', section: 'Trees: and more', goal: 3 }], text: 'Some *text*' });
+    assert.deepStrictEqual(step, { id: 'a', title: 'First', after: [], read: ['x', 'y'], solve: [], build: [], plans: [{ title: 'P', section: 'Trees: and more', goal: 3 }], text: 'Some *text*' });
     assert.throws(() => parseRoadmap('r', '# R\n1 week\nAbout\n## One\n### a: First\nplan: P'), /is not "plan/);
+
+    const project = 'track: Backend\nlevel: easy\nhours: 5\nskills: a, b\nAbout it\n---\nText\n## one: First\nsolve: x\nDo it\n- [ ] It works\n> hint: Look here';
+    const { track, hours, skills, milestones: [milestone] } = parseProject('p', `# P\n${project}`);
+    assert.deepStrictEqual([track, hours, skills, milestone.text, milestone.hints, milestone.checklist.map(({ text }) => text)], ['Backend', 5, ['a', 'b'], 'Do it', ['Look here'], ['It works']]);
+    assert.throws(() => parseProject('p', `# P\n${project.replace('- [ ] ', '')}`), /has no checklist/);
+    assert.throws(() => parseProject('p', `# P\n${project}\n- [ ] It works`), /twice/);
 });

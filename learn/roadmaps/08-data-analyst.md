@@ -41,6 +41,7 @@ How large, how long, and when to stop.
 after: statistics, experiments
 read: star-schemas
 plan: Data Analyst / Cases, data and charts: 4
+build: growth-report
 "Revenue fell by 10 percent. What do you do?" Practise taking a number apart.
 
 ## Ready

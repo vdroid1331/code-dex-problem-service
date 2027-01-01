@@ -62,6 +62,7 @@ read: stories-for-hr
 plan: Forward Deployed Engineer / Talk about it: 5
 plan: Forward Deployed Engineer / Do they use it?: 2
 plan: Forward Deployed Engineer / Leave it in good hands: 2
+build: connector
 Bad news early, and with a proposal.
 
 ## The hardest question

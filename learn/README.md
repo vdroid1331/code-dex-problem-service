@@ -1,6 +1,6 @@
-# Articles and roadmaps
+# Articles, roadmaps and projects
 
-The service reads these files when it starts. `npm test` checks that all articles, questions, problems and sections of study plans they name exist.
+The service reads these files when it starts. `npm test` checks that all articles, projects, questions, problems and sections of study plans they name exist.
 
 ## An article: `articles/NNN-name.md`
 
@@ -26,12 +26,32 @@ The topic is one of `ARTICLE_TOPICS` in `codedex-shared`. The quiz consists of c
     after: id-of-a-step, another-one
     read: article, another-article
     solve: slug-of-a-problem
+    build: slug-of-a-project
     plan: Title of a Plan / Section: 4
     plan: Title of a Plan: 5
     What to look for, in Markdown.
 
 Each stage is a row, and lines lead from the steps in `after`, which have to be in a stage before. The number after a plan says how many of its problems are enough. The id must stay the same, as what users marked is saved with it.
 
-A step is done when all articles are read, all problems under `solve` are solved and enough of each plan are, or when the user says "I know this already". Plans that need an import may be missing, so every step also needs an article, or problems that come with CodeDex.
+A step is done when all articles are read, all problems under `solve` are solved, all milestones of the projects under `build` are done and enough of each plan are, or when the user says "I know this already". Plans that need an import may be missing, so every step also needs an article, or problems that come with CodeDex.
+
+## A project: `projects/NN-name.md`
+
+    # Title
+    track: Backend
+    level: easy
+    hours: 15
+    skills: HTTP, SQL
+    What it is, in one or two sentences, up to 200 characters.
+    ---
+    Why it is worth building, in Markdown
+    ## id: Title of a milestone
+    read: article
+    solve: slug-of-a-problem
+    What to do, in Markdown.
+    - [ ] Something one can see or try
+    > hint: Something that helps
+
+The track is one of `PROJECT_TRACKS` in `codedex-shared`, and each has at least two projects. A milestone is done when its whole checklist is, which only the user can tell. An item is saved under a hash of its text, so it may move, but a changed text has to be checked again.
 
 All texts are our own. Please don't copy from other roadmaps: most don't allow it.

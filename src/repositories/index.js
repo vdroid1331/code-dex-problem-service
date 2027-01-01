@@ -7,5 +7,6 @@ module.exports = {
     MyProblemRepository: require('./myProblem.repository'),
     ProblemListRepository: require('./problemList.repository'),
     ProblemRepository: require('./problem.repository'),
-    ProblemVersionRepository: require('./problemVersion.repository')
+    ProblemVersionRepository: require('./problemVersion.repository'),
+    ProjectProgressRepository: require('./projectProgress.repository')
 };

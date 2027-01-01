@@ -8,6 +8,7 @@ module.exports = {
     Problem: require('./problem.model'),
     ProblemList: require('./problemList.model'),
     ProblemVersion: require('./problemVersion.model'),
+    ProjectProgress: require('./projectProgress.model'),
     ReportCase: require('./reportCase.model'),
     TestSet: require('./testSet.model'),
     Vote: require('./vote.model'),
