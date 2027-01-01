@@ -12,6 +12,7 @@ const toOptionId = (problemId, { text }) => shorten(`${problemId}:${text}`);
 function toShown({ _id, question, day }, userId = '') {
     if(question.type === 'number') return { type: 'number', unit: question.unit ?? '', ...(day && { day }) };
     if(question.type === 'written') return { type: 'written' };
+    if(question.type === 'design') return { type: 'design', estimates: question.estimates.map(({ text, unit = '' }) => ({ text, unit })) };
     const options = question.options.map(option => ({ id: toOptionId(_id, option), text: useLocalImages(option.text) }));
     if(question.isShuffled !== false) {
         const place = ({ id }) => shorten(`${userId}:${id}`);
@@ -25,18 +26,24 @@ function toReview({ _id, question, editorial }) {
     return {
         explanation: useLocalImages(editorial ?? ''),
         ...(question.type === 'options' && { rightIds: question.options.filter(({ isRight }) => isRight).map(option => toOptionId(_id, option)) }),
-        ...(question.type === 'number' && { number: { answer: question.answer, tolerance: question.tolerance ?? 0, unit: question.unit ?? '' } })
+        ...(question.type === 'number' && { number: { answer: question.answer, tolerance: question.tolerance ?? 0, unit: question.unit ?? '' } }),
+        ...(question.type === 'design' && { estimates: question.estimates.map(({ answer, tolerance = 0 }) => ({ answer, tolerance })) })
     };
 }
 
 /** Numbers such as 0.1 + 0.2 aren't exact. */
 const isClose = (a, b, tolerance) => Math.abs(a - b) <= tolerance + 1e-9 * Math.max(1, Math.abs(b));
 
-/** Whether an answer is right. Several options only count together. Written answers have no verdict, only a checklist. */
+/** Whether an answer is right. Several options only count together. Written answers have no verdict, only a checklist, and designs also have estimates. */
 function check({ _id, kind, question }, answer) {
     const base = { problemId: String(_id), kind, isOutdated: false };
     if(answer.type !== question.type) return { ...base, isOutdated: true };
     if(question.type === 'written') return { ...base, checklist: question.checklist };
+    if(question.type === 'design') {
+        const { estimates, checklist } = question;
+        const given = estimates.map((_, i) => answer.estimates[i] ?? null);
+        return { ...base, checklist, estimates: given.map((value, i) => value === null ? null : isClose(value, estimates[i].answer, estimates[i].tolerance ?? 0)) };
+    }
     if(question.type === 'number') return { ...base, isRight: isClose(answer.value, question.answer, question.tolerance ?? 0) };
 
     const ids = new Set(answer.ids);
@@ -59,11 +66,16 @@ function findMissingInQuestion({ question, editorial }) {
         if(right > 1 && !question.hasSeveral) missing.push('Mark only one option as right, or let users choose several');
     }
     if(question.type === 'number' && typeof question.answer !== 'number') missing.push('Write the right number');
-    if(question.type === 'written') {
+    if(question.type === 'design') {
+        if(question.estimates.some(({ text }) => !text.trim())) missing.push('Write what every estimate asks for');
+        if(question.estimates.some(({ answer }) => typeof answer !== 'number')) missing.push('Write the right number of every estimate');
+    }
+    const isWritten = ['written', 'design'].includes(question.type);
+    if(isWritten) {
         if(question.checklist.length === 0) missing.push('Add a point to the checklist');
         if(question.checklist.some(text => !text.trim())) missing.push('Write a text for every point of the checklist');
     }
-    if(!editorial.trim()) missing.push(question.type === 'written' ? 'Write a model answer' : 'Write an explanation');
+    if(!editorial.trim()) missing.push(isWritten ? 'Write a model answer' : 'Write an explanation');
     return missing;
 }
 

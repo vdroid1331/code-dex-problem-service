@@ -139,9 +139,12 @@ class ProblemService {
     /** For an interview, the easiest first. There can be fewer than `count`. Only for other services. */
     async pick({ kind, count, difficulty, company, solved, exclude }) {
         const toIds = ids => ids.filter(id => OBJECT_ID.test(id)).map(id => new Types.ObjectId(id)); // aggregate doesn't do that
+        const isDesign = kind === 'design';
+        const code = {
+            'testCases.0': { $exists: true }, 'codeStubs.language': { $in: kind === 'sql' ? TABLE_LANGUAGES : METHOD_LANGUAGES }, ...GENERAL
+        };
         const filter = {
-            'codeStubs.language': { $in: kind === 'sql' ? TABLE_LANGUAGES : METHOD_LANGUAGES }, ...GENERAL,
-            ...(difficulty && { difficulty }), ...(company && { companies: company })
+            ...(isDesign ? { 'question.type': 'design' } : code), ...(difficulty && { difficulty }), ...(company && { companies: company })
         };
         const [known, never] = [toIds(solved), toIds(exclude)];
         const picked = await this.problemRepository.pick({ ...filter, _id: { $nin: [...known, ...never] } }, count);
