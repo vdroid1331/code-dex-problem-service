@@ -17,11 +17,12 @@ test('every problem about design is valid and complete', async () => {
         assert.deepStrictEqual(Object.keys(solutions), ['PYTHON', problem.tags[0] === 'Mobile Development' ? 'KOTLIN' : 'JAVA']);
         assert.ok(problem.checklist.length >= 3 && problem.editorial.length > 200, problem.title);
         assert.ok(problem.testCases.some(({ isSample }) => isSample) && problem.testCases.filter(({ isSample }) => !isSample).length >= 3, problem.title);
-        if(solutions.JAVA) assert.match(`${problem.description}\n${problem.editorial}`, /^```mermaid\n/m, problem.title); // these are about the classes
+        if(['Low-Level Design', 'Design Patterns'].includes(problem.tags[0])) assert.match(`${problem.description}\n${problem.editorial}`, /^```mermaid\n/m, problem.title); // these are about the classes
     }
     assert.strictEqual(problems.filter(({ problem }) => problem.tags[0] === 'Low-Level Design').length, 41);
     assert.strictEqual(problems.filter(({ problem }) => problem.tags[0] === 'Design Patterns').length, 23);
     assert.strictEqual(problems.filter(({ problem }) => problem.tags[0] === 'Mobile Development').length, 24);
+    assert.strictEqual(problems.filter(({ problem }) => problem.tags[0] === 'Software Engineering').length, 12);
 });
 
 test('problems.json was made from what is in source now', () => {

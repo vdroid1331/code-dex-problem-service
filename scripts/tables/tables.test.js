@@ -29,14 +29,17 @@ test('the columns of a table are read from its SQL', () => {
 
 test('the plans of the roles have all problems that were made for them, and nothing unknown', () => {
     const all = [...sources, ...tables].map(({ problem }) => problem);
-    const inPlans = new Set(['100-data-engineer', '101-data-analyst', '102-ai-engineer', '103-backend-engineer', '105-ml-engineer', '106-forward-deployed-engineer', '107-mobile-engineer'].flatMap(name =>
+    const inPlans = new Set(['100-data-engineer', '101-data-analyst', '102-ai-engineer', '103-backend-engineer', '105-ml-engineer', '106-forward-deployed-engineer', '107-mobile-engineer', '108-sde-intern', '109-sde-1', '110-sde-2'].flatMap(name =>
         parsePlan(readFileSync(join(__dirname, `../plans/${name}.md`), 'utf8')).items.map(({ slug }) => slug)));
     // Those from 18401 to 18501 are from an open quiz, and for practice beside the plans
     const made = all.filter(({ number }) => number < 18401 || number > 18501)
-        .filter(({ tags }) => tags.some(tag => ['Data Engineering', 'Data Analysis', 'AI Engineering', 'Backend', 'ML Engineering', 'Forward Deployed', 'Mobile Development'].includes(tag))).map(({ slug }) => slug);
+        .filter(({ tags }) => tags.some(tag => ['Data Engineering', 'Data Analysis', 'AI Engineering', 'Backend', 'ML Engineering', 'Forward Deployed', 'Mobile Development', 'Software Engineering'].includes(tag))).map(({ slug }) => slug);
     assert.ok(made.length > 200);
     assert.deepStrictEqual(made.filter(slug => !inPlans.has(slug)), []);
-    const known = new Set(all.map(({ slug }) => slug));
+    // The plans for software engineers also have problems of LeetCode, which are all in older plans, too
+    const ofLeetCode = new Set(readdirSync(join(__dirname, '../plans')).filter(name => /^\d\d-/.test(name))
+        .flatMap(name => parsePlan(readFileSync(join(__dirname, '../plans', name), 'utf8')).items.map(({ slug }) => slug)));
+    const known = new Set([...all.map(({ slug }) => slug), ...ofLeetCode]);
     assert.deepStrictEqual([...inPlans].filter(slug => !known.has(slug)), []);
 });
 
