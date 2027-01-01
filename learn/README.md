@@ -1,4 +1,4 @@
-# Articles, roadmaps and projects
+# Articles, roadmaps, projects and loops
 
 The service reads these files when it starts. `npm test` checks that all articles, projects, questions, problems and sections of study plans they name exist.
 
@@ -34,6 +34,26 @@ The topic is one of `ARTICLE_TOPICS` in `codedex-shared`. The quiz consists of c
 Each stage is a row, and lines lead from the steps in `after`, which have to be in a stage before. The number after a plan says how many of its problems are enough. The id must stay the same, as what users marked is saved with it.
 
 A step is done when all articles are read, all problems under `solve` are solved, all milestones of the projects under `build` are done and enough of each plan are, or when the user says "I know this already". Plans that need an import may be missing, so every step also needs an article, or problems that come with CodeDex.
+
+## A loop: `loops/NN-name.md`
+
+    # Title
+    role: SDE 1
+    company: Name
+    asOf: 2027-01-02
+    source: What it is, and from when | https://address
+    What candidates report, in one or two sentences.
+
+    ## Name of a round
+    minutes: 90
+    questions: Aptitude 10, CS Basics 10
+    problems: 2 coding, medium, Low-Level Design
+    plan: Title of a Plan / Section
+    What to expect.
+
+`role` is one of `LOOP_ROLES` in `codedex-shared`, or missing. `company`, `asOf` and `source` belong together: a loop of a company needs all three. Write only what the sources say, in your own words. Companies don't publish their rounds, so nothing here is official.
+
+A round has `questions`, `problems` or both, which then share the clock. After the number comes the kind: `coding`, `sql`, `design`, `talk` or `page`, then a difficulty and tags if it needs them. The plans are for preparing, and the study plan of the loop takes its problems from them.
 
 ## A project: `projects/NN-name.md`
 

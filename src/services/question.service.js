@@ -31,10 +31,10 @@ class QuestionService {
     }
 
     /** At random, for a timed test. There can be fewer than `count`. */
-    async pick({ userId, count, tag, difficulty, listId, solved }) {
+    async pick({ userId, count, tag, difficulty, listId, solved, exclude = [] }) {
         const list = listId && await this.listService.getItems({ id: userId }, listId);
         const filter = { ...LISTED, kind: 'choice', ...(tag && { tags: tag }), ...(difficulty && { difficulty }) };
-        const ids = await this.problemRepository.pickIds({ filter, among: list?.ids, count, solved });
+        const ids = await this.problemRepository.pickIds({ filter, among: list?.ids, count, solved, exclude });
         return { ids, ...(list && { listTitle: list.title }) };
     }
 

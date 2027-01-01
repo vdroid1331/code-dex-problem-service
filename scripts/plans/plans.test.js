@@ -8,6 +8,7 @@ const { MAX_LIST_PROBLEMS } = require('codedex-shared/contracts');
 const mongoose = require('mongoose');
 
 const { Problem, ProblemList } = require('../../src/models');
+const { readLearnFiles } = require('../../src/utils/learnFiles');
 const { makePlans, parseCsv } = require('./makeRecent');
 const { parsePlan, readPlans, seedPlans } = require('./seedPlans');
 
@@ -21,6 +22,16 @@ test('All plans can be read, and have no problem twice', () => {
         assert.strictEqual(new Set(items.map(({ slug }) => slug)).size, items.length, title);
         for(const { slug, section } of items) assert.ok(/^[a-z0-9-]+$/.test(slug) && section.length <= 100, `${title}: ${slug}`);
     }
+});
+
+test('Plans of loops have problems for each round, and the mixed ones for each day', () => {
+    const plans = new Map(readPlans().map(plan => [plan.title, plan]));
+    const sectionsOf = title => [...new Set(plans.get(title).items.map(({ section }) => section))];
+    for(const { title, rounds } of readLearnFiles().loops) assert.deepStrictEqual(sectionsOf(`All Rounds: ${title}`), rounds.map(round => round.title), title);
+    assert.strictEqual(sectionsOf('All Rounds in 30 Days').length, 30);
+    const perDay = Object.values(Object.groupBy(plans.get('All Rounds in 30 Days').items, ({ section }) => section)).map(items => items.length);
+    assert.ok(Math.min(...perDay) >= 5, 'a day is too empty');
+    assert.strictEqual(sectionsOf('Placement Season').length, 8);
 });
 
 test('Recent plans take each problem once, from the shortest period, and compare topics', t => {

@@ -1,12 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { PROJECT_TRACKS } = require('codedex-shared/contracts');
+const { LOOP_ROLES, PROJECT_TRACKS } = require('codedex-shared/contracts');
 
 const { readPlans } = require('../../scripts/plans/seedPlans');
-const { parseArticle, parseProject, parseRoadmap, readLearnFiles } = require('./learnFiles');
+const { parseArticle, parseLoop, parseProject, parseRoadmap, readLearnFiles } = require('./learnFiles');
 
-const { articles, roadmaps, projects } = readLearnFiles();
+const { articles, roadmaps, projects, loops } = readLearnFiles();
 const seeded = new Map(['problems', 'questions', 'systems', 'hr', 'ml', 'design', 'tables', 'backend', 'frontend'].flatMap(name => require(`../../scripts/${name}`)).map(({ problem }) => [problem.slug, problem]));
 
 test('Every article has a quiz that can be checked, and its links lead somewhere', () => {
@@ -51,6 +51,35 @@ test('Every track has two projects, and their milestones lead to problems that e
             for(const problem of solve) assert.ok(seeded.has(problem), `${slug}/${id}: ${problem}`);
         }
     }
+});
+
+test('Every role has general rounds, and the seed has enough for each round', () => {
+    assert.deepStrictEqual(loops.filter(({ role, company }) => role && !company).map(({ role }) => role), LOOP_ROLES);
+    for(const field of ['slug', 'title']) assert.strictEqual(new Set(loops.map(loop => loop[field])).size, loops.length);
+    const all = [...seeded.values()];
+    for(const { slug, summary, rounds } of loops) {
+        assert.ok(summary.length <= 500, slug);
+        assert.strictEqual(new Set(rounds.map(({ title }) => title)).size, rounds.length, `${slug} has a title twice`);
+        for(const { title, questions = [], problems } of rounds) {
+            for(const { tag, count } of questions) assert.ok(all.filter(({ kind, tags }) => kind === 'choice' && tags.includes(tag)).length >= count, `${slug}/${title}: ${tag}`);
+            if(!problems?.tags) continue;
+            const { kind, count, difficulty, tags } = problems;
+            const isOfKind = { coding: ({ codeStubs }) => codeStubs?.length > 0, sql: ({ codeStubs }) => codeStubs?.length > 0,
+                talk: ({ question }) => question?.type === 'written', design: ({ question }) => question?.type === 'design', page: ({ question }) => question?.type === 'page' }[kind];
+            assert.ok(all.filter(problem => isOfKind(problem) && problem.tags.some(tag => tags.includes(tag)) && (!difficulty || problem.difficulty === difficulty)).length >= count, `${slug}/${title}`);
+        }
+    }
+});
+
+test('A loop has rounds with questions, problems and plans', () => {
+    const text = '# Acme SDE 1\nrole: SDE 1\ncompany: Acme\nasOf: 2027-01-02\nsource: A guide | https://example.com/a\nAbout it\n\n## Test\nminutes: 60\nquestions: CS Basics 5, Logic 2\nproblems: 2 coding, easy, Arrays, Graphs\nplan: P / Trees\nplan: Q\nTake your time.';
+    const { company, sources, rounds: [round] } = parseLoop('acme', text);
+    assert.deepStrictEqual([company, sources], ['Acme', [{ title: 'A guide', url: 'https://example.com/a' }]]);
+    assert.deepStrictEqual(round, { title: 'Test', minutes: 60, text: 'Take your time.', questions: [{ tag: 'CS Basics', count: 5 }, { tag: 'Logic', count: 2 }],
+        problems: { kind: 'coding', count: 2, difficulty: 'easy', tags: ['Arrays', 'Graphs'] }, plans: [{ title: 'P', section: 'Trees' }, { title: 'Q' }] });
+    assert.throws(() => parseLoop('acme', text.replace('source:', 'from:')), /also sources/);
+    assert.throws(() => parseLoop('acme', text.replace('CS Basics 5', 'CS Basics')), /is not "tag number"/);
+    assert.throws(() => parseLoop('acme', text.replace('2 coding', '9 coding')), /is wrong/);
 });
 
 test('Mistakes in the files are found', () => {
