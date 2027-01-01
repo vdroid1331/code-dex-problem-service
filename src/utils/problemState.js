@@ -13,7 +13,7 @@ const isReadable = ({ status, publishedVersion }) => status === 'published' || (
 const CODE = { kind: { $in: [null, 'code'] } };
 const takesCode = ({ kind }) => CODE.kind.$in.includes(kind ?? null);
 /** Nobody expects machine learning in an interview about algorithms, or as the problem of the day. And to design classes takes longer. All of those have one of these tags. */
-const GENERAL = { tags: { $nin: ['Machine Learning', 'Low-Level Design', 'Design Patterns', 'Data Engineering', 'AI Engineering'] } };
+const GENERAL = { tags: { $nin: ['Machine Learning', 'Low-Level Design', 'Design Patterns', 'Data Engineering', 'AI Engineering', 'Backend'] } };
 /** Also by contests, which show a problem that nobody else can read yet. */
 const isUsable = problem => problem.status === 'reserved' || isReadable(problem);
 

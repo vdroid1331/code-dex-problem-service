@@ -7,7 +7,7 @@ const Problem = require('../../src/models/problem.model');
 const { parsePlan } = require('../plans/seedPlans');
 const { describeTables, parse } = require('./format');
 const tables = require('.');
-const sources = ['ml', 'questions', 'systems', 'hr', 'problems'].flatMap(name => require(`../${name}`));
+const sources = ['ml', 'questions', 'systems', 'hr', 'problems', 'backend'].flatMap(name => require(`../${name}`));
 
 test('problems.json has every problem in source, with solutions in all three languages', async () => {
     const source = readdirSync(join(__dirname, 'source')).flatMap(file => parse(readFileSync(join(__dirname, 'source', file), 'utf8')));
@@ -29,9 +29,9 @@ test('the columns of a table are read from its SQL', () => {
 
 test('the plans of the roles have all problems that were made for them, and nothing unknown', () => {
     const all = [...sources, ...tables].map(({ problem }) => problem);
-    const inPlans = new Set(['100-data-engineer', '101-data-analyst', '102-ai-engineer'].flatMap(name =>
+    const inPlans = new Set(['100-data-engineer', '101-data-analyst', '102-ai-engineer', '103-backend-engineer'].flatMap(name =>
         parsePlan(readFileSync(join(__dirname, `../plans/${name}.md`), 'utf8')).items.map(({ slug }) => slug)));
-    const made = all.filter(({ tags }) => tags.some(tag => ['Data Engineering', 'Data Analysis', 'AI Engineering'].includes(tag))).map(({ slug }) => slug);
+    const made = all.filter(({ tags }) => tags.some(tag => ['Data Engineering', 'Data Analysis', 'AI Engineering', 'Backend'].includes(tag))).map(({ slug }) => slug);
     assert.ok(made.length > 200);
     assert.deepStrictEqual(made.filter(slug => !inPlans.has(slug)), []);
     const known = new Set(all.map(({ slug }) => slug));

@@ -12,7 +12,7 @@ These files have questions from other projects. All of them have the MIT license
 
 ## Topics only
 
-These collections showed us what data engineers, analysts and AI engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md` and `18001-ai-engineering.md`, and the problems in `scripts/tables` and `scripts/ml`, are our own.
+These collections showed us what backend engineers, data engineers, analysts and AI engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md` and `18101-backend-engineering.md`, and the problems in `scripts/backend`, `scripts/tables` and `scripts/ml`, are our own.
 
 | From | License |
 |---|---|
@@ -23,6 +23,8 @@ These collections showed us what data engineers, analysts and AI engineers are a
 | [AI Engineering Interview Questions](https://github.com/amitshekhariitbhu/ai-engineering-interview-questions) | Apache 2.0 |
 | [AI Engineer Interview Questions](https://github.com/ombharatiya/AI-Engineer-Interview-Questions) | MIT |
 | [Ultimate AI Engineering Guide](https://github.com/mchittineni/ultimate-ai-engineering-guide) | MIT |
+| [Backend Interview Questions](https://github.com/starandtina/backend-interview-questions) | MIT |
+| [Backend SWE Interview Questions](https://github.com/tamhoang1412/backend-swe-interview-questions) | None, so only its topics |
 
 ## MIT License
 
