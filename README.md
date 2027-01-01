@@ -168,7 +168,7 @@ else is below `/api/v1/admin/problems` and needs an access token in `Authorizati
 - **Checks:** `POST /:id/check` lets the evaluator run the reference solutions. A version can only be published once they
   were accepted in every language. Changing only the text keeps that result.
 - **Reserved:** ready for a contest, but a secret: it answers 404 to users, and only the submission service can show it to
-  participants. When the contest ends, it is published. What was public once can't be reserved.
+  participants. When the contest ends, it is published, and gets its number. What was public once can't be reserved.
 - **Tests:** one by one, or as a ZIP with `1.in` and `1.out` (or `1.ans`), `2.in` and so on. "sample" in a name makes a test
   visible to users. All tests of a problem can have 10 MB. `POST /:id/outputs` fills in the outputs with a reference solution.
 - **Tests from code:** `POST /:id/tests/generate` takes up to 20 pieces of Python code, which the AI or a person wrote. The
@@ -185,7 +185,7 @@ and a `pagination` object with `page`, `limit`, `total` and `totalPages`. `limit
 
 These narrow the list, and can be combined:
 
-- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), design at 17001, tables at 17601, servers at 17701, pages at 17751, and problems from the admin panel at 20001. In a contest it isn't shown
+- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), design at 17001, tables at 17601, servers at 17701, pages at 17751, and problems from the admin panel at 20001. Those get the next free one when they are published for the first time, and problems of a contest when it is over, in its order. Until then they have none
 - `difficulty`: `easy`, `medium` or `hard`
 - `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each, with `kind` only of one kind
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`

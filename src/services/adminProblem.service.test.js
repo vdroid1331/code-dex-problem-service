@@ -72,11 +72,14 @@ test('the admin panel for problems', { skip: !url && 'set TEST_DB_URL' }, async 
         assert.strictEqual((await prepare()).content.signature, undefined); // its code was written by hand
     });
 
-    await t.test('every problem gets a number of its own, also older ones', async () => {
+    await t.test('a problem gets its number when it is published, also an older one', async () => {
         const versionRepository = new ProblemVersionRepository();
         const add = fields => Problem.create({ title: 'Old', description: 'Old', ...fields });
-        const [lower, sample, old] = [await add({ number: 4150 }), await add({}), await add({ authorId: SETTER.id })];
-        await Promise.all(['One', 'Two', 'Three'].map(title => service.create(SETTER, { title })));
+        const [lower, sample, old] = [await add({ number: 4150 }), await add({}), await add({ authorId: SETTER.id, publishedVersion: 1, status: 'published' })];
+        const drafts = await Promise.all(['One', 'Two', 'Three'].map(title => service.create(SETTER, { title })));
+        assert.deepStrictEqual(await Problem.distinct('number'), [4150]);
+        await Promise.all(drafts.map(({ id }) => versionRepository.publishProblem(id, { status: 'published', publishedVersion: 1 })));
+        await versionRepository.publishProblem(drafts[0].id, { publishedVersion: 2 }); // keeps its number
         await versionRepository.addMissingNumbers();
         await versionRepository.addMissingNumbers();
 
@@ -133,8 +136,17 @@ test('the admin panel for problems', { skip: !url && 'set TEST_DB_URL' }, async 
         await service.changeStatus(ADMIN, problem.id, { ...versionOf(problem), status: 'archived' });
         await assert.rejects(publicService.getProblem('two-things'), { statusCode: 404 });
 
-        const other = await reserve(await prepare(ADMIN, 'Other'));
-        await publicService.publishReserved([other.id, problem.id]);
+        const [other, third] = [await reserve(await prepare(ADMIN, 'Other')), await reserve(await prepare(ADMIN, 'Third'))];
+        // With a number from before, like those that were reserved by an older version
+        const fourth = await reserve(await prepare(ADMIN, 'Fourth'));
+        await Problem.updateOne({ _id: fourth.id }, { number: 20001 });
+        const numberOf = async ({ id }) => (await Problem.findById(id)).number;
+        assert.deepStrictEqual([await numberOf(other), await numberOf(third)], [undefined, undefined]);
+        // In the order of the contest. Again after a crash, nothing changes
+        for(const ids of [[third.id, other.id, problem.id, fourth.id], [other.id, third.id, problem.id, fourth.id]]) {
+            await publicService.publishReserved(ids);
+            assert.deepStrictEqual([await numberOf(third), await numberOf(other), await numberOf(problem), await numberOf(fourth)], [20002, 20003, undefined, 20001]);
+        }
         assert.strictEqual((await publicService.getProblem('other')).title, 'Other');
         await assert.rejects(publicService.getProblem('two-things'), { statusCode: 404 });
         await assert.rejects(service.changeStatus(ADMIN, other.id, { ...versionOf(other), status: 'reserved' }), { statusCode: 409 });

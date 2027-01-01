@@ -279,8 +279,10 @@ class AdminProblemService {
         if(status === 'reserved' || status === 'published') {
             const { content, testsHash, number } = latest;
             const testCases = await this.versionRepository.getTests(testsHash);
-            // One write, so users never see half of a new version
-            await this.versionRepository.updateProblem(problem._id, { ...content, testCases, status, publishedVersion: number });
+            const fields = { ...content, testCases, status, publishedVersion: number };
+            if(status === 'published') await this.versionRepository.publishProblem(problem._id, fields);
+            // It gets its number when the contest is over. One from before would only leave a gap
+            else await this.versionRepository.updateProblem(problem._id, { ...fields, $unset: { number: 1 } });
         } else {
             // Nobody has seen a reserved one, so it has no public version
             await this.versionRepository.updateProblem(problem._id, { status, ...(from === 'reserved' && { $unset: { publishedVersion: 1 } }) });
