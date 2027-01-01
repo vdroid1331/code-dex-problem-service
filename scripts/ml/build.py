@@ -128,6 +128,8 @@ def build(problem):
     source = f"\n\nFrom the paper {problem['paper'].strip()}." if "paper" in problem else ""
     # Whole numbers in an array may also come back as 2.0, which is no other answer, but another text
     exact = not re.search(r"array|ints|float|weights", signature[2]) and not re.search(r"\d\.\d", json.dumps(outputs))
+    # The checker finds numbers in lists, but not behind the name in an object
+    assert exact or not any(isinstance(output, dict) for output in outputs), "numbers with a point belong into a list, not a dict"
     if exact and second: assert json.dumps(outputs) == json.dumps(shorter(others)), f"{second} finds the same numbers, but writes them differently"
     if any(kind in ("model", "models") for _, kind in signature[1]): source += FAKE_MODEL
     return {

@@ -1,6 +1,6 @@
 # Machine learning problems
 
-548 problems of our own about maths, data science, machine learning, deep learning, language processing (NLP), language models, image generation, reinforcement learning, data pipelines and applications with language models, and [45 of a course](#build-an-llm-from-scratch).
+580 problems of our own about maths, data science, machine learning, deep learning, language processing (NLP), language models, image generation, reinforcement learning, data pipelines, applications with language models and bringing models to users, and [45 of a course](#build-an-llm-from-scratch).
 266 of ours are the central idea of a research paper, with a link to it. Their texts, solutions and tests are our own. A few topics for language processing were suggested by the [NLP 100 Exercise](https://nlp100.github.io/en/).
 They have the numbers from 11001 on, and `npm run seed` adds them.
 
@@ -30,6 +30,7 @@ Problems are in `source/*.md`, one after the other:
 - **Tests** are Python, one per line, and only the arguments. The first two are examples, and small. `n(5, 3)` has normal random numbers in this shape, `u(low, high, 5, 3)` even ones, `i(low, high, 5)` whole ones, `b(5)` true or false, and `prob(5, 3)` rows that add up to 1. `Make` in `build.py` has all of them.
 - **Answers** come from the NumPy solution, and the one in PyTorch has to find the same. So a mistake would have to be in both. If a problem makes no sense in PyTorch, a second program under `--- check` takes its place, or answers worked out by hand under `--- expect`, and users only get Python.
 - **Comparing** answers with a tolerance is the rule for everything that returns arrays, so 2.0 is as good as 2. Others, such as lists of words, have to be the same text.
+- **Numbers with a point** have to be returned in a list, not as a value in a `dict`, where the checker can't find them. The build refuses it.
 - **Papers:** `--- paper` has a link and the title, as Markdown. The problem then gets the tag "Research Paper".
 
 Then build `problems.json`, which is committed. It needs PyTorch, which is in the evaluator's image. The evaluator makes it when it starts:
@@ -64,6 +65,8 @@ Their license only allows educational use, and nothing that earns money. So they
 to go before CodeDex is a business. Each one says where it comes from.
 
 ## Sources
+
+Some ideas for bringing models to users (`24-ml-engineering.md`) come from [ML Engineer from Scratch](https://github.com/ggbifulco/ml-engineer-from-scratch) (code MIT, texts CC BY 4.0). The texts, solutions and tests are our own.
 
 The ideas for the array exercises come from [DS-1000](https://github.com/xlang-ai/DS-1000), a collection of questions
 from Stack Overflow (CC BY-SA 4.0). Nothing of its text, code or tests is here.
