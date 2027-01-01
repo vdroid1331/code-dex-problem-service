@@ -61,6 +61,8 @@ Most projects are built on the user's own computer. For these, the service keeps
 
 Projects of the kind `browser` are built on CodeDex, with several files and tests for each milestone. Everything runs in the browser of the user, and the service only keeps the files: up to 200, and 2 MB together. Each save names the version it changed, so a second tab gets a 409 instead of replacing newer files. The tests decide what is done, and as the browser reports that itself, it brings no coins. A post has its own copy of the files, made when it is saved. The solutions never leave the service.
 
+Those of the kind `sandbox` have the same files, but the judge runs them. The submission service asks `GET /internal/projects/:slug/run-info` whether a milestone exists, and the evaluator fetches the saved files and the tests from `GET /internal/projects/:slug/run`. It reports to `POST /internal/projects/:slug/milestones/:id/passed` what has passed, so here nobody can say so by themselves.
+
 ## Questions
 
 A problem has a `kind`: `code`, `choice`, `written` or `page`. The last three have a `question` instead of code and tests, and all else that problems have: tags, lists, notes, comments, versions and the audit log.
@@ -238,9 +240,9 @@ Below `/api/v1`. What a user keeps is only for them:
 | `GET /articles/:slug` | One article, with its quiz. `PUT .../read` with `{ isRead }` marks it |
 | `GET /roadmaps` | Roadmaps, in pages |
 | `GET /roadmaps/:slug` | One roadmap with its steps and how far the user is. `PUT .../steps/:id/known` with `{ isKnown }` skips a step |
-| `GET /projects?kind=&track=&level=` | Projects, in pages. `kind` is `guided` or `browser` |
+| `GET /projects?kind=&track=&level=` | Projects, in pages. `kind` is `guided`, `browser` or `sandbox` |
 | `GET /projects/:slug` | One project with its milestones and how far the user is. `PUT .../items/:id` with `{ isChecked }` checks an item, and `PUT .../links` with `{ repoUrl, demoUrl }` keeps the addresses |
-| `GET`, `PUT`, `DELETE /projects/:slug/workspace` | The user's files of a project in the browser. `PUT` takes `{ files, version }` |
+| `GET`, `PUT`, `DELETE /projects/:slug/workspace` | The user's files of a project that is built here. `PUT` takes `{ files, version }` |
 | `PUT /projects/:slug/milestones/:id/results` | `{ passed }`: which goals the tests have found to be done |
 | `GET /posts/:id/workspace` | The files that a post shows |
 | `GET /my-notes` | Problems with notes, the last changed first, in pages |

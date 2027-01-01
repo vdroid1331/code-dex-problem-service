@@ -28,4 +28,4 @@ Thumbs.db
 *.sw?
 
 # LeetCode statements are copyrighted: keep them out of the repository
-data/
+/data/

@@ -38,6 +38,10 @@ Do it
     parseProject('timer', '# A Timer\ntrack: Frontend\nlevel: medium\nhours: 9\nskills: JS\nCount\n---\nWhy\n## page: See it\n## clock: Run it', {
         files: { 'index.html': 'start' }, setup: 's', solution: { 'index.html': 'secret' },
         tests: { page: [{ name: 'It shows', code: 'a' }, { name: 'It fits', code: 'b', width: 400 }], clock: [{ name: 'It runs', code: 'c' }] }
+    }),
+    parseProject('api', '# An API\ntrack: Backend\nlevel: medium\nhours: 9\nskills: HTTP\nenvironment: node\nrun: node src/main.js\nAnswer\n---\nWhy\n## first: Answer', {
+        files: { 'src/main.js': 'start' }, setup: 's', solution: { 'src/main.js': 'secret' },
+        tests: { first: [{ name: 'It answers', code: 'a' }, { name: 'It stops', code: 'b' }] }
     })
 ];
 
@@ -68,8 +72,8 @@ test('projects', { skip: !url && 'set TEST_DB_URL' }, async t => {
 
     await t.test('the list has pages and filters', async () => {
         const slugs = async query => (await service.list(undefined, query)).projects.map(({ slug }) => slug);
-        assert.deepStrictEqual(await slugs({ limit: '1', page: '2' }), ['board']);
-        assert.deepStrictEqual(await slugs({ track: 'Backend' }), ['shop']);
+        assert.deepStrictEqual(await slugs({ kind: 'guided', limit: '1', page: '2' }), ['board']);
+        assert.deepStrictEqual(await slugs({ track: 'Backend' }), ['shop', 'api']);
         assert.deepStrictEqual(await slugs({ level: 'hard' }), ['board']);
         for(const query of [{ track: 'Cooking' }, { level: ['easy'] }]) await assert.rejects(slugs(query), { statusCode: 400 });
         await assert.rejects(service.get(undefined, 'nothing'), { statusCode: 404 });
@@ -167,5 +171,25 @@ test('projects', { skip: !url && 'set TEST_DB_URL' }, async t => {
         await assert.rejects(service.saveLinks(ANN, 'shop', { repoUrl: '', demoUrl: '' }), { statusCode: 400 }, 'the post needs it');
         await discussions.savePost(ANN, post.id, { title: 'My better shop', body: 'Look', tags: [] });
         assert.strictEqual((await discussions.getPost(undefined, post.id)).project.slug, 'shop');
+    });
+
+    await t.test('in the sandbox, the judge gets the saved files and decides what is done', async () => {
+        const details = await service.get(ANN, 'api');
+        assert.deepStrictEqual([details.kind, details.workspace], ['sandbox', { files: { 'src/main.js': 'start' }, setup: 's', sandbox: { environment: 'node', command: 'node src/main.js' } }]);
+        assert.deepStrictEqual(service.getRunInfo('api', 'first'), { environment: 'node' });
+        assert.throws(() => service.getRunInfo('api', 'second'), { statusCode: 404 });
+        assert.throws(() => service.getRunInfo('timer'), { statusCode: 404 });
+
+        const ids = details.milestones[0].checklist.map(({ id }) => id);
+        await service.saveWorkspace(ANN, 'api', { files: { 'src/main.js': 'mine' }, version: 0 });
+        const run = await service.getRun('api', { userId: 'ann', milestone: 'first' });
+        assert.deepStrictEqual(run, { environment: 'node', setup: 's', files: { 'src/main.js': 'mine' }, tests: [{ id: ids[0], code: 'a' }, { id: ids[1], code: 'b' }] });
+        const program = await service.getRun('api', { userId: 'bob' });
+        assert.deepStrictEqual([program.files, program.tests, program.command], [{ 'src/main.js': 'start' }, [], ['node', 'src/main.js']]);
+
+        await assert.rejects(service.saveResults(ANN, 'api', 'first', { passed: ids }), { statusCode: 400 });
+        await service.savePassed('api', 'first', { userId: 'ann', passed: [ids[0], 'unknown'] });
+        assert.deepStrictEqual((await service.get(ANN, 'api')).milestones[0].checklist.map(({ isChecked }) => isChecked), [true, false]);
+        await assert.rejects(service.savePassed('timer', 'page', { userId: 'ann', passed: [] }), { statusCode: 404 });
     });
 });

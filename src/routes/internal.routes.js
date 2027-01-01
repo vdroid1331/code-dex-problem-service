@@ -5,6 +5,7 @@ const { requireServiceToken } = require('codedex-shared/server');
 const { INTERNAL_API_KEY } = require('../config/server.config');
 const { adminProblemController, problemController } = require('../controllers');
 const practiceController = require('../controllers/practice.controller');
+const projectController = require('../controllers/project.controller');
 const questionController = require('../controllers/question.controller');
 
 const internalRouter = express.Router();
@@ -24,6 +25,11 @@ internalRouter.get('/problems/:id/source', adminProblemController.getSource);
 internalRouter.post('/questions/show', express.json(), questionController.show);
 internalRouter.post('/questions/check', express.json({ limit: '2mb' }), questionController.check);
 internalRouter.post('/questions/pick', express.json({ limit: '1mb' }), questionController.pick);
+
+// Projects in the sandbox: the submission service asks for the first, and the evaluator for the others
+internalRouter.get('/projects/:slug/run-info', projectController.getRunInfo);
+internalRouter.get('/projects/:slug/run', projectController.getRun);
+internalRouter.post('/projects/:slug/milestones/:id/passed', express.json(), projectController.savePassed);
 
 // Who solved it gets coins
 internalRouter.get('/daily/:date', practiceController.getDailyOf);
