@@ -10,7 +10,7 @@ const SOURCE = path.join(__dirname, 'source');
 const CODE = /^```\w*\n([\s\S]*?)\n```$/;
 const BLOCKS = ['Python', 'Java', 'Kotlin', 'Tests'];
 /** What the names of the files begin with. */
-const TOPICS = { 'p-': 'Design Patterns', 'q-': 'Mobile Development' };
+const TOPICS = { 'p-': 'Design Patterns', 'q-': 'Mobile Development', 'r-': 'Software Engineering' };
 
 function parse(text, file) {
     const [, title, difficulty, tags, className, init, methods, rest] = text.match(/^# (.+)\n(\w+) \| (.+)\nclass (\w+)\((.*)\)\n((?:\w+\(.*\) \S+\n)+)\n([\s\S]+)$/) ?? [];

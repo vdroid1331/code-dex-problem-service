@@ -14,7 +14,7 @@ const { readSources, toStubs, typesOf } = require('./format');
 const { runKotlin } = require('./runKotlin');
 
 /** Problems come first, and then the patterns. */
-const FIRST_NUMBERS = { 'Low-Level Design': 17001, 'Design Patterns': 17101, 'Mobile Development': 17151 };
+const FIRST_NUMBERS = { 'Low-Level Design': 17001, 'Design Patterns': 17101, 'Mobile Development': 17151, 'Software Engineering': 17181 };
 /** Words that no parameter can be called. */
 const TAKEN = 'as auto case char class const def default del delete double enum final float for from func go if in int is lambda long map new not object or package pass range select short static string struct switch this type union val var when with'.split(' ');
 const AT_ONCE = Math.max(2, os.availableParallelism() - 2);

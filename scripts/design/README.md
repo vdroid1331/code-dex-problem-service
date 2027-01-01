@@ -1,6 +1,6 @@
 # Problems about design
 
-41 problems about the design of classes (low-level design, numbers from 17001), and the 23 design patterns of the "Gang of Four" with a small task each (from 17101), and 24 about the logic of mobile apps (from 17151). `npm run seed` adds all of them.
+41 problems about the design of classes (low-level design, numbers from 17001), and the 23 design patterns of the "Gang of Four" with a small task each (from 17101), 24 about the logic of mobile apps (from 17151), and 12 that build small versions of the tools engineers use (from 17181). `npm run seed` adds all of them.
 
 The tests call the methods of one class and compare what they return, as in LeetCode's design problems. They can't see which classes somebody chose. For that, each problem has a checklist to tick and our design, with a class diagram, under Editorial. None of them is the problem of the day or in a practice interview.
 
@@ -40,7 +40,7 @@ Each file in `source` has several, with `=====` between them:
     return [[[3], callsOf(r, 100, [[2, () => `park p${r.int(1, 9)}`], [1, () => 'free']])]];
     ```
 
-- Files that begin with `p-` have the patterns, and those with `q-` are about mobile apps. The latter have a solution in Kotlin in place of the one in Java. Add problems at the end, or the numbers of the others change.
+- Files that begin with `p-` have the patterns, those with `q-` are about mobile apps, and those with `r-` about tools. The ones about mobile apps have a solution in Kotlin in place of the one in Java. Add problems at the end, or the numbers of the others change.
 - A sample has the arguments of the constructor as JSON, and then one call per line. There can be several samples.
 - The tests return `[arguments, calls, answers]` for each test. `r` chooses at random, always the same, and `callsOf(r, count, [[weight, makeCall], ...])` makes a list of calls. `answers` are only for what somebody else says is right.
 - Parameters are `int`, `long`, `string`, and lists of them. Texts have no spaces. Methods return these, `bool` or nothing.

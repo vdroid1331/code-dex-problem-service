@@ -14,7 +14,7 @@ These files have questions from other projects. All of them have the MIT license
 
 ## Topics only
 
-These collections showed us what backend engineers, frontend engineers, data engineers, analysts, AI engineers, ML engineers, forward deployed engineers and mobile engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md`, `18201-frontend-engineering.md`, `18301-ml-engineering.md`, `18601-forward-deployed.md` and `18801-mobile-development.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
+These collections showed us what backend engineers, frontend engineers, data engineers, analysts, AI engineers, ML engineers, forward deployed engineers, mobile engineers and software engineers are asked. Nothing of their text is here: the questions, options and explanations in `17801-data-engineering.md`, `17901-data-analysis.md`, `18001-ai-engineering.md`, `18101-backend-engineering.md`, `18201-frontend-engineering.md`, `18301-ml-engineering.md`, `18601-forward-deployed.md`, `18801-mobile-development.md` and `19001-software-engineering.md`, and the problems in `scripts/backend`, `scripts/frontend`, `scripts/tables` and `scripts/ml`, are our own.
 
 | From | License |
 |---|---|
@@ -42,6 +42,10 @@ These collections showed us what backend engineers, frontend engineers, data eng
 | [Awesome iOS Interview](https://github.com/dashvlas/awesome-ios-interview) | MIT |
 | [iOS Developer and Designer Interview Questions](https://github.com/9magnets/iOS-Developer-and-Designer-Interview-Questions) | MIT |
 | [Flutter Interview Questions](https://github.com/justsandip/flutter-interview-questions) | MIT |
+| [DevOps Exercises](https://github.com/bregman-arie/devops-exercises) | CC BY-NC-ND 3.0 |
+| [Git Flight Rules](https://github.com/k88hudson/git-flight-rules) | CC BY-SA 4.0 |
+| [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) | MIT |
+| [Google's Guide for Reviewers](https://github.com/google/eng-practices) | CC BY 3.0 |
 
 ## MIT License
 
