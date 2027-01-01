@@ -1,4 +1,4 @@
-const { saveItemSchema, saveLinksSchema, saveResultsSchema, saveWorkspaceSchema } = require('codedex-shared/contracts');
+const { projectPassedSchema, saveItemSchema, saveLinksSchema, saveResultsSchema, saveWorkspaceSchema } = require('codedex-shared/contracts');
 const { parseBody } = require('codedex-shared/server');
 
 const { createProjectService } = require('../config/projects');
@@ -17,5 +17,10 @@ module.exports = {
     saveResults: answer(req => projects.saveResults(req.user, req.params.slug, req.params.id, parseBody(saveResultsSchema, req.body))),
     getWorkspace: answer(async req => ({ data: await projects.getWorkspace(req.user, req.params.slug) })),
     saveWorkspace: answer(async req => ({ data: await projects.saveWorkspace(req.user, req.params.slug, parseBody(saveWorkspaceSchema, req.body)) })),
-    deleteWorkspace: answer(req => projects.deleteWorkspace(req.user, req.params.slug))
+    deleteWorkspace: answer(req => projects.deleteWorkspace(req.user, req.params.slug)),
+
+    // For other services
+    getRunInfo: answer(async req => ({ data: projects.getRunInfo(req.params.slug, req.query.milestone) })),
+    getRun: answer(async req => ({ data: await projects.getRun(req.params.slug, req.query) })),
+    savePassed: answer(req => projects.savePassed(req.params.slug, req.params.id, parseBody(projectPassedSchema, req.body)))
 };

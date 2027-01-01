@@ -11,10 +11,10 @@ function readFiles(folder) {
     return Object.fromEntries(paths.map(name => [name, readText(path.join(folder, name))]));
 }
 
-/** "// test: What has to be so (400 px)", and below each the code. What comes before the first one is an error. */
+/** "// test: What has to be so (400 px)", in Python with "#", and below each the code. What comes before the first one is an error. */
 function parseTests(name, text) {
-    const [before, ...tests] = text.split(/^\/\/ test: /m);
-    if(before.trim() || tests.length === 0) throw new Error(`${name} has to begin with "// test: "`);
+    const [before, ...tests] = text.split(/^(?:\/\/|#) test: /m);
+    if(before.trim() || tests.length === 0) throw new Error(`${name} has to begin with "test: " in a comment`);
     return tests.map(test => {
         const [first, ...lines] = test.split('\n');
         const [, title, width] = first.trim().match(/^(.*?)(?: \((\d+) px\))?$/);
@@ -22,17 +22,18 @@ function parseTests(name, text) {
     });
 }
 
-/** The parts of a project for the browser that aren't in project.md. */
-function readBrowserProject(folder) {
-    const { 'setup.js': setup = '', ...tests } = readFiles(path.join(folder, 'tests'));
+/** The parts of a project that is built here, and that aren't in project.md. */
+function readProjectFolder(folder) {
+    const { 'setup.js': script = '', 'setup.py': python = '', ...tests } = readFiles(path.join(folder, 'tests'));
+    const setup = script || python;
     const files = readFiles(path.join(folder, 'start'));
     return {
         files, setup,
         /** What is different in the end. Only for checking the tests */
         solution: { ...files, ...readFiles(path.join(folder, 'solution')) },
         /** By milestone */
-        tests: Object.fromEntries(Object.entries(tests).map(([name, text]) => [name.replace(/\.js$/, ''), parseTests(name, text)]))
+        tests: Object.fromEntries(Object.entries(tests).map(([name, text]) => [name.replace(/\.(js|py)$/, ''), parseTests(name, text)]))
     };
 }
 
-module.exports = { parseTests, readBrowserProject };
+module.exports = { parseTests, readProjectFolder };

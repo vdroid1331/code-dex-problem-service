@@ -61,6 +61,8 @@ Most projects are built on the user's own computer. For these, the service keeps
 
 Projects of the kind `browser` are built on CodeDex, with several files and tests for each milestone. Everything runs in the browser of the user, and the service only keeps the files: up to 200, and 2 MB together. Each save names the version it changed, so a second tab gets a 409 instead of replacing newer files. The tests decide what is done, and as the browser reports that itself, it brings no coins. A post has its own copy of the files, made when it is saved. The solutions never leave the service.
 
+Those of the kind `sandbox` have the same files, but the judge runs them. The submission service asks `GET /internal/projects/:slug/run-info` whether a milestone exists, and the evaluator fetches the saved files and the tests from `GET /internal/projects/:slug/run`. It reports to `POST /internal/projects/:slug/milestones/:id/passed` what has passed, so here nobody can say so by themselves.
+
 ## Questions
 
 A problem has a `kind`: `code`, `choice`, `written` or `page`. The last three have a `question` instead of code and tests, and all else that problems have: tags, lists, notes, comments, versions and the audit log.
@@ -166,7 +168,7 @@ else is below `/api/v1/admin/problems` and needs an access token in `Authorizati
 - **Checks:** `POST /:id/check` lets the evaluator run the reference solutions. A version can only be published once they
   were accepted in every language. Changing only the text keeps that result.
 - **Reserved:** ready for a contest, but a secret: it answers 404 to users, and only the submission service can show it to
-  participants. When the contest ends, it is published. What was public once can't be reserved.
+  participants. When the contest ends, it is published, and gets its number. What was public once can't be reserved.
 - **Tests:** one by one, or as a ZIP with `1.in` and `1.out` (or `1.ans`), `2.in` and so on. "sample" in a name makes a test
   visible to users. All tests of a problem can have 10 MB. `POST /:id/outputs` fills in the outputs with a reference solution.
 - **Tests from code:** `POST /:id/tests/generate` takes up to 20 pieces of Python code, which the AI or a person wrote. The
@@ -183,7 +185,7 @@ and a `pagination` object with `page`, `limit`, `total` and `totalPages`. `limit
 
 These narrow the list, and can be combined:
 
-- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), design at 17001, tables at 17601, servers at 17701, pages at 17751, and problems from the admin panel at 20001. In a contest it isn't shown
+- `search`: part of the title, in any case, or the number: `53`, `#53` or `53. max`. The list is in the order of these numbers. Imported problems have the one on LeetCode, samples start at 10001 (`scripts/problems/numbers.js`), machine learning at 11001, Deep-ML at 12001, questions at 13001 (those that are generated at 14001), design at 17001, tables at 17601, servers at 17701, pages at 17751, and problems from the admin panel at 20001. Those get the next free one when they are published for the first time, and problems of a contest when it is over, in its order. Until then they have none
 - `difficulty`: `easy`, `medium` or `hard`
 - `tag`: one of the tags from `GET /api/v1/problems/tags`. `/tags/counts` also tells how many problems have each, with `kind` only of one kind
 - `company`: one of the companies from `GET /api/v1/problems/companies`. Needs `premium:use`
@@ -238,9 +240,9 @@ Below `/api/v1`. What a user keeps is only for them:
 | `GET /articles/:slug` | One article, with its quiz. `PUT .../read` with `{ isRead }` marks it |
 | `GET /roadmaps` | Roadmaps, in pages |
 | `GET /roadmaps/:slug` | One roadmap with its steps and how far the user is. `PUT .../steps/:id/known` with `{ isKnown }` skips a step |
-| `GET /projects?kind=&track=&level=` | Projects, in pages. `kind` is `guided` or `browser` |
+| `GET /projects?kind=&track=&level=` | Projects, in pages. `kind` is `guided`, `browser` or `sandbox` |
 | `GET /projects/:slug` | One project with its milestones and how far the user is. `PUT .../items/:id` with `{ isChecked }` checks an item, and `PUT .../links` with `{ repoUrl, demoUrl }` keeps the addresses |
-| `GET`, `PUT`, `DELETE /projects/:slug/workspace` | The user's files of a project in the browser. `PUT` takes `{ files, version }` |
+| `GET`, `PUT`, `DELETE /projects/:slug/workspace` | The user's files of a project that is built here. `PUT` takes `{ files, version }` |
 | `PUT /projects/:slug/milestones/:id/results` | `{ passed }`: which goals the tests have found to be done |
 | `GET /posts/:id/workspace` | The files that a post shows |
 | `GET /my-notes` | Problems with notes, the last changed first, in pages |

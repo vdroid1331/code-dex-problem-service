@@ -3,6 +3,7 @@ const { isValidObjectId, Types } = require('mongoose');
 
 const { Problem } = require('../models');
 const { CODE, LISTED } = require('../utils/problemState');
+const { withNextNumber } = require('./nextNumber');
 
 const SUMMARY = 'number title slug difficulty kind';
 const toIds = ids => ids.filter(id => isValidObjectId(id)).map(id => new Types.ObjectId(id));
@@ -105,8 +106,13 @@ class ProblemRepository {
         return problem;
     } 
 
+    /** One after the other, so that their numbers have the same order. If it fails on the way, it can be called again. */
     async publishReserved(ids) {
-        await Problem.updateMany({ _id: { $in: ids }, status: 'reserved' }, { status: 'published' });
+        for(const _id of ids) {
+            // Those from before this rule have a number already
+            const { matchedCount } = await Problem.updateOne({ _id, status: 'reserved', number: { $exists: true } }, { status: 'published' });
+            if(matchedCount === 0) await withNextNumber(number => Problem.updateOne({ _id, status: 'reserved', number: { $exists: false } }, { status: 'published', number }));
+        }
     }
 
     async getProblemBySlug(slug) {

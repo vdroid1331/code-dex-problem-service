@@ -66,4 +66,14 @@ The track is one of `PROJECT_TRACKS` in `codedex-shared`, and each has at least 
 
 Tests have the helpers from [scripts/frontend](../scripts/frontend/README.md), and `load("src/money.js")`, which gives what a file exports. `npm run check:pages` in the frontend runs all of them: the solution has to pass everything, and the files from the start have to fail in each milestone.
 
+## A project in the sandbox: `projects/NN-name/`
+
+The same files, but the judge runs them, in Node.js or Python. `project.md` has two more lines: `environment: node` or `python` (`PROJECT_ENVIRONMENTS` in `codedex-shared`), and `run: node src/main.js`, the command behind "Run".
+
+- Tests are `tests/id.js`, where each begins with `// test:`, or `tests/id.py`, with `# test:`. One fails if it throws. `tests/setup.js` or `setup.py` is put in front of each, so it can have imports and helpers.
+- Each test is a process of its own in a new copy of the files, without the internet, for up to 10 seconds and 512 MB.
+- Users can read the tests and the setup. In what a failing test says, they should find what is wrong, so add a text where the values alone don't tell.
+
+`npm run check:projects` in the evaluator checks these like `check:pages` does the others, in the real sandbox.
+
 All texts are our own. Please don't copy from other roadmaps: most don't allow it.
