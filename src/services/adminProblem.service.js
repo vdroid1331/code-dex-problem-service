@@ -1,7 +1,7 @@
 const { randomUUID } = require('crypto');
 const { isDeepStrictEqual } = require('util');
 
-const { LANGUAGE_INFO, MAX_TESTS, MAX_TESTS_BYTES, PROBLEM_STATUSES } = require('codedex-shared/contracts');
+const { kindOf, LANGUAGE_INFO, MAX_TESTS, MAX_TESTS_BYTES, PROBLEM_STATUSES } = require('codedex-shared/contracts');
 const { addDriverCode, BadRequestError, checkPermissions, ConflictError, currentRequestId, ForbiddenError, hasPermission } = require('codedex-shared/server');
 
 const parsePagination = require('../utils/pagination');
@@ -27,7 +27,8 @@ const START_STATEMENT = `Describe the problem here.
 /** What a new problem without code starts with. */
 const START_QUESTIONS = {
     choice: { type: 'options', options: [{ text: '', isRight: true }, { text: '', isRight: false }], hasSeveral: false, isShuffled: true },
-    written: { type: 'written', checklist: [''] }
+    written: { type: 'written', checklist: [''] },
+    page: { type: 'page', library: 'none', files: { html: '', css: '', js: '' }, solution: { html: '', css: '', js: '' }, setup: '', tests: [{ name: '', code: '' }] }
 };
 
 const EMPTY = { tags: [], companies: [], editorial: '', checklist: [], checker: { type: 'exact' }, limits: {}, codeStubs: [], solutions: [] };
@@ -100,7 +101,7 @@ class AdminProblemService {
                 continue;
             }
             known.add(rest.title);
-            const id = await this.#create(user, { ...EMPTY, ...rest, slug: await this.#freeSlug(slug ?? rest.title), kind: rest.question.type === 'written' ? 'written' : 'choice' });
+            const id = await this.#create(user, { ...EMPTY, ...rest, slug: await this.#freeSlug(slug ?? rest.title), kind: kindOf(rest.question) });
             result.created++;
             const { missing } = await this.get(user, id);
             if(missing.length > 0) result.incomplete.push({ id, title: rest.title, missing });

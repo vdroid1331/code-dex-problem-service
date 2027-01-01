@@ -14,6 +14,10 @@ const DESIGN = {
     _id: '4', kind: 'written', editorial: 'Because',
     question: { type: 'design', checklist: ['one'], estimates: [{ text: 'How many?', answer: 0.3, tolerance: 0.1, unit: 'GB' }, { text: 'How big?', answer: 7 }] }
 };
+const PAGE = {
+    _id: '5', kind: 'page', editorial: 'Because',
+    question: { type: 'page', library: 'none', setup: '', files: { js: '// here' }, solution: { js: 'secret()' }, tests: [{ name: 'One', code: 'ok(1)' }, { name: 'Two', code: 'ok(2)' }] }
+};
 
 const idsOf = (problem, ...texts) => toShown(problem, 'ann').options.filter(({ text }) => texts.includes(text)).map(({ id }) => id);
 const choose = (...texts) => check(OPTIONS, { type: 'options', ids: idsOf(OPTIONS, ...texts) }).isRight;
@@ -74,4 +78,15 @@ test('the questions that come with CodeDex are complete, and have names and numb
     for(const { problem } of questions) assert.deepStrictEqual(findMissingInQuestion(problem), [], problem.title);
     const all = [...problems, ...questions].map(({ problem }) => problem);
     for(const field of ['title', 'slug', 'number']) assert.strictEqual(new Set(all.map(problem => problem[field])).size, all.length, field);
+});
+
+test('a page is right once all of its tests passed, and its solution is only for the review', () => {
+    const shown = toShown(PAGE);
+    assert.doesNotMatch(JSON.stringify(shown), /secret|Because/);
+    const answer = (passed, version = shown.version) => check(PAGE, { type: 'page', files: {}, passed, version });
+    assert.deepStrictEqual([answer([true, true]).isRight, answer([true, false]).isRight], [true, false]);
+    assert.deepStrictEqual([answer([true]), answer([true, true], 'old')].map(({ isOutdated, isRight }) => [isOutdated, isRight]), [[true, false], [true, false]]);
+    assert.deepStrictEqual(toReview(PAGE), { explanation: 'Because', solution: { js: 'secret()' } });
+    assert.deepStrictEqual(findMissingInQuestion(PAGE), []);
+    assert.strictEqual(findMissingInQuestion({ editorial: '', question: { ...PAGE.question, solution: {}, tests: [] } }).length, 3);
 });

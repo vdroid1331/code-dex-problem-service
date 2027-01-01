@@ -1,4 +1,4 @@
-// Adds the problems and the study plans in scripts/problems, the questions in scripts/questions, scripts/systems, scripts/hr, scripts/tables and scripts/backend, and the plans in scripts/plans, to the database in ATLAS_DB_URL.
+// Adds the problems and the study plans in scripts/problems, the questions in scripts/questions, scripts/systems, scripts/hr, scripts/tables, scripts/backend and scripts/frontend, and the plans in scripts/plans, to the database in ATLAS_DB_URL.
 // Usage: npm run seed [-- --only-new]
 // Problems that are already there are updated. With --only-new, only if they lack a language or their companies.
 const mongoose = require('mongoose');
@@ -8,6 +8,7 @@ const { Problem, ProblemList, ProblemVersion } = require('../src/models');
 const sanitizeMarkdownContent = require('../src/utils/markdownSanitizer');
 const { seedPlans } = require('./plans/seedPlans');
 const backend = require('./backend');
+const frontend = require('./frontend');
 const hr = require('./hr');
 const problems = require('./problems');
 const studyPlans = require('./problems/studyPlan');
@@ -18,7 +19,7 @@ const tables = require('./tables');
 async function seed() {
     const onlyNew = process.argv.includes('--only-new');
     await mongoose.connect(ATLAS_DB_URL);
-    for(const { problem, solutions } of [...problems, ...questions, ...systems, ...hr, ...tables, ...backend]) {
+    for(const { problem, solutions } of [...problems, ...questions, ...systems, ...hr, ...tables, ...backend, ...frontend]) {
         const { title, number } = problem;
         // Those that were added before our own problems had numbers. Also if they were changed in the admin panel
         await Problem.updateOne({ title, authorId: null, number: { $exists: false } }, { number }, { timestamps: false });
