@@ -29,7 +29,7 @@ test('every problem about machine learning is valid and complete', async () => {
         assert.ok(languages.length > 0 && languages.every((language, i) => isTensorLanguage(language) || (language === 'PYTHON' && i === 0)), problem.title);
         assert.deepStrictEqual(Object.keys(solutions), languages);
         // One of these keeps them away from the problem of the day
-        assert.ok(problem.tags.some(tag => ['Machine Learning', 'Data Engineering', 'AI Engineering'].includes(tag))); // see problemState.js
+        assert.ok(problem.tags.some(tag => ['Machine Learning', 'Data Engineering', 'AI Engineering', 'Forward Deployed'].includes(tag))); // see problemState.js
         assert.ok(problem.testCases.length >= 4 && problem.testCases.filter(({ isSample }) => isSample).length === 2, problem.title);
         const text = problem.description.replace(/```[^]*?```|`[^`\n]+`/g, '');
         assert.ok(problem.editorial && !/(^|[^\\$])\$[^$\n]+\$/.test(text), problem.title); // formulas are ```math blocks

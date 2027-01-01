@@ -1,6 +1,6 @@
 # Machine learning problems
 
-580 problems of our own about maths, data science, machine learning, deep learning, language processing (NLP), language models, image generation, reinforcement learning, data pipelines, applications with language models and bringing models to users, and [45 of a course](#build-an-llm-from-scratch).
+610 problems of our own about maths, data science, machine learning, deep learning, language processing (NLP), language models, image generation, reinforcement learning, data pipelines, applications with language models, bringing models to users and work at customers, and [45 of a course](#build-an-llm-from-scratch).
 266 of ours are the central idea of a research paper, with a link to it. Their texts, solutions and tests are our own. A few topics for language processing were suggested by the [NLP 100 Exercise](https://nlp100.github.io/en/).
 They have the numbers from 11001 on, and `npm run seed` adds them.
 
@@ -31,6 +31,7 @@ Problems are in `source/*.md`, one after the other:
 - **Answers** come from the NumPy solution, and the one in PyTorch has to find the same. So a mistake would have to be in both. If a problem makes no sense in PyTorch, a second program under `--- check` takes its place, or answers worked out by hand under `--- expect`, and users only get Python.
 - **Comparing** answers with a tolerance is the rule for everything that returns arrays, so 2.0 is as good as 2. Others, such as lists of words, have to be the same text.
 - **Numbers with a point** have to be returned in a list, not as a value in a `dict`, where the checker can't find them. The build refuses it.
+- **Code to repair:** `--- broken` has Python with a mistake, and users start with it instead of an empty function. The build refuses it if it passes all tests, or none.
 - **Papers:** `--- paper` has a link and the title, as Markdown. The problem then gets the tag "Research Paper".
 
 Then build `problems.json`, which is committed. It needs PyTorch, which is in the evaluator's image. The evaluator makes it when it starts:

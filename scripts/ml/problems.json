@@ -33945,5 +33945,1667 @@
    "PYTHON": "import numpy as np\n\ndef evaluate_policy(log, policy, clip):\n    weights = np.array([min(clip, policy.get(context, {}).get(action, 0) / probability) for context, action, probability, _ in log])\n    rewards = np.array([entry[3] for entry in log], dtype=float)\n    total = weights.sum()\n    if total == 0: return [0.0, 0.0, 0.0]\n    earned = (weights * rewards).sum()\n    return [float(earned / len(log)), float(earned / total), float(total ** 2 / (weights ** 2).sum())]"
   },
   "number": 11580
+ },
+ {
+  "title": "One Customer, Five Spellings",
+  "slug": "one-customer-five-spellings",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Union Find",
+   "Data Quality"
+  ],
+  "description": "The customer has merged three shops, and some people are in the list several times. Each row is `[id, email, phone]`. Find out which rows are the same person.\n\nTwo rows belong together if they have the same email or the same phone:\n\n- **Emails** are the same without spaces around them and without regard to capital letters.\n- **Phones** are the same if their last 10 digits are. Everything that isn't a digit doesn't count. A phone with fewer than 10 digits says nothing.\n- An empty email says nothing either.\n\nIf A belongs to B, and B to C, all three are one person. Return the groups of ids, each sorted, and sorted by their first id. People with a single row are a group, too.\n\n### Example 1\n\n```\nrows = [[1, \"Ann@x.com\", \"\"], [2, \"ann@x.com \", \"+91 98765 43210\"], [3, \"\", \"098765-43210\"], [4, \"bob@x.com\", \"123\"]]\n\nAnswer: [[1, 2, 3], [4]]\n```\n\n### Example 2\n\n```\nrows = [[1, \"\", \"123\"], [2, \"\", \"123\"]]\n\nAnswer: [[1], [2]]\n```",
+  "editorial": "A row can connect two groups that had nothing in common so far. Comparing only with the first row of a group misses that, which is why this is a case for union-find, or for a search through a graph.\n\nShow the customer some groups before you merge anything. There is always a phone number such as the one of the front desk, which 300 people share. And keep the original rows: merging is easy, and taking it apart isn't.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef same_customers(rows):\n    parent = {row[0]: row[0] for row in rows}\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    first = {}\n    for id, email, phone in rows:\n        digits = re.sub(r\"\\D\", \"\", phone)\n        for key in (email.strip().lower(), digits[-10:] if len(digits) >= 10 else \"\"):\n            if key: parent[find(id)] = find(first.setdefault(key, id))\n    groups = collections.defaultdict(list)\n    for id in parent: groups[find(id)].append(id)\n    return sorted(sorted(group) for group in groups.values())\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[1, \"Ann@x.com\", \"\"], [2, \"ann@x.com \", \"+91 98765 43210\"], [3, \"\", \"098765-43210\"], [4, \"bob@x.com\", \"123\"]]",
+    "output": "[[1,2,3],[4]]",
+    "isSample": true
+   },
+   {
+    "input": "[[1, \"\", \"123\"], [2, \"\", \"123\"]]",
+    "output": "[[1],[2]]",
+    "isSample": true
+   },
+   {
+    "input": "[[3, \"a@x\", \"1111111111\"], [1, \"b@x\", \"2222222222\"], [2, \"a@x\", \"2222222222\"]]",
+    "output": "[[1,2,3]]",
+    "isSample": false
+   },
+   {
+    "input": "[[0, \"p17@x.com\", \"5550000044\"], [1, \"p10@x.com\", \"5550000065\"], [2, \"p20@x.com\", \"5550000063\"], [3, \"\", \"5550000063\"], [4, \"p3@x.com\", \"5550000017\"], [5, \"p11@x.com\", \"5550000043\"], [6, \"p8@x.com\", \"5550000058\"], [7, \"\", \"5550000011\"], [8, \"p20@x.com\", \"5550000025\"], [9, \"p1@x.com\", \"5550000031\"], [10, \"p6@x.com\", \"5550000033\"], [11, \"p20@x.com\", \"5550000046\"], [12, \"p8@x.com\", \"5550000062\"], [13, \"p22@x.com\", \"5550000063\"], [14, \"p5@x.com\", \"5550000034\"], [15, \"\", \"5550000023\"], [16, \"\", \"5550000033\"], [17, \"\", \"5550000022\"], [18, \"p11@x.com\", \"5550000058\"], [19, \"\", \"5550000054\"], [20, \"\", \"5550000047\"], [21, \"p8@x.com\", \"5550000038\"], [22, \"p18@x.com\", \"5550000013\"], [23, \"p18@x.com\", \"5550000029\"], [24, \"p9@x.com\", \"5550000045\"], [25, \"p8@x.com\", \"5550000046\"], [26, \"p17@x.com\", \"5550000065\"], [27, \"\", \"5550000032\"], [28, \"p7@x.com\", \"5550000061\"], [29, \"p17@x.com\", \"5550000017\"]]",
+    "output": "[[0,1,4,26,29],[2,3,5,6,8,11,12,13,18,21,25],[7],[9],[10,16],[14],[15],[17],[19],[20],[22,23],[24],[27],[28]]",
+    "isSample": false
+   },
+   {
+    "input": "[[0, \"P28@x.com\", \"9000000041\"], [1, \"P27@x.com\", \"9000000069\"], [2, \"P28@x.com\", \"9000000075\"], [3, \"P52@x.com\", \"9000000011\"], [4, \"P29@x.com\", \"9000000073\"], [5, \"P14@x.com\", \"9000000000\"], [6, \"P10@x.com\", \"9000000017\"], [7, \"P16@x.com\", \"9000000018\"], [8, \"P32@x.com\", \"9000000055\"], [9, \"P31@x.com\", \"9000000069\"], [10, \"P31@x.com\", \"9000000026\"], [11, \"P52@x.com\", \"9000000023\"], [12, \"P36@x.com\", \"9000000023\"], [13, \"P41@x.com\", \"9000000072\"], [14, \"P5@x.com\", \"9000000000\"], [15, \"P49@x.com\", \"9000000007\"], [16, \"P64@x.com\", \"9000000038\"], [17, \"P47@x.com\", \"9000000008\"], [18, \"P59@x.com\", \"9000000017\"], [19, \"P6@x.com\", \"9000000071\"], [20, \"P17@x.com\", \"9000000034\"], [21, \"P68@x.com\", \"9000000029\"], [22, \"P19@x.com\", \"9000000004\"], [23, \"P22@x.com\", \"9000000033\"], [24, \"P50@x.com\", \"9000000005\"], [25, \"P43@x.com\", \"9000000059\"], [26, \"P34@x.com\", \"9000000071\"], [27, \"P46@x.com\", \"9000000066\"], [28, \"P32@x.com\", \"9000000065\"], [29, \"P33@x.com\", \"9000000057\"], [30, \"P34@x.com\", \"9000000016\"], [31, \"P63@x.com\", \"9000000001\"], [32, \"P66@x.com\", \"9000000045\"], [33, \"P5@x.com\", \"9000000022\"], [34, \"P23@x.com\", \"9000000064\"], [35, \"P29@x.com\", \"9000000026\"], [36, \"P0@x.com\", \"9000000014\"], [37, \"P65@x.com\", \"9000000024\"], [38, \"P60@x.com\", \"9000000011\"], [39, \"P33@x.com\", \"9000000065\"], [40, \"P58@x.com\", \"9000000041\"], [41, \"P67@x.com\", \"9000000049\"], [42, \"P37@x.com\", \"9000000049\"], [43, \"P58@x.com\", \"9000000061\"], [44, \"P38@x.com\", \"9000000063\"], [45, \"P67@x.com\", \"9000000014\"], [46, \"P61@x.com\", \"9000000054\"], [47, \"P19@x.com\", \"9000000004\"], [48, \"P49@x.com\", \"9000000032\"], [49, \"P36@x.com\", \"9000000052\"], [50, \"P64@x.com\", \"9000000039\"], [51, \"P55@x.com\", \"9000000039\"], [52, \"P8@x.com\", \"9000000037\"], [53, \"P58@x.com\", \"9000000026\"], [54, \"P58@x.com\", \"9000000041\"], [55, \"P62@x.com\", \"9000000029\"], [56, \"P58@x.com\", \"9000000013\"], [57, \"P32@x.com\", \"9000000046\"], [58, \"P35@x.com\", \"9000000007\"], [59, \"P38@x.com\", \"9000000069\"]]",
+    "output": "[[0,1,2,4,9,10,35,40,43,44,53,54,56,59],[3,11,12,38,49],[5,14,33],[6,18],[7],[8,28,29,39,57],[13],[15,48,58],[16,50,51],[17],[19,26,30],[20],[21,55],[22,47],[23],[24],[25],[27],[31],[32],[34],[36,41,42,45],[37],[46],[52]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef same_customers(rows: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(same_customers(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef same_customers(rows):\n    parent = {row[0]: row[0] for row in rows}\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    first = {}\n    for id, email, phone in rows:\n        digits = re.sub(r\"\\D\", \"\", phone)\n        for key in (email.strip().lower(), digits[-10:] if len(digits) >= 10 else \"\"):\n            if key: parent[find(id)] = find(first.setdefault(key, id))\n    groups = collections.defaultdict(list)\n    for id in parent: groups[find(id)].append(id)\n    return sorted(sorted(group) for group in groups.values())"
+  },
+  "number": 11581
+ },
+ {
+  "title": "Day First or Month First?",
+  "slug": "day-first-or-month-first",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Dates",
+   "Data Quality"
+  ],
+  "description": "A file has a column with dates such as `\"03/04/2026\"`. Is this in March or in April? One date can't tell, but the whole column can.\n\nEach date has two numbers and a year, with `/`, `.` or `-` between them. All dates of a column have the same order.\n\nReturn `[order, dates]`:\n\n- `\"day first\"`, if a first number is larger than 12, or `\"month first\"`, if a second one is, with all dates as `\"2026-04-03\"`\n- `\"mixed\"` with an empty list, if both happen\n- `\"unclear\"` with an empty list, if neither does\n\n### Example 1\n\n```\ndates = [\"03/04/2026\", \"31/05/2026\"]\n\nAnswer: [\"day first\", [\"2026-04-03\", \"2026-05-31\"]]\n```\n\n### Example 2\n\n```\ndates = [\"03/04/2026\", \"1/2/2026\"]\n\nAnswer: [\"unclear\", []]\n```",
+  "editorial": "The dangerous case is \"unclear\". A program that guesses here works on all test files and shifts the customer's invoices by months. So ask, and write the answer into the settings of this customer.\n\n\"Mixed\" usually means that somebody has glued files from two countries together, or that Excel has turned a part of them around when the file was opened. Then the column alone can't be repaired.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef read_dates(dates):\n    parts = [list(map(int, re.split(r\"[/.-]\", date))) for date in dates]\n    day_first, month_first = any(a > 12 for a, _, _ in parts), any(b > 12 for _, b, _ in parts)\n    if day_first == month_first: return [\"mixed\" if day_first else \"unclear\", []]\n    return [\"day first\" if day_first else \"month first\",\n            [f\"{year}-{b:02}-{a:02}\" if day_first else f\"{year}-{a:02}-{b:02}\" for a, b, year in parts]]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[\"03/04/2026\", \"31/05/2026\"]",
+    "output": "[\"day first\",[\"2026-04-03\",\"2026-05-31\"]]",
+    "isSample": true
+   },
+   {
+    "input": "[\"03/04/2026\", \"1/2/2026\"]",
+    "output": "[\"unclear\",[]]",
+    "isSample": true
+   },
+   {
+    "input": "[\"12-25-2025\", \"1-2-2026\"]",
+    "output": "[\"month first\",[\"2025-12-25\",\"2026-01-02\"]]",
+    "isSample": false
+   },
+   {
+    "input": "[\"13.01.2026\", \"01.13.2026\"]",
+    "output": "[\"mixed\",[]]",
+    "isSample": false
+   },
+   {
+    "input": "[\"18/9/2026\", \"10/10/2026\", \"21/11/2026\", \"5/1/2026\", \"14/11/2026\", \"23/11/2026\", \"10/11/2026\", \"16/2/2026\", \"1/8/2026\", \"16/7/2026\", \"27/9/2026\", \"20/4/2026\", \"12/12/2026\", \"18/4/2026\", \"20/7/2026\", \"24/6/2026\", \"3/3/2026\", \"1/11/2026\", \"16/2/2026\", \"19/2/2026\", \"17/10/2026\", \"8/10/2026\", \"19/4/2026\", \"25/7/2026\", \"24/10/2026\", \"23/9/2026\", \"17/3/2026\", \"3/11/2026\", \"16/12/2026\", \"13/7/2026\", \"27/5/2026\", \"15/3/2026\", \"12/9/2026\", \"28/3/2026\", \"26/12/2026\", \"19/12/2026\", \"1/1/2026\", \"23/4/2026\", \"6/9/2026\", \"22/12/2026\"]",
+    "output": "[\"day first\",[\"2026-09-18\",\"2026-10-10\",\"2026-11-21\",\"2026-01-05\",\"2026-11-14\",\"2026-11-23\",\"2026-11-10\",\"2026-02-16\",\"2026-08-01\",\"2026-07-16\",\"2026-09-27\",\"2026-04-20\",\"2026-12-12\",\"2026-04-18\",\"2026-07-20\",\"2026-06-24\",\"2026-03-03\",\"2026-11-01\",\"2026-02-16\",\"2026-02-19\",\"2026-10-17\",\"2026-10-08\",\"2026-04-19\",\"2026-07-25\",\"2026-10-24\",\"2026-09-23\",\"2026-03-17\",\"2026-11-03\",\"2026-12-16\",\"2026-07-13\",\"2026-05-27\",\"2026-03-15\",\"2026-09-12\",\"2026-03-28\",\"2026-12-26\",\"2026-12-19\",\"2026-01-01\",\"2026-04-23\",\"2026-09-06\",\"2026-12-22\"]]",
+    "isSample": false
+   },
+   {
+    "input": "[\"12-19-2025\", \"5-25-2025\", \"9-19-2025\", \"10-21-2025\", \"11-13-2025\", \"8-27-2025\", \"4-25-2025\", \"11-25-2025\", \"10-8-2025\", \"4-15-2025\", \"5-1-2025\", \"10-7-2025\", \"1-15-2025\", \"3-3-2025\", \"4-17-2025\", \"4-27-2025\", \"6-21-2025\", \"1-8-2025\", \"4-18-2025\", \"4-16-2025\", \"3-2-2025\", \"6-1-2025\", \"9-12-2025\", \"8-24-2025\", \"5-5-2025\", \"5-9-2025\", \"1-25-2025\", \"12-16-2025\", \"9-4-2025\", \"4-17-2025\", \"9-20-2025\", \"8-9-2025\", \"12-16-2025\", \"9-17-2025\", \"10-15-2025\", \"2-18-2025\", \"2-4-2025\", \"7-6-2025\", \"5-1-2025\", \"5-15-2025\"]",
+    "output": "[\"month first\",[\"2025-12-19\",\"2025-05-25\",\"2025-09-19\",\"2025-10-21\",\"2025-11-13\",\"2025-08-27\",\"2025-04-25\",\"2025-11-25\",\"2025-10-08\",\"2025-04-15\",\"2025-05-01\",\"2025-10-07\",\"2025-01-15\",\"2025-03-03\",\"2025-04-17\",\"2025-04-27\",\"2025-06-21\",\"2025-01-08\",\"2025-04-18\",\"2025-04-16\",\"2025-03-02\",\"2025-06-01\",\"2025-09-12\",\"2025-08-24\",\"2025-05-05\",\"2025-05-09\",\"2025-01-25\",\"2025-12-16\",\"2025-09-04\",\"2025-04-17\",\"2025-09-20\",\"2025-08-09\",\"2025-12-16\",\"2025-09-17\",\"2025-10-15\",\"2025-02-18\",\"2025-02-04\",\"2025-07-06\",\"2025-05-01\",\"2025-05-15\"]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef read_dates(dates: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(read_dates(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef read_dates(dates):\n    parts = [list(map(int, re.split(r\"[/.-]\", date))) for date in dates]\n    day_first, month_first = any(a > 12 for a, _, _ in parts), any(b > 12 for _, b, _ in parts)\n    if day_first == month_first: return [\"mixed\" if day_first else \"unclear\", []]\n    return [\"day first\" if day_first else \"month first\",\n            [f\"{year}-{b:02}-{a:02}\" if day_first else f\"{year}-{a:02}-{b:02}\" for a, b, year in parts]]"
+  },
+  "number": 11582
+ },
+ {
+  "title": "Money From Two Continents",
+  "slug": "money-from-two-continents",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "String",
+   "Data Quality"
+  ],
+  "description": "`1,234.50` in New York is `1.234,50` in Berlin, and the customer has offices in both. Turn such texts into numbers.\n\n1. An amount is negative if it has a `-` anywhere, such as `12.50-`, or stands in brackets, such as `(12.50)`.\n2. Of the rest, only digits, points and commas count.\n3. If there are points **and** commas, the one that comes last separates the cents.\n4. If there is only one of the two kinds, and only once, it separates the cents, unless exactly three digits follow. Then it is for thousands.\n5. All other points and commas are for thousands.\n\nReturn the numbers, and `None` for a text without any digit.\n\n### Example 1\n\n```\ntexts = [\"$1,234.50\", \"1.234,50 EUR\", \"(12.50)\", \"n/a\"]\n\nAnswer: [1234.5, 1234.5, -12.5, null]\n```\n\n### Example 2\n\n```\ntexts = [\"1.234\", \"1,234,567\", \",5\", \"7\"]\n\nAnswer: [1234, 1234567, 0.5, 7]\n```",
+  "editorial": "`(12.50)` is how accountants write a loss, and `12.50-` is how SAP exports it. Both are easy to lose with a program that just takes the digits, and then a refund becomes a sale.\n\nRule 4 is a guess: `1.234` could also be one and a bit. For money with two digits after the point, it is a good one. For weights in kilograms it is wrong, so never use one function for both.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef read_amounts(texts):\n    result = []\n    for text in texts:\n        number = re.sub(r\"[^\\d.,]\", \"\", text)\n        if not re.search(r\"\\d\", number):\n            result.append(None)\n            continue\n        marks = re.findall(r\"[.,]\", number)\n        place = max(number.rfind(\".\"), number.rfind(\",\"))\n        has_cents = len(set(marks)) == 2 or len(marks) == 1 and len(number) - place - 1 != 3\n        whole, cents = (number[:place], number[place + 1:]) if has_cents else (number, \"\")\n        value = float(re.sub(r\"[.,]\", \"\", whole or \"0\") + \".\" + (cents or \"0\"))\n        result.append(-value if \"-\" in text or \"(\" in text else value)\n    return result\n```",
+  "checker": {
+   "type": "float",
+   "tolerance": 1e-05
+  },
+  "testCases": [
+   {
+    "input": "[\"$1,234.50\", \"1.234,50 EUR\", \"(12.50)\", \"n/a\"]",
+    "output": "[1234.5,1234.5,-12.5,null]",
+    "isSample": true
+   },
+   {
+    "input": "[\"1.234\", \"1,234,567\", \",5\", \"7\"]",
+    "output": "[1234.0,1234567.0,0.5,7.0]",
+    "isSample": true
+   },
+   {
+    "input": "[\"12,50-\", \"- 3\", \"₹ 12,34,567.80\", \"1 234,5\"]",
+    "output": "[-12.5,-3.0,1234567.8,1234.5]",
+    "isSample": false
+   },
+   {
+    "input": "[\"1.000.000,00\", \"0.99\", \"999,999\", \"(1,000)\", \"\"]",
+    "output": "[1000000.0,0.99,999999.0,-1000.0,null]",
+    "isSample": false
+   },
+   {
+    "input": "[\"-1,295.75\", \"-404.96\", \"-3,957.79\", \"4,010.92\", \"4,177.74\", \"9,048.71\", \"-383.03\", \"-8,988.98\", \"4,538.16\", \"-6,714.65\", \"7,012.34\", \"-8,057.80\", \"-814.54\", \"-7,396.67\", \"-3,883.91\", \"8,055.12\", \"4,853.78\", \"1,646.19\", \"-7,902.62\", \"714.38\", \"19.004,68\", \"-57.172,15\", \"22.063,25\", \"-62.273,82\", \"-61.804,70\", \"-64.921,08\", \"-79.120,65\", \"2.989,94\", \"1.344,09\", \"36.602,55\", \"26.827,29\", \"94.706,24\", \"-68.855,53\", \"80.107,95\", \"-33.344,96\", \"7.316,25\", \"57.078,98\", \"46.906,45\", \"77.327,36\", \"99.182,43\"]",
+    "output": "[-1295.75,-404.96,-3957.79,4010.92,4177.74,9048.71,-383.03,-8988.98,4538.16,-6714.65,7012.34,-8057.8,-814.54,-7396.67,-3883.91,8055.12,4853.78,1646.19,-7902.62,714.38,19004.68,-57172.15,22063.25,-62273.82,-61804.7,-64921.08,-79120.65,2989.94,1344.09,36602.55,26827.29,94706.24,-68855.53,80107.95,-33344.96,7316.25,57078.98,46906.45,77327.36,99182.43]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef read_amounts(texts: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(read_amounts(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef read_amounts(texts):\n    result = []\n    for text in texts:\n        number = re.sub(r\"[^\\d.,]\", \"\", text)\n        if not re.search(r\"\\d\", number):\n            result.append(None)\n            continue\n        marks = re.findall(r\"[.,]\", number)\n        place = max(number.rfind(\".\"), number.rfind(\",\"))\n        has_cents = len(set(marks)) == 2 or len(marks) == 1 and len(number) - place - 1 != 3\n        whole, cents = (number[:place], number[place + 1:]) if has_cents else (number, \"\")\n        value = float(re.sub(r\"[.,]\", \"\", whole or \"0\") + \".\" + (cents or \"0\"))\n        result.append(-value if \"-\" in text or \"(\" in text else value)\n    return result"
+  },
+  "number": 11583
+ },
+ {
+  "title": "Comma, Semicolon, Something Else",
+  "slug": "comma-semicolon-something-else",
+  "difficulty": "hard",
+  "tags": [
+   "Forward Deployed",
+   "String",
+   "Parsing"
+  ],
+  "description": "\"We'll send you a CSV.\" The letters stand for values separated by commas, and the file has semicolons.\n\nReturn the rows, each as a list of texts:\n\n1. The separator is `,`, `;`, `|` or a tab: the one that is most frequent in the first line, outside of quotes. If several are, take the first in this list.\n2. A cell that begins with `\"` goes up to the next single `\"`, and can contain separators and line breaks. In it, `\"\"` stands for one `\"`.\n3. Lines end with `\\n` or `\\r\\n`, and the last one may end without. Empty lines are left out. There is none inside of quotes.\n4. If the text begins with the character `\\ufeff`, ignore it.\n\nEvery quote is closed, and a separator or the end of the line comes after it. Write it without the module `csv`.\n\n### Example 1\n\n```\ntext = \"id;name\\n1;\\\"Ann; Bob\\\"\\n\"\n\nAnswer: [[\"id\", \"name\"], [\"1\", \"Ann; Bob\"]]\n```\n\n### Example 2\n\n```\ntext = \"a,b\\r\\n\\\"say \\\"\\\"hi\\\"\\\"\\\",\\\"x\\ny\\\"\"\n\nAnswer: [[\"a\", \"b\"], [\"say \\\"hi\\\"\", \"x\\ny\"]]\n```",
+  "editorial": "Splitting at line breaks and commas works for the sample file, and breaks with the first address that somebody typed in two lines. So read it character by character, and remember whether you are inside of quotes.\n\n`\\ufeff` is the *byte order mark*, which Excel writes at the beginning. Nobody sees it, and then the column `id` doesn't exist, because its name is `\\ufeffid`.\n\nOutside of an interview, use the library. Then the work is to find out what the file really is, including its encoding: `Ã¼` instead of `ü` means UTF-8, read as Latin-1.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef read_table(text):\n    text = text.removeprefix(\"\\ufeff\").replace(\"\\r\\n\", \"\\n\")\n    counts, quoted = collections.Counter(), False\n    for c in text:\n        if c == '\"': quoted = not quoted\n        elif c == \"\\n\" and not quoted: break\n        elif not quoted: counts[c] += 1\n    separator = max(\",;|\\t\", key=lambda c: counts[c])\n    rows, row, cell, quoted, at = [], [], \"\", False, 0\n    while at < len(text):\n        c = text[at]\n        if quoted:\n            if c != '\"': cell += c\n            elif text[at + 1:at + 2] == '\"':\n                cell += c\n                at += 1\n            else: quoted = False\n        elif c == '\"' and not cell: quoted = True\n        elif c == separator:\n            row.append(cell)\n            cell = \"\"\n        elif c == \"\\n\":\n            if row or cell: rows.append(row + [cell])\n            row, cell = [], \"\"\n        else: cell += c\n        at += 1\n    return rows + [row + [cell]] if row or cell else rows\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "\"id;name\\n1;\\\"Ann; Bob\\\"\\n\"",
+    "output": "[[\"id\",\"name\"],[\"1\",\"Ann; Bob\"]]",
+    "isSample": true
+   },
+   {
+    "input": "\"a,b\\r\\n\\\"say \\\"\\\"hi\\\"\\\"\\\",\\\"x\\ny\\\"\"",
+    "output": "[[\"a\",\"b\"],[\"say \\\"hi\\\"\",\"x\\ny\"]]",
+    "isSample": true
+   },
+   {
+    "input": "\"﻿id\\tcity, country\\n\\n1\\tPune, IN\\n\"",
+    "output": "[[\"id\\tcity\",\" country\"],[\"1\\tPune\",\" IN\"]]",
+    "isSample": false
+   },
+   {
+    "input": "\"one\\ntwo\\n\"",
+    "output": "[[\"one\"],[\"two\"]]",
+    "isSample": false
+   },
+   {
+    "input": "\"\\\"a;b\\\",c,\\n,,\\n\\\"\\\",x,\\\"\\\"\\\"\\\"\\n\"",
+    "output": "[[\"a;b\",\"c\",\"\"],[\"\",\"\",\"\"],[\"\",\"x\",\"\\\"\"]]",
+    "isSample": false
+   },
+   {
+    "input": "\"77,7|30,5|1,8|71,1|\\\"38|3\\\"\\n\\\"36|3\\\"|\\\"3|3\\\"|\\\"96|0\\\"|2,8|\\\"63|0\\\"\\n22,1|64,5|\\\"28|6\\\"|68,1|0,4\\n82,8|98,1|0,8|18,1|16,8\\n26,1|85,8|\\\"38|0\\\"|\\\"55|6\\\"|\\\"84|6\\\"\\n\\\"95|6\\\"|73,8|47,2|49,4|14,4\\n68,4|66,7|\\\"76|0\\\"|39,1|64,5\\n10,2|\\\"30|6\\\"|\\\"32|0\\\"|77,4|97,5\\n56,4|79,7|\\\"98|3\\\"|92,8|25,7\\n\\\"86|0\\\"|24,1|50,4|\\\"24|3\\\"|64,4\\n\\\"32|3\\\"|37,7|\\\"54|6\\\"|11,2|\\\"50|3\\\"\\n41,8|\\\"95|6\\\"|61,4|\\\"6|0\\\"|46,8\"",
+    "output": "[[\"77\",\"7|30\",\"5|1\",\"8|71\",\"1|\\\"38|3\\\"\"],[\"36|3|\\\"3|3\\\"|\\\"96|0\\\"|2\",\"8|\\\"63|0\\\"\"],[\"22\",\"1|64\",\"5|\\\"28|6\\\"|68\",\"1|0\",\"4\"],[\"82\",\"8|98\",\"1|0\",\"8|18\",\"1|16\",\"8\"],[\"26\",\"1|85\",\"8|\\\"38|0\\\"|\\\"55|6\\\"|\\\"84|6\\\"\"],[\"95|6|73\",\"8|47\",\"2|49\",\"4|14\",\"4\"],[\"68\",\"4|66\",\"7|\\\"76|0\\\"|39\",\"1|64\",\"5\"],[\"10\",\"2|\\\"30|6\\\"|\\\"32|0\\\"|77\",\"4|97\",\"5\"],[\"56\",\"4|79\",\"7|\\\"98|3\\\"|92\",\"8|25\",\"7\"],[\"86|0|24\",\"1|50\",\"4|\\\"24|3\\\"|64\",\"4\"],[\"32|3|37\",\"7|\\\"54|6\\\"|11\",\"2|\\\"50|3\\\"\"],[\"41\",\"8|\\\"95|6\\\"|61\",\"4|\\\"6|0\\\"|46\",\"8\"]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef read_table(text: str) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"str\"], sys.stdin)]\n    print(json.dumps(_plain(read_table(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef read_table(text):\n    text = text.removeprefix(\"\\ufeff\").replace(\"\\r\\n\", \"\\n\")\n    counts, quoted = collections.Counter(), False\n    for c in text:\n        if c == '\"': quoted = not quoted\n        elif c == \"\\n\" and not quoted: break\n        elif not quoted: counts[c] += 1\n    separator = max(\",;|\\t\", key=lambda c: counts[c])\n    rows, row, cell, quoted, at = [], [], \"\", False, 0\n    while at < len(text):\n        c = text[at]\n        if quoted:\n            if c != '\"': cell += c\n            elif text[at + 1:at + 2] == '\"':\n                cell += c\n                at += 1\n            else: quoted = False\n        elif c == '\"' and not cell: quoted = True\n        elif c == separator:\n            row.append(cell)\n            cell = \"\"\n        elif c == \"\\n\":\n            if row or cell: rows.append(row + [cell])\n            row, cell = [], \"\"\n        else: cell += c\n        at += 1\n    return rows + [row + [cell]] if row or cell else rows"
+  },
+  "number": 11584
+ },
+ {
+  "title": "The Table Starts Somewhere",
+  "slug": "the-table-starts-somewhere",
+  "difficulty": "easy",
+  "tags": [
+   "Forward Deployed",
+   "Matrix",
+   "Data Quality"
+  ],
+  "description": "Somebody has made this report by hand. Above the table are a title, a date and an empty row, and below are a total and a comment.\n\n`rows` has the texts of all cells. The **header** is the row that has the most of the names in `wanted`, and the first one if there are several. Names are compared without spaces around them and without regard to capital letters. At least one row has one of them.\n\nThe table goes from the row after the header to the row before the first one in which all cells are empty or only have spaces, or to the end.\n\nReturn its rows with the cells in the order of `wanted`, and without spaces around them. If a column is missing, or a row is too short for it, the cell is `None`. If a name is there twice, the first counts.\n\n### Example 1\n\n```\nrows = [[\"Report March\"], [\"\"], [\"Name\", \" ID \"], [\"Ann\", \"7\"], [\"Bob \", \"8\"], [\"\", \" \"], [\"Total\", \"2\"]]\nwanted = [\"id\", \"name\"]\n\nAnswer: [[\"7\", \"Ann\"], [\"8\", \"Bob\"]]\n```\n\n### Example 2\n\n```\nrows = [[\"id\"], [\"1\"]]\nwanted = [\"ID\", \"City\"]\n\nAnswer: [[\"1\", null]]\n```",
+  "editorial": "Skipping \"the first 4 rows\" works until next month, when somebody adds a line about the new logo. Looking for the names keeps working, and also if the columns change places.\n\nIf less than half of the names are found, a real import should stop and say which ones are missing. An empty result without a message is the worst answer.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef find_table(rows, wanted):\n    clean = [[cell.strip() for cell in row] for row in rows]\n    names = [name.strip().lower() for name in wanted]\n    headers = [[cell.lower() for cell in row] for row in clean]\n    start = max(range(len(rows)), key=lambda i: len(set(names) & set(headers[i])))\n    places = [headers[start].index(name) if name in headers[start] else math.inf for name in names]\n    table = itertools.takewhile(any, clean[start + 1:])\n    return [[row[place] if place < len(row) else None for place in places] for row in table]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"Report March\"], [\"\"], [\"Name\", \" ID \"], [\"Ann\", \"7\"], [\"Bob \", \"8\"], [\"\", \" \"], [\"Total\", \"2\"]]\n[\"id\", \"name\"]",
+    "output": "[[\"7\",\"Ann\"],[\"8\",\"Bob\"]]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"id\"], [\"1\"]]\n[\"ID\", \"City\"]",
+    "output": "[[\"1\",null]]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"a\", \"b\"], [\"x\", \"a\", \"b\", \"c\"], [\"1\", \"2\", \"3\", \"4\"], [\"5\", \"6\"]]\n[\"c\", \"b\", \"a\"]",
+    "output": "[[\"4\",\"3\",\"2\"],[null,null,\"6\"]]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"id\", \"x\"]]\n[\"id\"]",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"Sales\", \"id\"], [\"\", \"\"], [\"City\", \"Sum\", \"Id\", \"sum\"], [\" Delhi\", \"55\", \"0\"], [\" Delhi\", \"3\"], [\"Pune\"], [\"Pune\"], [\" Delhi\", \"72\"], [\"Pune\", \"29\", \"5\", \"no\"], [\" Delhi\", \"19\"], [\"Agra \", \"28\"], [\"Pune\"], [\"Agra \"], [\" Delhi\", \"89\", \"10\"], [\"Agra \", \"61\", \"11\", \"no\"]]\n[\"id\", \"sum\", \"city\", \"tax\"]",
+    "output": "[[\"0\",\"55\",\"Delhi\",null],[null,\"3\",\"Delhi\",null],[null,null,\"Pune\",null],[null,null,\"Pune\",null],[null,\"72\",\"Delhi\",null],[\"5\",\"29\",\"Pune\",null],[null,\"19\",\"Delhi\",null],[null,\"28\",\"Agra\",null],[null,null,\"Pune\",null],[null,null,\"Agra\",null],[\"10\",\"89\",\"Delhi\",null],[\"11\",\"61\",\"Agra\",null]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef find_table(rows: list, wanted: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"list\"], sys.stdin)]\n    print(json.dumps(_plain(find_table(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef find_table(rows, wanted):\n    clean = [[cell.strip() for cell in row] for row in rows]\n    names = [name.strip().lower() for name in wanted]\n    headers = [[cell.lower() for cell in row] for row in clean]\n    start = max(range(len(rows)), key=lambda i: len(set(names) & set(headers[i])))\n    places = [headers[start].index(name) if name in headers[start] else math.inf for name in names]\n    table = itertools.takewhile(any, clean[start + 1:])\n    return [[row[place] if place < len(row) else None for place in places] for row in table]"
+  },
+  "number": 11585
+ },
+ {
+  "title": "Their Columns, Our Fields",
+  "slug": "their-columns-our-fields",
+  "difficulty": "easy",
+  "tags": [
+   "Forward Deployed",
+   "Hash Table",
+   "Data Quality"
+  ],
+  "description": "Every customer calls the same thing by another name. Each of `fields` is `[our name, other names]`, such as `[\"phone\", [\"tel\", \"mobile no\"]]`. Find the column for each field.\n\nNames are the same if their letters and digits are, without regard to capital letters: `\"Mobile No.\"` is `\"mobile no\"`. Everything except `a` to `z` and `0` to `9` doesn't count.\n\nFor each field, in this order, take the first column that is still free and has our name. If there is none, try the other names one after the other. Return `[columns, left]`: the header for each field, or `None`, and the headers that nobody needed, in their order.\n\n### Example 1\n\n```\nheaders = [\"E-Mail\", \"Region 2\", \"Mobile No.\"]\nfields = [[\"phone\", [\"tel\", \"mobile no\"]], [\"email\", []]]\n\nAnswer: [[\"Mobile No.\", \"E-Mail\"], [\"Region 2\"]]\n```\n\n### Example 2\n\n```\nheaders = [\"id\"]\nfields = [[\"id\", []], [\"number\", [\"ID\"]]]\n\nAnswer: [[\"id\", null], []]\n```",
+  "editorial": "`left` is the useful part. Show it to the customer: \"We don't use the columns *Region 2* and *old_id*. Is that right?\" In this conversation, you learn more about the data than from any documentation.\n\nSave the result for each customer after somebody has looked at it, instead of guessing again with every file. A model can suggest pairs for the rest, and a person confirms them.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef map_columns(headers, fields):\n    plain = lambda name: re.sub(r\"[^a-z0-9]\", \"\", name.lower())\n    free, columns = list(range(len(headers))), []\n    for ours, others in fields:\n        found = next((i for name in [ours, *others] for i in free if plain(headers[i]) == plain(name)), None)\n        columns.append(None if found is None else headers[found])\n        if found is not None: free.remove(found)\n    return [columns, [headers[i] for i in free]]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[\"E-Mail\", \"Region 2\", \"Mobile No.\"]\n[[\"phone\", [\"tel\", \"mobile no\"]], [\"email\", []]]",
+    "output": "[[\"Mobile No.\",\"E-Mail\"],[\"Region 2\"]]",
+    "isSample": true
+   },
+   {
+    "input": "[\"id\"]\n[[\"id\", []], [\"number\", [\"ID\"]]]",
+    "output": "[[\"id\",null],[]]",
+    "isSample": true
+   },
+   {
+    "input": "[\"Name\", \"name\", \"NAME_\"]\n[[\"full name\", [\"name\"]], [\"name\", []]]",
+    "output": "[[\"Name\",\"name\"],[\"NAME_\"]]",
+    "isSample": false
+   },
+   {
+    "input": "[\"Cust ID\", \"TEL.\", \"tel\", \"Ort\"]\n[[\"city\", [\"town\", \"ort\"]], [\"phone\", [\"phone number\", \"tel\"]], [\"id\", [\"customer\", \"cust-id\"]], [\"fax\", [\"tel\"]], [\"vat\", []]]",
+    "output": "[[\"Ort\",\"TEL.\",\"Cust ID\",\"tel\",null],[]]",
+    "isSample": false
+   },
+   {
+    "input": "[\"City\", \"Name\", \"tel.\", \"E Mail\", \"E Mail\", \"E Mail\", \"x1\", \"tel.\", \"City\", \"City\", \"Tel\", \"Tel\", \"E Mail\", \"Tel\", \"E Mail\"]\n[[\"phone\", [\"tel\"]], [\"name\", []], [\"mail\", [\"email\", \"e-mail\"]], [\"x1\", []], [\"second\", [\"x1\", \"tel\"]], [\"zip\", []]]",
+    "output": "[[\"tel.\",\"Name\",\"E Mail\",\"x1\",\"tel.\",null],[\"City\",\"E Mail\",\"E Mail\",\"City\",\"City\",\"Tel\",\"Tel\",\"E Mail\",\"Tel\",\"E Mail\"]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef map_columns(headers: list, fields: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"list\"], sys.stdin)]\n    print(json.dumps(_plain(map_columns(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef map_columns(headers, fields):\n    plain = lambda name: re.sub(r\"[^a-z0-9]\", \"\", name.lower())\n    free, columns = list(range(len(headers))), []\n    for ours, others in fields:\n        found = next((i for name in [ours, *others] for i in free if plain(headers[i]) == plain(name)), None)\n        columns.append(None if found is None else headers[found])\n        if found is not None: free.remove(found)\n    return [columns, [headers[i] for i in free]]"
+  },
+  "number": 11586
+ },
+ {
+  "title": "Two Systems, Two Totals",
+  "slug": "two-systems-two-totals",
+  "difficulty": "easy",
+  "tags": [
+   "Forward Deployed",
+   "Hash Table",
+   "Data Quality"
+  ],
+  "description": "The move to the new system is done, and the accountant says that the totals differ by 40 euros. Find out where.\n\nBoth lists have invoices as `[id, cents]`. Return `[id, problem]` for each id that has one, sorted by id. The first that fits counts:\n\n1. `\"missing\"`, if it is only in the old system\n2. `\"extra\"`, if it is only in the new one\n3. `\"twice\"`, if the new one has it more often than the old one\n4. `\"amount\"`, if the amounts aren't the same, compared as sorted lists\n\n### Example 1\n\n```\nold = [[\"A1\", 100], [\"A2\", 50], [\"A3\", 50]]\nnew = [[\"A3\", 50], [\"A1\", 100], [\"A3\", 50]]\n\nAnswer: [[\"A2\", \"missing\"], [\"A3\", \"twice\"]]\n```\n\n### Example 2\n\n```\nold = [[\"B1\", 100]]\nnew = [[\"B1\", 101], [\"B9\", 1]]\n\nAnswer: [[\"B1\", \"amount\"], [\"B9\", \"extra\"]]\n```",
+  "editorial": "Comparing only the totals isn't enough: a missing invoice and a doubled one can cancel each other out. Comparing only the number of rows isn't either.\n\nRun this after each test of the move, not only at the end, and agree with the customer beforehand what has to be zero. \"All ids are there once, with the same cents\" is a sentence that somebody can sign. Compare cents as whole numbers, never as floating point numbers.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef compare_systems(old, new):\n    before, after = collections.defaultdict(list), collections.defaultdict(list)\n    for id, cents in old: before[id].append(cents)\n    for id, cents in new: after[id].append(cents)\n    problems = []\n    for id in sorted(before.keys() | after.keys()):\n        a, b = sorted(before.get(id, [])), sorted(after.get(id, []))\n        problem = \"missing\" if not b else \"extra\" if not a else \"twice\" if len(b) > len(a) else \"amount\" if a != b else None\n        if problem: problems.append([id, problem])\n    return problems\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"A1\", 100], [\"A2\", 50], [\"A3\", 50]]\n[[\"A3\", 50], [\"A1\", 100], [\"A3\", 50]]",
+    "output": "[[\"A2\",\"missing\"],[\"A3\",\"twice\"]]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"B1\", 100]]\n[[\"B1\", 101], [\"B9\", 1]]",
+    "output": "[[\"B1\",\"amount\"],[\"B9\",\"extra\"]]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"C1\", 5], [\"C1\", 7]]\n[[\"C1\", 7], [\"C1\", 5]]",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"C1\", 5], [\"C1\", 7]]\n[[\"C1\", 5]]",
+    "output": "[[\"C1\",\"amount\"]]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"I100\", 1], [\"I125\", 3], [\"I118\", 2], [\"I101\", 3], [\"I106\", 2], [\"I128\", 3], [\"I139\", 2], [\"I100\", 1], [\"I101\", 3], [\"I106\", 1], [\"I118\", 2], [\"I116\", 3], [\"I131\", 1], [\"I101\", 1], [\"I117\", 3], [\"I128\", 3], [\"I125\", 3], [\"I117\", 3], [\"I124\", 3], [\"I123\", 2], [\"I119\", 3], [\"I102\", 3], [\"I106\", 3], [\"I106\", 2], [\"I108\", 3], [\"I115\", 2], [\"I139\", 3], [\"I104\", 3], [\"I132\", 3], [\"I137\", 1], [\"I119\", 3], [\"I128\", 1], [\"I120\", 2], [\"I122\", 1], [\"I131\", 2], [\"I120\", 2], [\"I134\", 1], [\"I107\", 1], [\"I136\", 3], [\"I105\", 3], [\"I132\", 2], [\"I105\", 2], [\"I103\", 1], [\"I111\", 3], [\"I111\", 2], [\"I139\", 1], [\"I120\", 3], [\"I128\", 3], [\"I128\", 3], [\"I139\", 1]]\n[[\"I118\", 1], [\"I107\", 2], [\"I110\", 2], [\"I139\", 3], [\"I127\", 1], [\"I138\", 2], [\"I136\", 1], [\"I134\", 3], [\"I101\", 3], [\"I121\", 2], [\"I124\", 2], [\"I137\", 3], [\"I108\", 1], [\"I119\", 3], [\"I135\", 1], [\"I114\", 2], [\"I120\", 2], [\"I137\", 1], [\"I105\", 3], [\"I124\", 1], [\"I126\", 2], [\"I105\", 3], [\"I123\", 3], [\"I132\", 3], [\"I113\", 1], [\"I132\", 3], [\"I137\", 1], [\"I120\", 2], [\"I127\", 1], [\"I101\", 1], [\"I109\", 3], [\"I121\", 3], [\"I130\", 1], [\"I120\", 1], [\"I110\", 1], [\"I106\", 2], [\"I117\", 3], [\"I117\", 1], [\"I114\", 1], [\"I113\", 3], [\"I115\", 1], [\"I134\", 1], [\"I126\", 2], [\"I139\", 2], [\"I103\", 2], [\"I130\", 1], [\"I128\", 1], [\"I107\", 2], [\"I115\", 2], [\"I105\", 1]]",
+    "output": "[[\"I100\",\"missing\"],[\"I101\",\"amount\"],[\"I102\",\"missing\"],[\"I103\",\"amount\"],[\"I104\",\"missing\"],[\"I105\",\"twice\"],[\"I106\",\"amount\"],[\"I107\",\"twice\"],[\"I108\",\"amount\"],[\"I109\",\"extra\"],[\"I110\",\"extra\"],[\"I111\",\"missing\"],[\"I113\",\"extra\"],[\"I114\",\"extra\"],[\"I115\",\"twice\"],[\"I116\",\"missing\"],[\"I117\",\"amount\"],[\"I118\",\"amount\"],[\"I119\",\"amount\"],[\"I120\",\"amount\"],[\"I121\",\"extra\"],[\"I122\",\"missing\"],[\"I123\",\"amount\"],[\"I124\",\"twice\"],[\"I125\",\"missing\"],[\"I126\",\"extra\"],[\"I127\",\"extra\"],[\"I128\",\"amount\"],[\"I130\",\"extra\"],[\"I131\",\"missing\"],[\"I132\",\"amount\"],[\"I134\",\"twice\"],[\"I135\",\"extra\"],[\"I136\",\"amount\"],[\"I137\",\"twice\"],[\"I138\",\"extra\"],[\"I139\",\"amount\"]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef compare_systems(old: list, new: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"list\"], sys.stdin)]\n    print(json.dumps(_plain(compare_systems(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef compare_systems(old, new):\n    before, after = collections.defaultdict(list), collections.defaultdict(list)\n    for id, cents in old: before[id].append(cents)\n    for id, cents in new: after[id].append(cents)\n    problems = []\n    for id in sorted(before.keys() | after.keys()):\n        a, b = sorted(before.get(id, [])), sorted(after.get(id, []))\n        problem = \"missing\" if not b else \"extra\" if not a else \"twice\" if len(b) > len(a) else \"amount\" if a != b else None\n        if problem: problems.append([id, problem])\n    return problems"
+  },
+  "number": 11587
+ },
+ {
+  "title": "Refuse the Row, Not the File",
+  "slug": "refuse-the-row-not-the-file",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Validation",
+   "Data Quality"
+  ],
+  "description": "One wrong row among 50,000, and the import fails with \"invalid input\". Do better: take what is good, and say exactly what is wrong with the rest.\n\nEach rule is `[field, kind, is_required]`. In each row, which is a dictionary of texts, check the fields in the order of the rules:\n\n- It is missing if the row doesn't have it, or if it is empty or only has spaces. This is the reason `\"missing\"` if it is required, and fine otherwise.\n- Otherwise, without the spaces around it, it has to fit the kind, or the reason is `\"no <kind>\"`:\n  - `\"number\"`: digits with an optional `-` before them\n  - `\"date\"`: such as `2026-02-28`, and a day that exists. Years are from 1900 to 2100\n  - `\"text\"`: always fits\n\nReturn `[good, problems]`: the numbers of the good rows, where the first row is 1, and `[row, field, reason]` for each problem. If a share of more than `limit` of all rows is bad, something is wrong with the whole file: then `good` is empty.\n\n### Example 1\n\n```\nrows = [{\"age\": \" 30\", \"born\": \"1996-02-29\"}, {\"age\": \"old\", \"born\": \"1997-02-29\"}]\nrules = [[\"age\", \"number\", true], [\"born\", \"date\", false]]\nlimit = 0.5\n\nAnswer: [[1], [[2, \"age\", \"no number\"], [2, \"born\", \"no date\"]]]\n```\n\n### Example 2\n\n```\nrows = [{\"id\": \" \"}, {\"id\": \"2\"}]\nrules = [[\"id\", \"number\", true]]\nlimit = 0.1\n\nAnswer: [[], [[1, \"id\", \"missing\"]]]\n```",
+  "editorial": "People can repair \"row 4,812, field *birthday*: no date\". With \"invalid input\", they write you a mail. Return all problems of a row at once, or they upload the file five times.\n\n`limit` protects from the opposite mistake. If 60% of the rows are bad, somebody has sent another file, or the columns are in another order, and importing the other 40% does more harm than good.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef check_rows(rows, rules, limit):\n    def is_date(text):\n        from datetime import date\n        if not re.fullmatch(r\"[0-9]{4}-[0-9]{2}-[0-9]{2}\", text): return False\n        try: return 1900 <= date(*map(int, text.split(\"-\"))).year <= 2100\n        except ValueError: return False\n    fits = {\"number\": lambda text: re.fullmatch(r\"-?[0-9]+\", text), \"date\": is_date, \"text\": lambda text: True}\n    good, problems = [], []\n    for number, row in enumerate(rows, 1):\n        before = len(problems)\n        for field, kind, is_required in rules:\n            text = row.get(field, \"\").strip()\n            if not text:\n                if is_required: problems.append([number, field, \"missing\"])\n            elif not fits[kind](text): problems.append([number, field, f\"no {kind}\"])\n        if len(problems) == before: good.append(number)\n    return [good if len(rows) - len(good) <= limit * len(rows) else [], problems]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[{\"age\": \" 30\", \"born\": \"1996-02-29\"}, {\"age\": \"old\", \"born\": \"1997-02-29\"}]\n[[\"age\", \"number\", true], [\"born\", \"date\", false]]\n0.5",
+    "output": "[[1],[[2,\"age\",\"no number\"],[2,\"born\",\"no date\"]]]",
+    "isSample": true
+   },
+   {
+    "input": "[{\"id\": \" \"}, {\"id\": \"2\"}]\n[[\"id\", \"number\", true]]\n0.1",
+    "output": "[[],[[1,\"id\",\"missing\"]]]",
+    "isSample": true
+   },
+   {
+    "input": "[{}, {\"note\": \"x\", \"more\": \"y\"}]\n[[\"note\", \"text\", false]]\n0.0",
+    "output": "[[1,2],[]]",
+    "isSample": false
+   },
+   {
+    "input": "[{\"n\": \"-5\", \"d\": \"2026-13-01\"}, {\"n\": \"--5\", \"d\": \"2026-1-01\"}, {\"n\": \"5.0\", \"d\": \"1899-12-31\"}, {\"n\": \"-\", \"d\": \"2100-12-31\"}, {\"n\": \"0\"}]\n[[\"d\", \"date\", true], [\"n\", \"number\", true]]\n0.8",
+    "output": "[[],[[1,\"d\",\"no date\"],[2,\"d\",\"no date\"],[2,\"n\",\"no number\"],[3,\"d\",\"no date\"],[3,\"n\",\"no number\"],[4,\"n\",\"no number\"],[5,\"d\",\"missing\"]]]",
+    "isSample": false
+   },
+   {
+    "input": "[{\"id\": \"7\", \"day\": \"2024-02-29\"}, {\"id\": \"7\", \"day\": \"\"}, {\"id\": \"7\", \"day\": \"2026-04-31\"}, {\"id\": \" \", \"day\": \"2026-01-31\"}, {\"id\": \"7\", \"day\": \"2024-02-29\"}, {\"id\": \"1\", \"day\": \"2026-04-31\"}, {\"id\": \"7\", \"day\": \"2026-06-30\"}, {\"id\": \"x\", \"day\": \"2026-01-31\"}, {\"id\": \" \", \"day\": \"2026-06-30\"}, {\"id\": \"1\", \"day\": \"2024-02-29\"}, {\"id\": \"1\", \"day\": \"2026-06-30\"}, {\"id\": \"1\", \"day\": \"\"}, {\"id\": \"1\", \"day\": \"2024-02-29\"}, {\"id\": \" \", \"day\": \"\"}, {\"id\": \"22\", \"day\": \"2026-04-31\"}, {\"id\": \"7\", \"day\": \"2026-06-30\"}, {\"id\": \"7\", \"day\": \"2024-02-29\"}, {\"id\": \"22\", \"day\": \"2026-06-30\"}, {\"id\": \"x\", \"day\": \"2024-02-29\"}, {\"id\": \"1\", \"day\": \"2026-01-31\"}, {\"id\": \"22\", \"day\": \"\"}, {\"id\": \"x\", \"day\": \"2026-06-30\"}, {\"id\": \"x\", \"day\": \"2026-06-30\"}, {\"id\": \"7\", \"day\": \"2026-06-30\"}, {\"id\": \" \", \"day\": \"\"}, {\"id\": \"7\", \"day\": \"2026-01-31\"}, {\"id\": \"7\", \"day\": \"2026-06-30\"}, {\"id\": \" \", \"day\": \"2024-02-29\"}, {\"id\": \"22\", \"day\": \"2026-06-30\"}, {\"id\": \"1\", \"day\": \"2026-06-30\"}, {\"id\": \"22\", \"day\": \"2026-04-31\"}, {\"id\": \"22\", \"day\": \"2024-02-29\"}, {\"id\": \"7\", \"day\": \"2026-04-31\"}, {\"id\": \"1\", \"day\": \"2024-02-29\"}, {\"id\": \"22\", \"day\": \"2026-06-30\"}, {\"id\": \" \", \"day\": \"2026-01-31\"}, {\"id\": \"7\", \"day\": \"2026-01-31\"}, {\"id\": \"22\", \"day\": \"2026-01-31\"}, {\"id\": \"x\", \"day\": \"2026-06-30\"}, {\"id\": \"1\", \"day\": \"2026-01-31\"}]\n[[\"id\", \"number\", true], [\"day\", \"date\", false]]\n0.75",
+    "output": "[[1,2,5,7,10,11,12,13,16,17,18,20,21,24,26,27,29,30,32,34,35,37,38,40],[[3,\"day\",\"no date\"],[4,\"id\",\"missing\"],[6,\"day\",\"no date\"],[8,\"id\",\"no number\"],[9,\"id\",\"missing\"],[14,\"id\",\"missing\"],[15,\"day\",\"no date\"],[19,\"id\",\"no number\"],[22,\"id\",\"no number\"],[23,\"id\",\"no number\"],[25,\"id\",\"missing\"],[28,\"id\",\"missing\"],[31,\"day\",\"no date\"],[33,\"day\",\"no date\"],[36,\"id\",\"missing\"],[39,\"id\",\"no number\"]]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef check_rows(rows: list, rules: list, limit: float) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"list\", \"float\"], sys.stdin)]\n    print(json.dumps(_plain(check_rows(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef check_rows(rows, rules, limit):\n    def is_date(text):\n        from datetime import date\n        if not re.fullmatch(r\"[0-9]{4}-[0-9]{2}-[0-9]{2}\", text): return False\n        try: return 1900 <= date(*map(int, text.split(\"-\"))).year <= 2100\n        except ValueError: return False\n    fits = {\"number\": lambda text: re.fullmatch(r\"-?[0-9]+\", text), \"date\": is_date, \"text\": lambda text: True}\n    good, problems = [], []\n    for number, row in enumerate(rows, 1):\n        before = len(problems)\n        for field, kind, is_required in rules:\n            text = row.get(field, \"\").strip()\n            if not text:\n                if is_required: problems.append([number, field, \"missing\"])\n            elif not fits[kind](text): problems.append([number, field, f\"no {kind}\"])\n        if len(problems) == before: good.append(number)\n    return [good if len(rows) - len(good) <= limit * len(rows) else [], problems]"
+  },
+  "number": 11588
+ },
+ {
+  "title": "Changed on Both Sides",
+  "slug": "changed-on-both-sides",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Hash Table",
+   "Integration"
+  ],
+  "description": "A contact lives in two systems, and both can change it. `last` is how it looked when they were the same. Now compare `ours` and `theirs` with it, field by field. A field can also be missing, which counts like a value of its own.\n\n- If only one side has changed a field, take that side.\n- If both have made the same change, take it.\n- If both have changed it to something different, it is a conflict: keep ours, and report it.\n\nReturn `[record, conflicts]`: the fields that exist after this as `[field, value]`, and the names of the conflicts, both sorted by name.\n\n### Example 1\n\n```\nlast = {\"name\": \"Ann\", \"phone\": \"1\"}\nours = {\"name\": \"Ann B.\", \"phone\": \"1\"}\ntheirs = {\"name\": \"Ann\", \"phone\": \"2\"}\n\nAnswer: [[[\"name\", \"Ann B.\"], [\"phone\", \"2\"]], []]\n```\n\n### Example 2\n\n```\nlast = {\"city\": \"Agra\"}\nours = {\"city\": \"Pune\"}\ntheirs = {\"city\": \"Delhi\"}\n\nAnswer: [[[\"city\", \"Pune\"]], [\"city\"]]\n```",
+  "editorial": "This is a *three-way merge*, as in Git. Without `last`, you only see that the two differ, but not who has changed something. \"The newest record wins\" then throws away a new phone number because somebody else corrected a letter in the name.\n\nKeeping ours in a conflict is only one choice. Often, one system is the master for a field: the billing system for the address, the support for the phone. Ask who maintains it in real life.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef merge_record(last, ours, theirs):\n    nothing, record, conflicts = object(), [], []\n    for field in sorted(last.keys() | ours.keys() | theirs.keys()):\n        before, a, b = (side.get(field, nothing) for side in (last, ours, theirs))\n        if a != before and b != before and a != b: conflicts.append(field)\n        value = b if a == before else a\n        if value is not nothing: record.append([field, value])\n    return [record, conflicts]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "{\"name\": \"Ann\", \"phone\": \"1\"}\n{\"name\": \"Ann B.\", \"phone\": \"1\"}\n{\"name\": \"Ann\", \"phone\": \"2\"}",
+    "output": "[[[\"name\",\"Ann B.\"],[\"phone\",\"2\"]],[]]",
+    "isSample": true
+   },
+   {
+    "input": "{\"city\": \"Agra\"}\n{\"city\": \"Pune\"}\n{\"city\": \"Delhi\"}",
+    "output": "[[[\"city\",\"Pune\"]],[\"city\"]]",
+    "isSample": true
+   },
+   {
+    "input": "{\"a\": 1, \"b\": 2, \"c\": 3}\n{\"b\": 2, \"c\": 4}\n{\"a\": 1, \"b\": 2}",
+    "output": "[[[\"b\",2],[\"c\",4]],[\"c\"]]",
+    "isSample": false
+   },
+   {
+    "input": "{\"x\": null}\n{}\n{\"x\": 0, \"y\": null}",
+    "output": "[[[\"y\",null]],[\"x\"]]",
+    "isSample": false
+   },
+   {
+    "input": "{\"a\": 1, \"b\": 0, \"c\": 0, \"d\": 1, \"e\": 0, \"f\": 1, \"g\": 0, \"h\": 1, \"i\": 0, \"j\": 1, \"k\": 1, \"l\": 0}\n{\"a\": 0, \"e\": 1, \"f\": 1, \"g\": 1, \"h\": 1}\n{\"b\": 2, \"c\": 1, \"g\": 1, \"h\": 1, \"i\": 1, \"j\": 1, \"k\": 1, \"l\": 2, \"m\": 2, \"n\": 1}",
+    "output": "[[[\"a\",0],[\"e\",1],[\"g\",1],[\"h\",1],[\"m\",2],[\"n\",1]],[\"a\",\"b\",\"c\",\"e\",\"i\",\"l\"]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef merge_record(last: dict, ours: dict, theirs: dict) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"dict\", \"dict\", \"dict\"], sys.stdin)]\n    print(json.dumps(_plain(merge_record(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef merge_record(last, ours, theirs):\n    nothing, record, conflicts = object(), [], []\n    for field in sorted(last.keys() | ours.keys() | theirs.keys()):\n        before, a, b = (side.get(field, nothing) for side in (last, ours, theirs))\n        if a != before and b != before and a != b: conflicts.append(field)\n        value = b if a == before else a\n        if value is not nothing: record.append([field, value])\n    return [record, conflicts]"
+  },
+  "number": 11589
+ },
+ {
+  "title": "Nobody Deletes Ten Thousand People",
+  "slug": "nobody-deletes-ten-thousand-people",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Hash Table",
+   "Integration"
+  ],
+  "description": "Every night, the customer sends a full list of their employees. Accounts of those who aren't on it any more are deleted. One night, the list is empty.\n\n`here` has our accounts and `there` the customer's list, both with an id and the record. Return `[create, update, delete]`, with the ids sorted:\n\n- create what is only there\n- update what is in both, with a different record\n- delete what is only here, but if that is more than a share `limit` of our accounts, `delete` is `None`, and somebody has to look at it\n\n### Example 1\n\n```\nhere = {\"a\": {\"name\": \"Ann\"}, \"b\": {\"name\": \"Bob\"}}\nthere = {\"b\": {\"name\": \"Rob\"}, \"c\": {\"name\": \"Cleo\"}}\nlimit = 0.5\n\nAnswer: [[\"c\"], [\"b\"], [\"a\"]]\n```\n\n### Example 2\n\n```\nhere = {\"a\": {}, \"b\": {}}\nthere = {}\nlimit = 0.1\n\nAnswer: [[], [], null]\n```",
+  "editorial": "An empty file, half a file, or a file from the test system: each of them will come one day. Adding and changing do little harm, but deleting does. So this is a *safety limit*, and the job should send a message when it is reached, not fail silently.\n\nEven below the limit, block accounts first and delete them weeks later. And make a list of changes before doing them: it can be shown to the customer, tested, and repeated without harm.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef plan_sync(here, there, limit):\n    create = sorted(there.keys() - here.keys())\n    update = sorted(id for id in here.keys() & there.keys() if here[id] != there[id])\n    delete = sorted(here.keys() - there.keys())\n    return [create, update, delete if len(delete) <= limit * len(here) else None]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "{\"a\": {\"name\": \"Ann\"}, \"b\": {\"name\": \"Bob\"}}\n{\"b\": {\"name\": \"Rob\"}, \"c\": {\"name\": \"Cleo\"}}\n0.5",
+    "output": "[[\"c\"],[\"b\"],[\"a\"]]",
+    "isSample": true
+   },
+   {
+    "input": "{\"a\": {}, \"b\": {}}\n{}\n0.1",
+    "output": "[[],[],null]",
+    "isSample": true
+   },
+   {
+    "input": "{}\n{\"x\": {\"n\": 1}}\n0.0",
+    "output": "[[\"x\"],[],[]]",
+    "isSample": false
+   },
+   {
+    "input": "{\"a\": {\"n\": 1, \"m\": 2}}\n{\"a\": {\"m\": 2, \"n\": 1}}\n0.0",
+    "output": "[[],[],[]]",
+    "isSample": false
+   },
+   {
+    "input": "{\"u11\": {\"team\": 2}, \"u37\": {\"team\": 1}, \"u25\": {\"team\": 1}, \"u19\": {\"team\": 1}, \"u8\": {\"team\": 2}, \"u39\": {\"team\": 0}, \"u33\": {\"team\": 0}, \"u35\": {\"team\": 2}, \"u22\": {\"team\": 1}, \"u32\": {\"team\": 2}, \"u7\": {\"team\": 1}, \"u30\": {\"team\": 0}, \"u24\": {\"team\": 0}, \"u1\": {\"team\": 1}, \"u5\": {\"team\": 2}, \"u9\": {\"team\": 0}, \"u10\": {\"team\": 1}, \"u14\": {\"team\": 2}, \"u21\": {\"team\": 0}, \"u27\": {\"team\": 0}, \"u23\": {\"team\": 2}, \"u2\": {\"team\": 2}, \"u17\": {\"team\": 2}, \"u28\": {\"team\": 1}, \"u26\": {\"team\": 2}, \"u6\": {\"team\": 0}, \"u16\": {\"team\": 1}, \"u4\": {\"team\": 1}, \"u12\": {\"team\": 0}, \"u0\": {\"team\": 0}}\n{\"u8\": {\"team\": 0}, \"u12\": {\"team\": 0}, \"u24\": {\"team\": 0}, \"u9\": {\"team\": 1}, \"u1\": {\"team\": 1}, \"u27\": {\"team\": 3}, \"u19\": {\"team\": 3}, \"u31\": {\"team\": 3}, \"u13\": {\"team\": 1}, \"u4\": {\"team\": 0}, \"u34\": {\"team\": 2}, \"u3\": {\"team\": 3}, \"u21\": {\"team\": 1}, \"u14\": {\"team\": 2}, \"u15\": {\"team\": 3}, \"u22\": {\"team\": 2}, \"u10\": {\"team\": 2}, \"u18\": {\"team\": 2}, \"u28\": {\"team\": 0}, \"u5\": {\"team\": 1}, \"u2\": {\"team\": 2}, \"u16\": {\"team\": 0}, \"u33\": {\"team\": 1}, \"u6\": {\"team\": 2}, \"u29\": {\"team\": 1}, \"u11\": {\"team\": 3}, \"u23\": {\"team\": 3}, \"u17\": {\"team\": 1}, \"u7\": {\"team\": 3}, \"u38\": {\"team\": 2}}\n0.3",
+    "output": "[[\"u13\",\"u15\",\"u18\",\"u29\",\"u3\",\"u31\",\"u34\",\"u38\"],[\"u10\",\"u11\",\"u16\",\"u17\",\"u19\",\"u21\",\"u22\",\"u23\",\"u27\",\"u28\",\"u33\",\"u4\",\"u5\",\"u6\",\"u7\",\"u8\",\"u9\"],[\"u0\",\"u25\",\"u26\",\"u30\",\"u32\",\"u35\",\"u37\",\"u39\"]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef plan_sync(here: dict, there: dict, limit: float) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"dict\", \"dict\", \"float\"], sys.stdin)]\n    print(json.dumps(_plain(plan_sync(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef plan_sync(here, there, limit):\n    create = sorted(there.keys() - here.keys())\n    update = sorted(id for id in here.keys() & there.keys() if here[id] != there[id])\n    delete = sorted(here.keys() - there.keys())\n    return [create, update, delete if len(delete) <= limit * len(here) else None]"
+  },
+  "number": 11590
+ },
+ {
+  "title": "The Second Message Came First",
+  "slug": "the-second-message-came-first",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Hash Table",
+   "Webhooks"
+  ],
+  "description": "Another company tells us by webhooks when one of its orders changes. They may arrive twice, and in the wrong order.\n\nEach event is `[event id, order, version, state]`. The version of an order grows with each change, and `state` is `None` if the order was deleted. Go through them in the order in which they arrive:\n\n- Ignore an event whose id was there before.\n- Ignore it if we already know this version of the order, or a newer one.\n- Otherwise, take its version and state.\n\nReturn `[orders, ignored]`: `[order, state]` for all orders that aren't deleted in the end, sorted by order, and the number of events that were ignored.\n\n### Example 1\n\n```\nevents = [[\"e2\", \"A\", 2, \"paid\"], [\"e1\", \"A\", 1, \"new\"]]\n\nAnswer: [[[\"A\", \"paid\"]], 1]\n```\n\n### Example 2\n\n```\nevents = [[\"e9\", \"A\", 3, null], [\"e7\", \"A\", 2, \"sent\"]]\n\nAnswer: [[], 1]\n```",
+  "editorial": "A deleted order has to stay in memory with its version. Otherwise, an older event that arrives late brings it back from the dead. Such an entry is called a *tombstone*.\n\nIf the other company only sends times and no versions, take these, but two changes in the same second can't be told apart. Another good way: use the event only as a hint, and ask their API for the order as it is now.\n\nAnswer with 200 for what you ignore as well. Otherwise, they will send it again and again.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef apply_events(events):\n    seen, orders, ignored = set(), {}, 0\n    for id, order, version, state in events:\n        if id in seen or version <= orders.get(order, (-math.inf,))[0]:\n            ignored += 1\n        else:\n            orders[order] = (version, state)\n        seen.add(id)\n    return [[[order, state] for order, (_, state) in sorted(orders.items()) if state is not None], ignored]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"e2\", \"A\", 2, \"paid\"], [\"e1\", \"A\", 1, \"new\"]]",
+    "output": "[[[\"A\",\"paid\"]],1]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"e9\", \"A\", 3, null], [\"e7\", \"A\", 2, \"sent\"]]",
+    "output": "[[],1]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"e1\", \"A\", 1, \"new\"], [\"e1\", \"A\", 5, \"paid\"], [\"e2\", \"B\", 1, \"new\"]]",
+    "output": "[[[\"A\",\"new\"],[\"B\",\"new\"]],1]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"e21\", \"O0\", 5, \"new\"], [\"e2\", \"O3\", 6, null], [\"e0\", \"O3\", 5, null], [\"e4\", \"O2\", 5, \"sent\"], [\"e19\", \"O3\", 5, \"sent\"], [\"e7\", \"O1\", 1, \"paid\"], [\"e0\", \"O3\", 5, null], [\"e11\", \"O0\", 1, \"new\"], [\"e21\", \"O2\", 4, \"paid\"], [\"e15\", \"O2\", 6, \"sent\"], [\"e14\", \"O3\", 4, null], [\"e20\", \"O2\", 0, \"paid\"], [\"e0\", \"O0\", 0, \"new\"], [\"e6\", \"O3\", 3, \"sent\"], [\"e22\", \"O0\", 2, \"new\"], [\"e16\", \"O2\", 3, \"sent\"], [\"e5\", \"O3\", 6, \"sent\"], [\"e21\", \"O2\", 4, \"paid\"], [\"e17\", \"O3\", 4, \"sent\"], [\"e14\", \"O3\", 4, null], [\"e3\", \"O3\", 3, null], [\"e21\", \"O2\", 4, \"paid\"], [\"e1\", \"O1\", 1, \"new\"], [\"e7\", \"O2\", 5, \"paid\"], [\"e2\", \"O0\", 3, null], [\"e22\", \"O1\", 6, \"new\"], [\"e24\", \"O3\", 1, null], [\"e24\", \"O2\", 4, \"new\"], [\"e0\", \"O3\", 5, null], [\"e16\", \"O3\", 0, \"sent\"], [\"e11\", \"O3\", 4, \"paid\"], [\"e5\", \"O3\", 6, \"sent\"], [\"e12\", \"O1\", 2, \"new\"], [\"e23\", \"O2\", 0, \"new\"], [\"e17\", \"O2\", 0, \"sent\"], [\"e9\", \"O3\", 3, \"paid\"], [\"e23\", \"O1\", 3, \"new\"], [\"e9\", \"O3\", 3, \"paid\"], [\"e15\", \"O1\", 2, null], [\"e2\", \"O2\", 2, \"new\"]]",
+    "output": "[[[\"O0\",\"new\"],[\"O1\",\"new\"],[\"O2\",\"sent\"]],34]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"e0\", \"O2\", 6, \"s6\"], [\"e1\", \"O1\", 2, \"s2\"], [\"e2\", \"O0\", 8, \"s8\"], [\"e3\", \"O0\", 6, \"s6\"], [\"e4\", \"O0\", 3, \"s3\"], [\"e5\", \"O8\", 10, null], [\"e6\", \"O4\", 7, \"s7\"], [\"e7\", \"O5\", 5, null], [\"e8\", \"O7\", 7, \"s7\"], [\"e9\", \"O5\", 1, \"s1\"], [\"e10\", \"O7\", 8, \"s8\"], [\"e11\", \"O1\", 8, \"s8\"], [\"e12\", \"O3\", 7, \"s7\"], [\"e13\", \"O8\", 1, \"s1\"], [\"e14\", \"O0\", 10, null], [\"e15\", \"O5\", 6, \"s6\"], [\"e16\", \"O7\", 8, \"s8\"], [\"e17\", \"O8\", 5, null], [\"e18\", \"O5\", 11, \"s11\"], [\"e19\", \"O8\", 1, \"s1\"], [\"e20\", \"O4\", 8, \"s8\"], [\"e21\", \"O2\", 11, \"s11\"], [\"e22\", \"O5\", 5, null], [\"e23\", \"O8\", 2, \"s2\"], [\"e24\", \"O1\", 4, \"s4\"], [\"e25\", \"O0\", 9, \"s9\"], [\"e26\", \"O6\", 6, \"s6\"], [\"e27\", \"O5\", 1, \"s1\"], [\"e28\", \"O3\", 6, \"s6\"], [\"e29\", \"O3\", 0, null], [\"e30\", \"O0\", 8, \"s8\"], [\"e31\", \"O0\", 4, \"s4\"], [\"e32\", \"O5\", 2, \"s2\"], [\"e33\", \"O3\", 11, \"s11\"], [\"e34\", \"O8\", 5, null], [\"e35\", \"O8\", 10, null], [\"e36\", \"O7\", 6, \"s6\"], [\"e37\", \"O0\", 6, \"s6\"], [\"e38\", \"O5\", 4, \"s4\"], [\"e39\", \"O1\", 1, \"s1\"], [\"e40\", \"O8\", 0, null], [\"e41\", \"O2\", 3, \"s3\"], [\"e42\", \"O0\", 3, \"s3\"], [\"e43\", \"O5\", 3, \"s3\"], [\"e44\", \"O1\", 1, \"s1\"], [\"e45\", \"O3\", 3, \"s3\"], [\"e46\", \"O2\", 11, \"s11\"], [\"e47\", \"O6\", 1, \"s1\"], [\"e48\", \"O2\", 1, \"s1\"], [\"e49\", \"O3\", 5, null], [\"e50\", \"O6\", 2, \"s2\"], [\"e51\", \"O8\", 8, \"s8\"], [\"e52\", \"O7\", 11, \"s11\"], [\"e53\", \"O0\", 5, null], [\"e54\", \"O0\", 4, \"s4\"], [\"e55\", \"O7\", 0, null], [\"e56\", \"O8\", 5, null], [\"e57\", \"O5\", 11, \"s11\"], [\"e58\", \"O8\", 7, \"s7\"], [\"e59\", \"O4\", 8, \"s8\"]]",
+    "output": "[[[\"O1\",\"s8\"],[\"O2\",\"s11\"],[\"O3\",\"s11\"],[\"O4\",\"s8\"],[\"O5\",\"s11\"],[\"O6\",\"s6\"],[\"O7\",\"s11\"]],42]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef apply_events(events: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(apply_events(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef apply_events(events):\n    seen, orders, ignored = set(), {}, 0\n    for id, order, version, state in events:\n        if id in seen or version <= orders.get(order, (-math.inf,))[0]:\n            ignored += 1\n        else:\n            orders[order] = (version, state)\n        seen.add(id)\n    return [[[order, state] for order, (_, state) in sorted(orders.items()) if state is not None], ignored]"
+  },
+  "number": 11591
+ },
+ {
+  "title": "A Hundred Calls a Minute",
+  "slug": "a-hundred-calls-a-minute",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Simulation",
+   "Rate Limiting"
+  ],
+  "description": "\"Our API is fast\", says the customer, and the import of their 2 million rows takes three days. Work out beforehand how long it takes.\n\n- A call gets up to `per_call` rows and takes `seconds`.\n- At most `at_once` calls run at the same time. A new one can start at the moment another ends.\n- Among any calls, number `i + limit` can start `window` seconds after number `i` has started, at the earliest.\n- Every call starts as early as possible, and the first one at 0.\n\nReturn the second at which the last call ends, or 0 without rows.\n\n### Example 1\n\n```\nrows = 3\nper_call = 1\nseconds = 60\nat_once = 2\nlimit = 100\nwindow = 60\n\nAnswer: 120\n```\n\n### Example 2\n\n```\nrows = 250\nper_call = 100\nseconds = 3\nat_once = 1\nlimit = 10\nwindow = 1\n\nAnswer: 9\n```",
+  "editorial": "For each call, three things count: when a place is free, when the limit allows it, and that it doesn't start before the one before.\n\nWithout a simulation: the limit allows `limit / window` calls per second, and the places `at_once / seconds`. The smaller one decides, and it tells you what to ask for. If it's the limit, more threads don't help at all, and larger pages do.\n\nSay this number in the first week. Often there is another way, such as a nightly export as one file.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef import_time(rows, per_call, seconds, at_once, limit, window):\n    starts = []\n    for call in range(-(-rows // per_call)):\n        start = starts[-1] if starts else 0\n        if call >= at_once: start = max(start, starts[call - at_once] + seconds)\n        if call >= limit: start = max(start, starts[call - limit] + window)\n        starts.append(start)\n    return starts[-1] + seconds if starts else 0\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "3\n1\n60\n2\n100\n60",
+    "output": "120",
+    "isSample": true
+   },
+   {
+    "input": "250\n100\n3\n1\n10\n1",
+    "output": "9",
+    "isSample": true
+   },
+   {
+    "input": "0\n50\n3\n1\n10\n1",
+    "output": "0",
+    "isSample": false
+   },
+   {
+    "input": "1000\n10\n2\n8\n30\n60",
+    "output": "184",
+    "isSample": false
+   },
+   {
+    "input": "5000\n25\n7\n3\n20\n30",
+    "output": "469",
+    "isSample": false
+   },
+   {
+    "input": "999\n10\n1\n50\n7\n11",
+    "output": "155",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef import_time(rows: int, per_call: int, seconds: int, at_once: int, limit: int, window: int) -> int:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"int\", \"int\", \"int\", \"int\", \"int\", \"int\"], sys.stdin)]\n    print(json.dumps(_plain(import_time(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef import_time(rows, per_call, seconds, at_once, limit, window):\n    starts = []\n    for call in range(-(-rows // per_call)):\n        start = starts[-1] if starts else 0\n        if call >= at_once: start = max(start, starts[call - at_once] + seconds)\n        if call >= limit: start = max(start, starts[call - limit] + window)\n        starts.append(start)\n    return starts[-1] + seconds if starts else 0"
+  },
+  "number": 11592
+ },
+ {
+  "title": "Where Did They Put the Email?",
+  "slug": "where-did-they-put-the-email",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Parsing",
+   "Integration"
+  ],
+  "description": "The documentation says that the email is in `email`. In the real answers, it is sometimes in `contact.email`, and sometimes in `contacts[0].value`.\n\n`paths` has a list of possible paths for each field that we need. A path has names with points between them, and after each name can be positions in square brackets, such as `a.b[0][1].c`. For each field, return the value of the first path that leads to something other than `None` and `\"\"`, or `None`.\n\nA path leads nowhere if a name isn't there, a position is too large, or there is something else than an object or a list where one is needed.\n\n### Example 1\n\n```\nrecord = {\"email\": \"\", \"contacts\": [{\"value\": \"a@x\"}], \"open\": 0}\npaths = [[\"email\", \"contact.email\", \"contacts[0].value\"], [\"open\"]]\n\nAnswer: [\"a@x\", 0]\n```\n\n### Example 2\n\n```\nrecord = {\"a\": \"text\", \"b\": [[\"a\", \"b\"]]}\npaths = [[\"a.b\", \"a[0]\"], [\"b[1]\", \"b[0][1]\"]]\n\nAnswer: [null, \"b\"]\n```",
+  "editorial": "`0` and `False` are values. A check such as `if value:` would throw them away, and then a customer with 0 open invoices has an unknown number of them.\n\nKeep the paths in the settings of each customer, not in the code. And count how often no path fits: a jump from 1% to 40% tells you that they have changed their API, hours before they do.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef read_fields(record, paths):\n    def follow(value, path):\n        for name, position in re.findall(r\"([^.\\[\\]]+)(?![^\\[]*\\])|\\[(\\d+)\\]\", path):\n            if position:\n                if not isinstance(value, list) or int(position) >= len(value): return None\n                value = value[int(position)]\n            else:\n                if not isinstance(value, dict) or name not in value: return None\n                value = value[name]\n        return value\n    return [next((value for path in options if (value := follow(record, path)) is not None and value != \"\"), None) for options in paths]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "{\"email\": \"\", \"contacts\": [{\"value\": \"a@x\"}], \"open\": 0}\n[[\"email\", \"contact.email\", \"contacts[0].value\"], [\"open\"]]",
+    "output": "[\"a@x\",0]",
+    "isSample": true
+   },
+   {
+    "input": "{\"a\": \"text\", \"b\": [[\"a\", \"b\"]]}\n[[\"a.b\", \"a[0]\"], [\"b[1]\", \"b[0][1]\"]]",
+    "output": "[null,\"b\"]",
+    "isSample": true
+   },
+   {
+    "input": "{\"x\": {\"y\": null, \"z\": false}}\n[[\"x.y\", \"x.z\"], [\"x.y\"], []]",
+    "output": "[false,null,null]",
+    "isSample": false
+   },
+   {
+    "input": "{\"data\": {\"items\": [{\"tags\": [\"p\", \"q\"]}, {\"tags\": []}], \"0\": \"zero\"}}\n[[\"data.items[1].tags[0]\", \"data.items[0].tags[1]\"], [\"data.0\"], [\"data.items[2]\"], [\"data.items[0]\"], [\"data.items.tags\"]]",
+    "output": "[\"q\",\"zero\",null,{\"tags\":[\"p\",\"q\"]},null]",
+    "isSample": false
+   },
+   {
+    "input": "{\"a\": {\"b\": [{\"c\": \"\"}, {\"c\": null}, {\"c\": 3}, {\"c\": \"x\"}]}}\n[[\"a.b[0].c\", \"a.b[5].c\", \"a.b[5].c\"], [\"a.b[5].c\", \"a.b[2].c\", \"a.b[2].c\"], [\"a.b[4].c\", \"a.b[2].c\", \"a.b[4].c\"], [\"a.b[4].c\", \"a.b[4].c\", \"a.b[0].c\"], [\"a.b[3].c\", \"a.b[0].c\", \"a.b[5].c\"], [\"a.b[1].c\", \"a.b[4].c\", \"a.b[0].c\"], [\"a.b[3].c\", \"a.b[2].c\", \"a.b[1].c\"], [\"a.b[2].c\", \"a.b[3].c\", \"a.b[5].c\"]]",
+    "output": "[null,3,3,null,\"x\",null,\"x\",3]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef read_fields(record: dict, paths: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"dict\", \"list\"], sys.stdin)]\n    print(json.dumps(_plain(read_fields(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef read_fields(record, paths):\n    def follow(value, path):\n        for name, position in re.findall(r\"([^.\\[\\]]+)(?![^\\[]*\\])|\\[(\\d+)\\]\", path):\n            if position:\n                if not isinstance(value, list) or int(position) >= len(value): return None\n                value = value[int(position)]\n            else:\n                if not isinstance(value, dict) or name not in value: return None\n                value = value[name]\n        return value\n    return [next((value for path in options if (value := follow(record, path)) is not None and value != \"\"), None) for options in paths]"
+  },
+  "number": 11593
+ },
+ {
+  "title": "Groups Inside of Groups",
+  "slug": "groups-inside-of-groups",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Graph",
+   "Security"
+  ],
+  "description": "Everybody at the customer logs in with the company's account, and their groups decide what they may do in our product.\n\n`groups[name]` has the members of a group: users, or the names of other groups, whose members then belong to it as well. Groups can also contain each other in a circle. `roles` says for some groups which role they give: `\"admin\"`, `\"editor\"` or `\"viewer\"`.\n\nReturn for each of `users` the strongest role among all their groups, or `None` if they have none. No user has the name of a group.\n\n### Example 1\n\n```\ngroups = {\"staff\": [\"ann\", \"design\"], \"design\": [\"bob\"], \"guests\": [\"cleo\"]}\nroles = {\"staff\": \"editor\"}\nusers = [\"bob\", \"cleo\"]\n\nAnswer: [\"editor\", null]\n```\n\n### Example 2\n\n```\ngroups = {\"a\": [\"b\", \"ann\"], \"b\": [\"a\"]}\nroles = {\"b\": \"admin\", \"a\": \"viewer\"}\nusers = [\"ann\"]\n\nAnswer: [\"admin\"]\n```",
+  "editorial": "Go from the user upwards: which groups contain them, and which contain these? Remember what was visited, or a circle never ends. Circles do happen, as large directories are older than anybody who maintains them.\n\nSomebody without a role gets `None`, not `\"viewer\"`. In security, the safe answer is *no*, and whoever needs access will say so.\n\nAnd when are changes noticed? Somebody who was fired at noon shouldn't be logged in until tonight.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef find_roles(groups, roles, users):\n    parents = collections.defaultdict(set)\n    for group, members in groups.items():\n        for member in members: parents[member].add(group)\n    result = []\n    for user in users:\n        seen, waiting = set(), [user]\n        while waiting:\n            for group in parents[waiting.pop()] - seen:\n                seen.add(group)\n                waiting.append(group)\n        found = {roles.get(group) for group in seen}\n        result.append(next((role for role in (\"admin\", \"editor\", \"viewer\") if role in found), None))\n    return result\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "{\"staff\": [\"ann\", \"design\"], \"design\": [\"bob\"], \"guests\": [\"cleo\"]}\n{\"staff\": \"editor\"}\n[\"bob\", \"cleo\"]",
+    "output": "[\"editor\",null]",
+    "isSample": true
+   },
+   {
+    "input": "{\"a\": [\"b\", \"ann\"], \"b\": [\"a\"]}\n{\"b\": \"admin\", \"a\": \"viewer\"}\n[\"ann\"]",
+    "output": "[\"admin\"]",
+    "isSample": true
+   },
+   {
+    "input": "{}\n{\"ghost\": \"admin\"}\n[\"ann\"]",
+    "output": "[null]",
+    "isSample": false
+   },
+   {
+    "input": "{\"all\": [\"it\", \"hr\"], \"it\": [\"ops\", \"ann\"], \"ops\": [\"bob\"], \"hr\": [\"cleo\", \"ann\"]}\n{\"all\": \"viewer\", \"ops\": \"admin\", \"hr\": \"editor\"}\n[\"ann\", \"bob\", \"cleo\", \"dan\"]",
+    "output": "[\"editor\",\"admin\",\"editor\",null]",
+    "isSample": false
+   },
+   {
+    "input": "{\"g0\": [\"u10\", \"u18\", \"g12\"], \"g1\": [\"u1\", \"u13\", \"g11\"], \"g2\": [\"u15\", \"u6\", \"g6\"], \"g3\": [\"u15\", \"u11\", \"g6\"], \"g4\": [\"u10\", \"u10\", \"g9\"], \"g5\": [\"u16\", \"u7\", \"g13\"], \"g6\": [\"u9\", \"u7\", \"g0\"], \"g7\": [\"u15\", \"u0\", \"g2\"], \"g8\": [\"u9\", \"u0\", \"g0\"], \"g9\": [\"u4\", \"u11\", \"g6\"], \"g10\": [\"u13\", \"u2\", \"g8\"], \"g11\": [\"u6\", \"u13\", \"g1\"], \"g12\": [\"u19\", \"u3\", \"g11\"], \"g13\": [\"u1\", \"u5\", \"g7\"], \"g14\": [\"u17\", \"u17\", \"g5\"]}\n{\"g1\": \"admin\", \"g4\": \"editor\", \"g7\": \"viewer\", \"g9\": \"editor\", \"g12\": \"viewer\"}\n[\"u0\", \"u1\", \"u2\", \"u3\", \"u4\", \"u5\", \"u6\", \"u7\", \"u8\", \"u9\", \"u10\", \"u11\", \"u12\", \"u13\", \"u14\", \"u15\", \"u16\", \"u17\", \"u18\", \"u19\"]",
+    "output": "[\"viewer\",\"admin\",null,\"editor\",\"editor\",null,\"admin\",\"editor\",null,\"editor\",\"editor\",\"editor\",null,\"admin\",null,\"viewer\",null,null,\"editor\",\"editor\"]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef find_roles(groups: dict, roles: dict, users: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"dict\", \"dict\", \"list\"], sys.stdin)]\n    print(json.dumps(_plain(find_roles(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef find_roles(groups, roles, users):\n    parents = collections.defaultdict(set)\n    for group, members in groups.items():\n        for member in members: parents[member].add(group)\n    result = []\n    for user in users:\n        seen, waiting = set(), [user]\n        while waiting:\n            for group in parents[waiting.pop()] - seen:\n                seen.add(group)\n                waiting.append(group)\n        found = {roles.get(group) for group in seen}\n        result.append(next((role for role in (\"admin\", \"editor\", \"viewer\") if role in found), None))\n    return result"
+  },
+  "number": 11594
+ },
+ {
+  "title": "One Product, Forty Customers",
+  "slug": "one-product-forty-customers",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Recursion",
+   "Configuration"
+  ],
+  "description": "All customers get the same program. What differs is in settings: those of the product, those of the country, and those of the customer, each on top of the ones before.\n\nPut the `layers` together, from the first to the last:\n\n- If a key is an object in both, put these together in the same way.\n- Otherwise, the later value replaces the earlier one, also if it is a list.\n- `null` removes the key with everything in it. In an object that is new, such keys are left out, too.\n\nReturn all values as `[path, value]`, sorted by path. The path has the keys with points between them. Objects without any values don't appear.\n\n### Example 1\n\n```\nlayers = [{\"name\": \"Shop\", \"login\": {\"password\": true}}, {\"name\": \"Acme\", \"login\": {\"sso\": true, \"password\": null}}]\n\nAnswer: [[\"login.sso\", true], [\"name\", \"Acme\"]]\n```\n\n### Example 2\n\n```\nlayers = [{\"a\": [1, 2], \"b\": {\"c\": 1}}, {\"a\": [3], \"b\": null}]\n\nAnswer: [[\"a\", [3]]]\n```",
+  "editorial": "A customer's file then only has what is different, perhaps five lines. If each had a full copy, every new setting would have to be added forty times, and nobody would know which differences are on purpose.\n\nLists are replaced, not joined. Otherwise, a customer could never remove a login method that the product has. It's the same rule as in *JSON Merge Patch* (RFC 7396).\n\nIf a customer needs an `if customer == \"acme\"` in the code, think twice. Make it a setting that others could use, too.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef settings_for(layers):\n    def merge(below, above):\n        if not isinstance(above, dict): return above\n        result = dict(below) if isinstance(below, dict) else {}\n        for key, value in above.items():\n            if value is None: result.pop(key, None)\n            else: result[key] = merge(result.get(key), value)\n        return result\n    def flatten(value, path):\n        if not isinstance(value, dict): return [[\".\".join(path), value]]\n        return [item for key, inner in value.items() for item in flatten(inner, [*path, key])]\n    return sorted(flatten(functools.reduce(merge, layers, {}), []), key=lambda item: item[0])\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[{\"name\": \"Shop\", \"login\": {\"password\": true}}, {\"name\": \"Acme\", \"login\": {\"sso\": true, \"password\": null}}]",
+    "output": "[[\"login.sso\",true],[\"name\",\"Acme\"]]",
+    "isSample": true
+   },
+   {
+    "input": "[{\"a\": [1, 2], \"b\": {\"c\": 1}}, {\"a\": [3], \"b\": null}]",
+    "output": "[[\"a\",[3]]]",
+    "isSample": true
+   },
+   {
+    "input": "[{\"a\": 1}, {\"a\": {\"b\": {\"c\": 2, \"d\": null}}}, {\"a\": {\"b\": {\"e\": 3}}}]",
+    "output": "[[\"a.b.c\",2],[\"a.b.e\",3]]",
+    "isSample": false
+   },
+   {
+    "input": "[{\"a\": {\"b\": 1}}, {\"a\": 5}, {}]",
+    "output": "[[\"a\",5]]",
+    "isSample": false
+   },
+   {
+    "input": "[{\"x\": {\"a\": 3, \"b\": 0, \"c\": 0, \"d\": 7, \"e\": 1, \"f\": 6}, \"y\": {\"p\": 1}}, {\"x\": {\"a\": null, \"c\": null, \"e\": null}, \"y\": {\"q\": {\"r\": [1]}}}, {\"x\": {\"a\": 7}, \"y\": {\"p\": {\"s\": false}}}]",
+    "output": "[[\"x.a\",7],[\"x.b\",0],[\"x.d\",7],[\"x.f\",6],[\"y.p.s\",false],[\"y.q.r\",[1]]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef settings_for(layers: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(settings_for(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef settings_for(layers):\n    def merge(below, above):\n        if not isinstance(above, dict): return above\n        result = dict(below) if isinstance(below, dict) else {}\n        for key, value in above.items():\n            if value is None: result.pop(key, None)\n            else: result[key] = merge(result.get(key), value)\n        return result\n    def flatten(value, path):\n        if not isinstance(value, dict): return [[\".\".join(path), value]]\n        return [item for key, inner in value.items() for item in flatten(inner, [*path, key])]\n    return sorted(flatten(functools.reduce(merge, layers, {}), []), key=lambda item: item[0])"
+  },
+  "number": 11595
+ },
+ {
+  "title": "The First Thing That Went Wrong",
+  "slug": "the-first-thing-that-went-wrong",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Hash Table",
+   "Debugging"
+  ],
+  "description": "4,000 errors in an hour, and the log of the customer has everything mixed up. The last message of a request says \"500\", and only the first one says why.\n\nEach line is `\"time level request message\"`, such as `\"12:00:07 WARN r7 pool is full, 40 of 40 used\"`. The level is `INFO`, `WARN` or `ERROR`. The lines are in the order of time.\n\nFor each request with at least one `ERROR`, the cause is its first line with `WARN` or `ERROR`. Replace each number in its message, meaning each group of digits, by `#`, and count equal causes.\n\nReturn `[cause, requests]`, the most frequent first, and sorted by text if equally frequent.\n\n### Example 1\n\n```\nlines = [\"1 WARN r1 pool is full, 40 of 40\", \"2 INFO r2 hello\", \"2 WARN r2 pool is full, 39 of 40\", \"3 ERROR r1 500\", \"4 ERROR r2 500\", \"5 WARN r3 slow\"]\n\nAnswer: [[\"pool is full, # of #\", 2]]\n```\n\n### Example 2\n\n```\nlines = [\"1 ERROR x b\", \"1 ERROR y a\", \"2 ERROR x a\"]\n\nAnswer: [[\"a\", 1], [\"b\", 1]]\n```",
+  "editorial": "Sorting the errors by frequency shows \"500 from the gateway\" 4,000 times, which is true and useless. Grouping by request first turns this into \"pool is full\" 3,900 times.\n\nIt only works if all services write down the same id for a request, and pass it on. If the customer's don't, this is the first thing to ask for, before any dashboard.\n\nReplacing numbers is a simple way to find messages of the same kind. Ids with letters, such as `a8f3`, need a better pattern.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef find_causes(lines):\n    first, failed = {}, set()\n    for line in lines:\n        _, level, request, message = line.split(\" \", 3)\n        if level != \"INFO\": first.setdefault(request, re.sub(r\"[0-9]+\", \"#\", message))\n        if level == \"ERROR\": failed.add(request)\n    causes = collections.Counter(first[request] for request in failed)\n    return sorted(([cause, count] for cause, count in causes.items()), key=lambda item: (-item[1], item[0]))\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[\"1 WARN r1 pool is full, 40 of 40\", \"2 INFO r2 hello\", \"2 WARN r2 pool is full, 39 of 40\", \"3 ERROR r1 500\", \"4 ERROR r2 500\", \"5 WARN r3 slow\"]",
+    "output": "[[\"pool is full, # of #\",2]]",
+    "isSample": true
+   },
+   {
+    "input": "[\"1 ERROR x b\", \"1 ERROR y a\", \"2 ERROR x a\"]",
+    "output": "[[\"a\",1],[\"b\",1]]",
+    "isSample": true
+   },
+   {
+    "input": "[\"1 INFO r1 fine\"]",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "[\"0 ERROR r17 no such user 77\", \"1 ERROR r2 timeout after 30 s\", \"2 WARN r4 timeout after 30 s\", \"3 WARN r3 disk 91 percent\", \"4 INFO r14 timeout after 30 s\", \"5 INFO r8 timeout after 30 s\", \"6 INFO r0 no such user 77\", \"7 ERROR r11 disk 91 percent\", \"8 WARN r15 timeout after 30 s\", \"9 WARN r6 timeout after 5 s\", \"10 INFO r11 timeout after 30 s\", \"11 INFO r9 timeout after 5 s\", \"12 ERROR r4 disk 91 percent\", \"13 WARN r19 disk 91 percent\", \"14 WARN r14 timeout after 5 s\", \"15 INFO r0 no such user 77\", \"16 ERROR r11 timeout after 5 s\", \"17 INFO r0 no such user 77\", \"18 WARN r5 timeout after 30 s\", \"19 INFO r0 timeout after 5 s\", \"20 INFO r16 timeout after 5 s\", \"21 INFO r5 no such user 77\", \"22 WARN r13 no such user 77\", \"23 INFO r17 no such user 77\", \"24 WARN r15 timeout after 5 s\", \"25 WARN r3 timeout after 5 s\", \"26 WARN r6 timeout after 5 s\", \"27 WARN r6 timeout after 30 s\", \"28 INFO r3 disk 91 percent\", \"29 ERROR r19 disk 91 percent\", \"30 INFO r18 timeout after 5 s\", \"31 INFO r0 timeout after 5 s\", \"32 INFO r0 disk 91 percent\", \"33 WARN r7 no such user 77\", \"34 INFO r5 timeout after 30 s\", \"35 INFO r4 timeout after 5 s\", \"36 WARN r4 timeout after 5 s\", \"37 INFO r4 disk 91 percent\", \"38 ERROR r7 timeout after 5 s\", \"39 INFO r6 no such user 77\", \"40 WARN r18 timeout after 5 s\", \"41 INFO r5 timeout after 30 s\", \"42 INFO r1 disk 91 percent\", \"43 INFO r19 no such user 77\", \"44 ERROR r9 no such user 77\", \"45 INFO r19 disk 91 percent\", \"46 WARN r8 no such user 77\", \"47 WARN r0 disk 91 percent\", \"48 ERROR r11 timeout after 30 s\", \"49 WARN r7 disk 91 percent\", \"50 WARN r16 timeout after 5 s\", \"51 ERROR r0 timeout after 30 s\", \"52 INFO r8 no such user 77\", \"53 INFO r5 disk 91 percent\", \"54 INFO r3 timeout after 30 s\", \"55 ERROR r3 timeout after 5 s\", \"56 WARN r19 no such user 77\", \"57 WARN r1 no such user 77\", \"58 INFO r12 no such user 77\", \"59 WARN r3 timeout after 5 s\"]",
+    "output": "[[\"disk # percent\",4],[\"no such user #\",3],[\"timeout after # s\",2]]",
+    "isSample": false
+   },
+   {
+    "input": "[\"0 WARN r37 retry 22\", \"1 ERROR r38 500\", \"2 ERROR r6 500\", \"3 ERROR r40 retry 22\", \"4 ERROR r5 retry 1\", \"5 INFO r37 lock held by 7\", \"6 ERROR r14 500\", \"7 ERROR r27 500\", \"8 WARN r3 retry 22\", \"9 ERROR r2 retry 22\", \"10 WARN r24 retry 22\", \"11 INFO r31 lock held by 7\", \"12 WARN r22 retry 1\", \"13 INFO r19 lock held by 7\", \"14 INFO r17 500\", \"15 INFO r7 retry 22\", \"16 INFO r11 retry 22\", \"17 ERROR r4 500\", \"18 ERROR r29 lock held by 7\", \"19 INFO r34 lock held by 7\", \"20 WARN r36 500\", \"21 ERROR r5 retry 22\", \"22 INFO r3 lock held by 7\", \"23 ERROR r30 500\", \"24 INFO r42 retry 1\", \"25 INFO r6 lock held by 7\", \"26 ERROR r42 500\", \"27 WARN r9 retry 1\", \"28 INFO r0 retry 1\", \"29 ERROR r33 lock held by 7\", \"30 WARN r22 500\", \"31 INFO r29 retry 22\", \"32 ERROR r14 retry 22\", \"33 ERROR r27 500\", \"34 ERROR r29 retry 22\", \"35 ERROR r25 lock held by 7\", \"36 INFO r29 retry 1\", \"37 ERROR r35 retry 1\", \"38 WARN r2 retry 22\", \"39 ERROR r37 500\", \"40 WARN r28 500\", \"41 INFO r27 500\", \"42 ERROR r2 lock held by 7\", \"43 WARN r39 500\", \"44 ERROR r33 retry 22\", \"45 INFO r21 retry 1\", \"46 INFO r35 retry 1\", \"47 WARN r20 retry 22\", \"48 ERROR r25 500\", \"49 WARN r12 500\", \"50 INFO r44 retry 22\", \"51 ERROR r44 lock held by 7\", \"52 ERROR r44 lock held by 7\", \"53 WARN r9 retry 1\", \"54 INFO r29 lock held by 7\", \"55 INFO r38 retry 1\", \"56 INFO r42 retry 22\", \"57 ERROR r22 lock held by 7\", \"58 INFO r21 lock held by 7\", \"59 INFO r4 retry 22\", \"60 WARN r38 retry 1\", \"61 ERROR r37 retry 1\", \"62 WARN r30 retry 1\", \"63 ERROR r2 retry 1\", \"64 WARN r11 500\", \"65 INFO r39 500\", \"66 WARN r16 retry 1\", \"67 ERROR r2 retry 22\", \"68 ERROR r24 retry 22\", \"69 ERROR r7 500\", \"70 WARN r43 500\", \"71 WARN r17 retry 1\", \"72 WARN r28 retry 22\", \"73 ERROR r33 lock held by 7\", \"74 ERROR r29 retry 1\", \"75 ERROR r0 500\", \"76 ERROR r36 retry 1\", \"77 ERROR r26 500\", \"78 ERROR r4 lock held by 7\", \"79 WARN r26 retry 22\", \"80 INFO r4 retry 22\", \"81 WARN r36 500\", \"82 INFO r43 500\", \"83 INFO r21 retry 22\", \"84 WARN r25 500\", \"85 INFO r27 lock held by 7\", \"86 WARN r27 500\", \"87 WARN r25 lock held by 7\", \"88 ERROR r17 500\", \"89 ERROR r10 retry 1\"]",
+    "output": "[[\"#\",11],[\"retry #\",9],[\"lock held by #\",4]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef find_causes(lines: list) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(find_causes(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef find_causes(lines):\n    first, failed = {}, set()\n    for line in lines:\n        _, level, request, message = line.split(\" \", 3)\n        if level != \"INFO\": first.setdefault(request, re.sub(r\"[0-9]+\", \"#\", message))\n        if level == \"ERROR\": failed.add(request)\n    causes = collections.Counter(first[request] for request in failed)\n    return sorted(([cause, count] for cause, count in causes.items()), key=lambda item: (-item[1], item[0]))"
+  },
+  "number": 11596
+ },
+ {
+  "title": "Whose Fault Is the Wait?",
+  "slug": "whose-fault-is-the-wait",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Intervals",
+   "Debugging"
+  ],
+  "description": "The customer says that we are slow, and we say that it's their database. A trace decides it.\n\nA request goes from millisecond 0 to `end`. Each span is `[service, start, end]`, and says when a service was working on it. While a service calls another one, both are working.\n\nEach millisecond belongs to the service whose span began last among those that are running. If several began at the same time, the one that is later in the list counts. If none is running, it belongs to `\"?\"`. What is outside of 0 to `end` doesn't count.\n\nReturn `[service, milliseconds]` for all with more than 0, the longest first, and sorted by name if equal.\n\n### Example 1\n\n```\nspans = [[\"api\", 0, 90], [\"db\", 20, 80]]\nend = 100\n\nAnswer: [[\"db\", 60], [\"api\", 30], [\"?\", 10]]\n```\n\n### Example 2\n\n```\nspans = []\nend = 5\n\nAnswer: [[\"?\", 5]]\n```",
+  "editorial": "Adding up the lengths of all spans counts the waiting of the caller and the work of the called service twice, and can be more than the whole request. Giving each moment to the innermost span fixes this.\n\n`\"?\"` is often the surprise: time in the network, in a queue, or in code that nobody measures. If it is the largest, measure more before you change anything.\n\nWith the numbers on the table, the talk isn't about blame any more: \"Of 900 ms, 700 are this query. Shall we look at it together?\"\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef time_by_service(spans, end):\n    points = sorted({0, end, *(min(max(time, 0), end) for _, start, stop in spans for time in (start, stop))})\n    total = collections.Counter()\n    for a, b in zip(points, points[1:]):\n        running = [(start, i, service) for i, (service, start, stop) in enumerate(spans) if start <= a and stop >= b]\n        total[max(running)[2] if running else \"?\"] += b - a\n    return sorted(([service, time] for service, time in total.items()), key=lambda item: (-item[1], item[0]))\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"api\", 0, 90], [\"db\", 20, 80]]\n100",
+    "output": "[[\"db\",60],[\"api\",30],[\"?\",10]]",
+    "isSample": true
+   },
+   {
+    "input": "[]\n5",
+    "output": "[[\"?\",5]]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"a\", -5, 10], [\"b\", 5, 50], [\"a\", 7, 8]]\n20",
+    "output": "[[\"b\",14],[\"a\",6]]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"x\", 0, 4], [\"y\", 0, 2]]\n4",
+    "output": "[[\"x\",2],[\"y\",2]]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"web\", 172, 179], [\"web\", 133, 150], [\"db\", 161, 174], [\"api\", 77, 117], [\"web\", 163, 208], [\"auth\", 101, 144], [\"api\", 83, 96], [\"db\", 66, 117], [\"db\", 163, 165], [\"db\", 122, 127], [\"web\", 143, 167], [\"db\", 52, 103], [\"auth\", 179, 205], [\"db\", 6, 60], [\"db\", 81, 102]]\n200",
+    "output": "[[\"db\",87],[\"auth\",48],[\"web\",42],[\"api\",17],[\"?\",6]]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"c\", 120, 166], [\"b\", 77, 107], [\"b\", 654, 726], [\"b\", 445, 472], [\"a\", 560, 627], [\"c\", 170, 173], [\"c\", 637, 661], [\"c\", 850, 877], [\"a\", 132, 180], [\"a\", -18, 59], [\"a\", 438, 439], [\"a\", 894, 950], [\"c\", 137, 214], [\"c\", 867, 887], [\"b\", 311, 368], [\"b\", 224, 270], [\"b\", 707, 747], [\"b\", 367, 421], [\"b\", 585, 602], [\"c\", 727, 769], [\"a\", 814, 872], [\"c\", 402, 403], [\"a\", 301, 323], [\"a\", 1, 47], [\"b\", 436, 446], [\"b\", 462, 522], [\"a\", 874, 944], [\"a\", 191, 195], [\"b\", 645, 716], [\"c\", 742, 773]]\n950",
+    "output": "[[\"b\",369],[\"a\",241],[\"?\",176],[\"c\",164]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef time_by_service(spans: list, end: int) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"int\"], sys.stdin)]\n    print(json.dumps(_plain(time_by_service(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef time_by_service(spans, end):\n    points = sorted({0, end, *(min(max(time, 0), end) for _, start, stop in spans for time in (start, stop))})\n    total = collections.Counter()\n    for a, b in zip(points, points[1:]):\n        running = [(start, i, service) for i, (service, start, stop) in enumerate(spans) if start <= a and stop >= b]\n        total[max(running)[2] if running else \"?\"] += b - a\n    return sorted(([service, time] for service, time in total.items()), key=lambda item: (-item[1], item[0]))"
+  },
+  "number": 11597
+ },
+ {
+  "title": "Only on Tuesday Nights",
+  "slug": "only-on-tuesday-nights",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Intervals",
+   "Greedy"
+  ],
+  "description": "A bank lets us install new versions only at certain times, and never around the end of the month.\n\n`windows` has the times `[start, end]` in which work is allowed, and `freezes` those in which nothing may be changed, all in minutes, in any order. Windows that overlap or touch count as one. So do freezes.\n\nReturn the earliest minute, not before `now`, at which work of this length can start, so that all of it is inside of a window and outside of each freeze. It may begin exactly when a freeze ends, and end exactly when one begins. Return `-1` if there is none.\n\n### Example 1\n\n```\nwindows = [[100, 200]]\nfreezes = [[90, 130]]\nnow = 0\nminutes = 60\n\nAnswer: 130\n```\n\n### Example 2\n\n```\nwindows = [[100, 150]]\nfreezes = []\nnow = 120\nminutes = 40\n\nAnswer: -1\n```",
+  "editorial": "The best start is always `now`, the beginning of a window, or the end of a freeze. So try only these, from the earliest on.\n\nIn the plan, `minutes` has to include going back to the old version. If the window is two hours and the installation takes 100 minutes, there is no time left when it fails. Most banks ask for exactly this number.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef next_start(windows, freezes, now, minutes):\n    joined = []\n    for start, end in sorted(windows):\n        if joined and start <= joined[-1][1]: joined[-1][1] = max(joined[-1][1], end)\n        else: joined.append([start, end])\n    for start, end in joined:\n        time = max(start, now)\n        for begin, stop in sorted(freezes):\n            if begin < time + minutes and stop > time: time = stop\n        if time + minutes <= end: return time\n    return -1\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[100, 200]]\n[[90, 130]]\n0\n60",
+    "output": "130",
+    "isSample": true
+   },
+   {
+    "input": "[[100, 150]]\n[]\n120\n40",
+    "output": "-1",
+    "isSample": true
+   },
+   {
+    "input": "[[50, 80], [10, 50]]\n[[0, 20]]\n0\n55",
+    "output": "20",
+    "isSample": false
+   },
+   {
+    "input": "[[0, 100], [200, 300]]\n[[50, 90], [60, 240], [250, 255]]\n30\n30",
+    "output": "255",
+    "isSample": false
+   },
+   {
+    "input": "[[385, 407], [355, 442], [263, 335], [750, 823], [7, 30], [464, 487], [225, 264], [359, 418], [596, 652], [777, 855], [71, 116], [617, 637]]\n[[90, 127], [797, 827], [116, 140], [110, 166], [9, 67], [642, 679], [50, 98], [94, 101], [74, 113], [467, 478]]\n150\n45",
+    "output": "225",
+    "isSample": false
+   },
+   {
+    "input": "[[649, 729], [188, 218], [372, 398], [784, 845], [604, 630], [288, 325], [25, 58], [645, 666], [722, 771], [396, 475], [98, 159], [456, 509]]\n[[561, 611], [734, 742], [864, 909], [860, 905], [384, 435], [390, 433], [805, 810], [474, 505], [231, 284], [145, 203]]\n0\n75",
+    "output": "645",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef next_start(windows: list, freezes: list, now: int, minutes: int) -> int:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"list\", \"int\", \"int\"], sys.stdin)]\n    print(json.dumps(_plain(next_start(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef next_start(windows, freezes, now, minutes):\n    joined = []\n    for start, end in sorted(windows):\n        if joined and start <= joined[-1][1]: joined[-1][1] = max(joined[-1][1], end)\n        else: joined.append([start, end])\n    for start, end in joined:\n        time = max(start, now)\n        for begin, stop in sorted(freezes):\n            if begin < time + minutes and stop > time: time = stop\n        if time + minutes <= end: return time\n    return -1"
+  },
+  "number": 11598
+ },
+ {
+  "title": "When Does It Pay Off?",
+  "slug": "when-does-it-pay-off",
+  "difficulty": "easy",
+  "tags": [
+   "Forward Deployed",
+   "Math",
+   "Business"
+  ],
+  "description": "\"And what do we get for it?\" is the first question of every boss. Have a number.\n\n- The project costs `once` at the beginning, and `monthly` at the end of each month.\n- There are `cases` a month, and with the product, each takes `minutes` less.\n- An hour of work costs `wage`.\n- Nobody uses it from the first day on: `used[0]` is the share of cases handled with it in the first month, `used[1]` in the second, and so on. After that, the last share stays.\n\nReturn the number of the first month at whose end the savings so far have paid for all costs so far, with a tolerance of `1e-6`. Return `-1` if this takes more than 60 months.\n\n### Example 1\n\n```\nonce = 2000\nmonthly = 0\ncases = 100\nminutes = 30\nwage = 20\nused = [0.5, 0.5, 1]\n\nAnswer: 3\n```\n\n### Example 2\n\n```\nonce = 100\nmonthly = 500\ncases = 100\nminutes = 6\nwage = 30\nused = [1]\n\nAnswer: -1\n```",
+  "editorial": "The share of people who really use it is in no brochure, and decides everything. At 30%, a project that pays off in four months may never do so. That is why training and a good first week are part of the project, and not extra work.\n\nShow the customer the calculation with *their* numbers, and the three assumptions that matter most. If they correct one of them, it has become their calculation, and this is what you want.\n\nSaved minutes are only saved money if something else gets done in them. Be honest about this before somebody else is.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef months_to_pay_off(once, monthly, cases, minutes, wage, used):\n    balance = -once\n    for month in range(60):\n        share = used[min(month, len(used) - 1)]\n        balance += cases * share * minutes / 60 * wage - monthly\n        if balance >= -1e-6: return month + 1\n    return -1\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "2000.0\n0.0\n100\n30.0\n20.0\n[0.5, 0.5, 1.0]",
+    "output": "3",
+    "isSample": true
+   },
+   {
+    "input": "100.0\n500.0\n100\n6.0\n30.0\n[1.0]",
+    "output": "-1",
+    "isSample": true
+   },
+   {
+    "input": "0.0\n10.0\n0\n5.0\n30.0\n[0.0]",
+    "output": "-1",
+    "isSample": false
+   },
+   {
+    "input": "50000.0\n2000.0\n12000\n4.0\n35.0\n[0.05, 0.1, 0.2, 0.3]",
+    "output": "11",
+    "isSample": false
+   },
+   {
+    "input": "50000.0\n2000.0\n12000\n4.0\n35.0\n[0.05, 0.08]",
+    "output": "-1",
+    "isSample": false
+   },
+   {
+    "input": "900.0\n100.0\n60\n10.0\n25.0\n[0.0, 0.0, 0.6, 1.0]",
+    "output": "10",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef months_to_pay_off(once: float, monthly: float, cases: int, minutes: float, wage: float, used: list) -> int:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"float\", \"float\", \"int\", \"float\", \"float\", \"list\"], sys.stdin)]\n    print(json.dumps(_plain(months_to_pay_off(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef months_to_pay_off(once, monthly, cases, minutes, wage, used):\n    balance = -once\n    for month in range(60):\n        share = used[min(month, len(used) - 1)]\n        balance += cases * share * minutes / 60 * wage - monthly\n        if balance >= -1e-6: return month + 1\n    return -1"
+  },
+  "number": 11599
+ },
+ {
+  "title": "What Fits Into the Pilot?",
+  "slug": "what-fits-into-the-pilot",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Bit Manipulation",
+   "Business"
+  ],
+  "description": "The customer has a list of wishes, and you have four weeks. Each feature is `[name, value, days, needs]`, where `needs` has the names of others that have to be built as well.\n\nReturn the sorted names of the features with the largest total value that can be built in `days`. If several choices have the same value, take the one with the fewest days, then the one with the fewest features, and then the one whose sorted list of names comes first in the alphabet. There are at most 12 features.\n\n### Example 1\n\n```\nfeatures = [[\"search\", 8, 10, [\"import\"]], [\"import\", 1, 5, []], [\"chat\", 7, 12, []]]\ndays = 20\n\nAnswer: [\"import\", \"search\"]\n```\n\n### Example 2\n\n```\nfeatures = [[\"a\", 5, 4, []], [\"b\", 5, 3, []]]\ndays = 4\n\nAnswer: [\"b\"]\n```",
+  "editorial": "With 12 features, there are 4,096 choices, and trying them all is fine. With 100, this is a knapsack with conditions, and hard.\n\nIn real life, the list is the easy part. The values come from asking \"what would change for you on the day after?\", and the days from you, doubled. And what isn't in the pilot has to be written down and agreed on, or everybody remembers something else.\n\nA pilot should also contain the riskiest part. Four weeks of harmless features prove nothing.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef choose_pilot(features, days):\n    options = []\n    for mask in range(1 << len(features)):\n        chosen = [feature for i, feature in enumerate(features) if mask >> i & 1]\n        names = sorted(feature[0] for feature in chosen)\n        effort = sum(feature[2] for feature in chosen)\n        if effort <= days and all(need in names for feature in chosen for need in feature[3]):\n            options.append((-sum(feature[1] for feature in chosen), effort, len(names), names))\n    return min(options)[3]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"search\", 8, 10, [\"import\"]], [\"import\", 1, 5, []], [\"chat\", 7, 12, []]]\n20",
+    "output": "[\"import\",\"search\"]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"a\", 5, 4, []], [\"b\", 5, 3, []]]\n4",
+    "output": "[\"b\"]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"a\", 9, 30, []]]\n10",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"a\", 4, 2, [\"b\"]], [\"b\", 0, 2, [\"c\"]], [\"c\", 0, 2, [\"a\"]], [\"d\", 3, 2, []]]\n6",
+    "output": "[\"a\",\"b\",\"c\"]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"f0\", 2, 5, []], [\"f1\", 4, 3, []], [\"f2\", 6, 6, []], [\"f3\", 7, 2, []], [\"f4\", 4, 7, []], [\"f5\", 7, 1, []], [\"f6\", 7, 4, []], [\"f7\", 8, 2, [\"f5\"]], [\"f8\", 2, 7, [\"f5\"]], [\"f9\", 7, 7, []], [\"f10\", 4, 1, [\"f0\"]]]\n17",
+    "output": "[\"f3\",\"f5\",\"f6\",\"f7\",\"f9\"]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"a\", 1, 1, []], [\"b\", 1, 2, []], [\"c\", 1, 2, []], [\"d\", 2, 2, []], [\"e\", 2, 1, []], [\"f\", 3, 1, []], [\"g\", 1, 1, []], [\"h\", 3, 1, []], [\"i\", 1, 1, []]]\n6",
+    "output": "[\"a\",\"d\",\"e\",\"f\",\"h\"]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "import numpy as np\n\ndef choose_pilot(features: list, days: int) -> list:\n    # Write your code here\n    pass",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"int\"], sys.stdin)]\n    print(json.dumps(_plain(choose_pilot(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef choose_pilot(features, days):\n    options = []\n    for mask in range(1 << len(features)):\n        chosen = [feature for i, feature in enumerate(features) if mask >> i & 1]\n        names = sorted(feature[0] for feature in chosen)\n        effort = sum(feature[2] for feature in chosen)\n        if effort <= days and all(need in names for feature in chosen for need in feature[3]):\n            options.append((-sum(feature[1] for feature in chosen), effort, len(names), names))\n    return min(options)[3]"
+  },
+  "number": 11600
+ },
+ {
+  "title": "The Last Day Is Missing",
+  "slug": "the-last-day-is-missing",
+  "difficulty": "easy",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Dates"
+  ],
+  "description": "You have inherited this function from somebody who has left. It adds up the sales of a period. The accountant says: \"For March, it's always a bit less than what I have. For a period of a single day, it's 0.\"\n\nEach sale is `[time, cents]`, such as `[\"2026-03-31T14:05:00\", 1999]`. `first` and `last` are days, such as `\"2026-03-31\"`, and both belong to the period. Find the mistake and repair it.\n\n### Example 1\n\n```\nsales = [[\"2026-03-01T00:00:00\", 100], [\"2026-03-15T10:00:00\", 200], [\"2026-04-01T00:00:00\", 7]]\nfirst = \"2026-03-01\"\nlast = \"2026-03-31\"\n\nAnswer: 300\n```\n\n### Example 2\n\n```\nsales = [[\"2026-03-31T14:05:00\", 50]]\nfirst = \"2026-03-31\"\nlast = \"2026-03-31\"\n\nAnswer: 50\n```",
+  "editorial": "`\"2026-03-31T14:05:00\" <= \"2026-03-31\"` is false, because the longer text comes later in the alphabet. So everything after midnight on the last day is missing. SQL has the same trap: `BETWEEN '2026-03-01' AND '2026-03-31'` on a column with times ends at midnight.\n\nComparing only the day fixes it. In SQL, `time >= '2026-03-01' AND time < '2026-04-01'` is better, as it can use an index, and nobody has to know how many days a month has.\n\nThe hints were good: a small difference, always in the same direction, and the extreme case of one day. Ask for such cases first.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef revenue(sales, first, last):\n    total = 0\n    for time, cents in sales:\n        if first <= time[:10] <= last:\n            total += cents\n    return total\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"2026-03-01T00:00:00\", 100], [\"2026-03-15T10:00:00\", 200], [\"2026-04-01T00:00:00\", 7]]\n\"2026-03-01\"\n\"2026-03-31\"",
+    "output": "300",
+    "isSample": true
+   },
+   {
+    "input": "[[\"2026-03-31T14:05:00\", 50]]\n\"2026-03-31\"\n\"2026-03-31\"",
+    "output": "50",
+    "isSample": true
+   },
+   {
+    "input": "[[\"2026-02-28T23:59:59\", 5], [\"2026-03-01T00:00:00\", 6]]\n\"2026-02-01\"\n\"2026-02-28\"",
+    "output": "5",
+    "isSample": false
+   },
+   {
+    "input": "[]\n\"2026-01-01\"\n\"2026-12-31\"",
+    "output": "0",
+    "isSample": false
+   },
+   {
+    "input": "[[\"2026-03-24T04:30:00\", 46], [\"2026-03-17T16:30:00\", 212], [\"2026-03-10T10:30:00\", 685], [\"2026-03-10T17:30:00\", 749], [\"2026-03-19T10:30:00\", 399], [\"2026-03-01T03:30:00\", 709], [\"2026-03-02T19:30:00\", 8], [\"2026-03-22T09:30:00\", 713], [\"2026-03-02T05:30:00\", 384], [\"2026-03-27T20:30:00\", 171], [\"2026-03-10T13:30:00\", 661], [\"2026-03-19T00:30:00\", 41], [\"2026-03-30T03:30:00\", 803], [\"2026-03-08T11:30:00\", 349], [\"2026-03-22T18:30:00\", 349], [\"2026-03-01T12:30:00\", 721], [\"2026-03-31T03:30:00\", 737], [\"2026-03-27T10:30:00\", 701], [\"2026-03-04T14:30:00\", 37], [\"2026-03-01T14:30:00\", 213], [\"2026-03-12T07:30:00\", 603], [\"2026-03-04T23:30:00\", 586], [\"2026-03-23T14:30:00\", 91], [\"2026-03-08T04:30:00\", 581], [\"2026-03-05T18:30:00\", 855], [\"2026-03-11T17:30:00\", 879], [\"2026-03-08T20:30:00\", 720], [\"2026-03-22T02:30:00\", 887], [\"2026-03-18T08:30:00\", 617], [\"2026-03-15T22:30:00\", 267], [\"2026-03-23T09:30:00\", 313], [\"2026-03-12T11:30:00\", 305], [\"2026-03-02T15:30:00\", 144], [\"2026-03-17T03:30:00\", 36], [\"2026-03-12T11:30:00\", 671], [\"2026-03-18T23:30:00\", 300], [\"2026-03-25T00:30:00\", 138], [\"2026-03-09T11:30:00\", 546], [\"2026-03-06T01:30:00\", 818], [\"2026-03-24T19:30:00\", 52]]\n\"2026-03-05\"\n\"2026-03-20\"",
+    "output": "10294",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def revenue(sales, first, last):\n    total = 0\n    for time, cents in sales:\n        if first <= time <= last:\n            total += cents\n    return total",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"str\", \"str\"], sys.stdin)]\n    print(json.dumps(_plain(revenue(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef revenue(sales, first, last):\n    total = 0\n    for time, cents in sales:\n        if first <= time[:10] <= last:\n            total += cents\n    return total"
+  },
+  "number": 11601
+ },
+ {
+  "title": "The Second Customer Sees the First",
+  "slug": "the-second-customer-sees-the-first",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Python"
+  ],
+  "description": "An import for several customers. With one customer, everything is right, and that's how it was tested. Since the second one came, they have been getting rows that aren't theirs.\n\nEach file is a list of rows `[id, name]`. For each file, the function should return its rows as texts such as `\"7: Ann\"`. Rows without a name are left out. Find the mistake and repair it.\n\n### Example 1\n\n```\nfiles = [[[7, \"Ann\"], [8, \"\"]]]\n\nAnswer: [[\"7: Ann\"]]\n```\n\n### Example 2\n\n```\nfiles = [[[1, \"Ann\"]], [[1, \"Bob\"]]]\n\nAnswer: [[\"1: Ann\"], [\"1: Bob\"]]\n```",
+  "editorial": "`result=[]` is made *once*, when Python reads the function, and not again with each call. All calls without this argument share the same list, which grows and grows.\n\nUse `None`, and make the list inside. Linters know this mistake: in Ruff, it is the rule `B006`. Switching such a rule on for all of the code finds its brothers, too.\n\nIt only shows with the second call in the same process. Tests with a single customer, or with a fresh process for each, never see it.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef read_rows(rows, result=None):\n    if result is None: result = []\n    for id, name in rows:\n        if name:\n            result.append(f\"{id}: {name}\")\n    return result\n\ndef import_files(files):\n    return [list(read_rows(rows)) for rows in files]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[[7, \"Ann\"], [8, \"\"]]]",
+    "output": "[[\"7: Ann\"]]",
+    "isSample": true
+   },
+   {
+    "input": "[[[1, \"Ann\"]], [[1, \"Bob\"]]]",
+    "output": "[[\"1: Ann\"],[\"1: Bob\"]]",
+    "isSample": true
+   },
+   {
+    "input": "[[], [], []]",
+    "output": "[[],[],[]]",
+    "isSample": false
+   },
+   {
+    "input": "[[], [[3, \"Cleo\"]], []]",
+    "output": "[[],[\"3: Cleo\"],[]]",
+    "isSample": false
+   },
+   {
+    "input": "[[[14, \"Dan\"], [8, \"Dan\"], [36, \"\"], [66, \"Ann\"], [90, \"Bob\"], [19, \"Dan\"]], [[21, \"Dan\"], [81, \"Dan\"], [92, \"Ann\"], [26, \"Dan\"], [92, \"Ann\"], [54, \"Bob\"]], [[62, \"Bob\"], [56, \"Ann\"], [1, \"\"], [88, \"Bob\"], [88, \"Dan\"], [0, \"Dan\"]], [[92, \"Ann\"], [17, \"Ann\"], [21, \"Ann\"], [13, \"Dan\"], [73, \"Dan\"], [97, \"Ann\"]], [[19, \"Dan\"], [22, \"Bob\"], [52, \"Bob\"], [69, \"Bob\"], [69, \"\"], [74, \"Ann\"]]]",
+    "output": "[[\"14: Dan\",\"8: Dan\",\"66: Ann\",\"90: Bob\",\"19: Dan\"],[\"21: Dan\",\"81: Dan\",\"92: Ann\",\"26: Dan\",\"92: Ann\",\"54: Bob\"],[\"62: Bob\",\"56: Ann\",\"88: Bob\",\"88: Dan\",\"0: Dan\"],[\"92: Ann\",\"17: Ann\",\"21: Ann\",\"13: Dan\",\"73: Dan\",\"97: Ann\"],[\"19: Dan\",\"22: Bob\",\"52: Bob\",\"69: Bob\",\"74: Ann\"]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def read_rows(rows, result=[]):\n    for id, name in rows:\n        if name:\n            result.append(f\"{id}: {name}\")\n    return result\n\ndef import_files(files):\n    return [list(read_rows(rows)) for rows in files]",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(import_files(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef read_rows(rows, result=None):\n    if result is None: result = []\n    for id, name in rows:\n        if name:\n            result.append(f\"{id}: {name}\")\n    return result\n\ndef import_files(files):\n    return [list(read_rows(rows)) for rows in files]"
+  },
+  "number": 11602
+ },
+ {
+  "title": "Some of Them Won't Go Away",
+  "slug": "some-of-them-won-t-go-away",
+  "difficulty": "easy",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Python"
+  ],
+  "description": "A job removes users who haven't logged in for 90 days. \"It works\", says the customer, \"but we have to run it three or four times.\"\n\nEach user is `[name, day of the last login]`. The function should return the names of all users whose last login was at most 90 days before `today`, in the same order. Find the mistake and repair it.\n\n### Example 1\n\n```\nusers = [[\"ann\", 100], [\"bob\", 5], [\"cleo\", 10]]\ntoday = 100\n\nAnswer: [\"ann\", \"cleo\"]\n```\n\n### Example 2\n\n```\nusers = [[\"ann\", 1], [\"bob\", 2], [\"cleo\", 3], [\"dan\", 300]]\ntoday = 300\n\nAnswer: [\"dan\"]\n```",
+  "editorial": "When `remove` takes an entry out, everything after it moves one place forward, while the loop goes on to the next place. So the one right behind a removed user is never looked at. It only shows if two inactive users are neighbors, which is why each run finds some more.\n\nDon't change a list while you go through it. Make a new one, which is shorter as well. `remove` has a second problem: it removes the first entry that is *equal*, and has to look for it from the beginning each time.\n\n\"We have to run it several times\" is a description worth gold. Write down the words of the customer before you translate them.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef keep_active(users, today):\n    return [name for name, last in users if today - last <= 90]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"ann\", 100], [\"bob\", 5], [\"cleo\", 10]]\n100",
+    "output": "[\"ann\",\"cleo\"]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"ann\", 1], [\"bob\", 2], [\"cleo\", 3], [\"dan\", 300]]\n300",
+    "output": "[\"dan\"]",
+    "isSample": true
+   },
+   {
+    "input": "[]\n50",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"a\", 0], [\"b\", 0]]\n91",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"u0\", 104], [\"u1\", 302], [\"u2\", 23], [\"u3\", 341], [\"u4\", 141], [\"u5\", 53], [\"u6\", 40], [\"u7\", 146], [\"u8\", 36], [\"u9\", 133], [\"u10\", 213], [\"u11\", 189], [\"u12\", 25], [\"u13\", 336], [\"u14\", 109], [\"u15\", 277], [\"u16\", 71], [\"u17\", 251], [\"u18\", 116], [\"u19\", 9], [\"u20\", 317], [\"u21\", 274], [\"u22\", 24], [\"u23\", 71], [\"u24\", 189], [\"u25\", 240], [\"u26\", 131], [\"u27\", 161], [\"u28\", 319], [\"u29\", 283], [\"u30\", 265], [\"u31\", 10], [\"u32\", 179], [\"u33\", 227], [\"u34\", 183], [\"u35\", 71], [\"u36\", 69], [\"u37\", 208], [\"u38\", 106], [\"u39\", 234], [\"u40\", 65], [\"u41\", 288], [\"u42\", 166], [\"u43\", 348], [\"u44\", 278], [\"u45\", 245], [\"u46\", 316], [\"u47\", 83], [\"u48\", 141], [\"u49\", 245]]\n365",
+    "output": "[\"u1\",\"u3\",\"u13\",\"u15\",\"u20\",\"u28\",\"u29\",\"u41\",\"u43\",\"u44\",\"u46\"]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def keep_active(users, today):\n    for user in users:\n        if today - user[1] > 90:\n            users.remove(user)\n    return [name for name, _ in users]",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"int\"], sys.stdin)]\n    print(json.dumps(_plain(keep_active(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef keep_active(users, today):\n    return [name for name, last in users if today - last <= 90]"
+  },
+  "number": 11603
+ },
+ {
+  "title": "Version 10 Is Older Than 9",
+  "slug": "version-10-is-older-than-9",
+  "difficulty": "easy",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "String"
+  ],
+  "description": "This function lists the customers whose version is older than the newest one. It worked for two years. Since the release of 1.10.0, nobody has to update any more.\n\n`installed` has the version of each customer, which has one to four numbers with points between them. Missing numbers at the end count as 0, so `1.2` and `1.2.0` are the same. Return the sorted names of those with an older version. Find the mistake and repair it.\n\n### Example 1\n\n```\ninstalled = {\"acme\": \"1.8.2\", \"bank\": \"1.9.0\"}\nnewest = \"1.9.0\"\n\nAnswer: [\"acme\"]\n```\n\n### Example 2\n\n```\ninstalled = {\"acme\": \"1.9.0\", \"bank\": \"1.2\", \"shop\": \"1.10.0\"}\nnewest = \"1.10.0\"\n\nAnswer: [\"acme\", \"bank\"]\n```",
+  "editorial": "As texts, `\"1.9.0\"` is larger than `\"1.10.0\"`, because `9` comes after `1`. So compare lists of numbers. The same happens with files (`report10.pdf` before `report2.pdf`) and with ids that are saved as text.\n\nLists of different lengths need the zeros at the end: `[1, 2] < [1, 2, 0]` is true in Python.\n\nReal versions also have endings such as `1.10.0-rc.1`. For these, use a library such as `packaging`.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef needs_update(installed, newest):\n    numbers = lambda version: ([int(part) for part in version.split(\".\")] + [0] * 3)[:4]\n    return sorted(name for name, version in installed.items() if numbers(version) < numbers(newest))\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "{\"acme\": \"1.8.2\", \"bank\": \"1.9.0\"}\n\"1.9.0\"",
+    "output": "[\"acme\"]",
+    "isSample": true
+   },
+   {
+    "input": "{\"acme\": \"1.9.0\", \"bank\": \"1.2\", \"shop\": \"1.10.0\"}\n\"1.10.0\"",
+    "output": "[\"acme\",\"bank\"]",
+    "isSample": true
+   },
+   {
+    "input": "{\"a\": \"2.0\", \"b\": \"2\", \"c\": \"1.99.9.9\"}\n\"2.0.0\"",
+    "output": "[\"c\"]",
+    "isSample": false
+   },
+   {
+    "input": "{}\n\"1.0\"",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "{\"c0\": \"1.9.1\", \"c1\": \"4.4.4\", \"c2\": \"6.8.9\", \"c3\": \"5.2.6\", \"c4\": \"5.12.5\", \"c5\": \"6.4.2\", \"c6\": \"5.6.11\", \"c7\": \"8.5.11\", \"c8\": \"8.0.1\", \"c9\": \"10.8.5\", \"c10\": \"10.7.7\", \"c11\": \"11.4.7\", \"c12\": \"12.8.4\", \"c13\": \"5.3.4\", \"c14\": \"9.11.1\", \"c15\": \"11.9.3\", \"c16\": \"10.4.6\", \"c17\": \"6.1.5\", \"c18\": \"12.11.3\", \"c19\": \"9.8.3\"}\n\"9.11.3\"",
+    "output": "[\"c0\",\"c1\",\"c13\",\"c14\",\"c17\",\"c19\",\"c2\",\"c3\",\"c4\",\"c5\",\"c6\",\"c7\",\"c8\"]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def needs_update(installed, newest):\n    return sorted(name for name, version in installed.items() if version < newest)",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"dict\", \"str\"], sys.stdin)]\n    print(json.dumps(_plain(needs_update(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef needs_update(installed, newest):\n    numbers = lambda version: ([int(part) for part in version.split(\".\")] + [0] * 3)[:4]\n    return sorted(name for name, version in installed.items() if numbers(version) < numbers(newest))"
+  },
+  "number": 11604
+ },
+ {
+  "title": "A Cent Is Gone",
+  "slug": "a-cent-is-gone",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Math"
+  ],
+  "description": "An invoice is split between departments. Each gets its part, rounded, and the parts don't add up to the invoice: sometimes a cent is missing, and sometimes there is one too many. The accounting system refuses these.\n\n`shares` are whole numbers, such as `[1, 1, 1]` for three equal parts, and at least one is larger than 0. Repair the function like this: first, each part is rounded **down**. Then the cents that are left go one by one to those parts that have lost the most by it. If two have lost equally much, the one that comes first gets it.\n\n### Example 1\n\n```\ncents = 100\nshares = [1, 1]\n\nAnswer: [50, 50]\n```\n\n### Example 2\n\n```\ncents = 100\nshares = [1, 1, 1]\n\nAnswer: [34, 33, 33]\n```",
+  "editorial": "This is the *largest remainder method*, which some countries also use to turn votes into seats. The sum is always right, and no part is off by a full cent or more.\n\nUse whole numbers, and compare the remainders `cents * share % total`. With floating point numbers, `0.1 + 0.2` isn't `0.3`, and two equal remainders may look different.\n\nAnother common way is to give the last part whatever is left. That also adds up, but the last department pays for the rounding of all the others.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef split_invoice(cents, shares):\n    total = sum(shares)\n    parts = [cents * share // total for share in shares]\n    order = sorted(range(len(shares)), key=lambda i: -(cents * shares[i] % total))\n    for i in order[:cents - sum(parts)]: parts[i] += 1\n    return parts\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "100\n[1, 1]",
+    "output": "[50,50]",
+    "isSample": true
+   },
+   {
+    "input": "100\n[1, 1, 1]",
+    "output": "[34,33,33]",
+    "isSample": true
+   },
+   {
+    "input": "101\n[1, 1]",
+    "output": "[51,50]",
+    "isSample": false
+   },
+   {
+    "input": "5\n[1, 0, 1, 1, 1, 1, 1, 1]",
+    "output": "[1,0,1,1,1,1,0,0]",
+    "isSample": false
+   },
+   {
+    "input": "99999\n[22, 36, 28, 30, 25, 1, 31, 2, 23, 13, 36, 31, 6, 21, 31, 34, 35]",
+    "output": "[5432,8889,6914,7407,6173,247,7654,494,5679,3210,8889,7654,1481,5185,7654,8395,8642]",
+    "isSample": false
+   },
+   {
+    "input": "123457\n[3, 5, 4, 6, 8, 2, 1, 1, 6, 1, 1, 6, 3, 4, 1, 5, 6, 7, 4, 7, 6, 1, 5, 3, 4, 3, 2, 1, 7, 1]",
+    "output": "[3249,5415,4332,6498,8663,2166,1083,1083,6498,1083,1083,6498,3249,4332,1083,5415,6498,7580,4332,7580,6497,1083,5415,3249,4332,3249,2166,1083,7580,1083]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def split_invoice(cents, shares):\n    total = sum(shares)\n    return [round(cents * share / total) for share in shares]",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"int\", \"list\"], sys.stdin)]\n    print(json.dumps(_plain(split_invoice(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef split_invoice(cents, shares):\n    total = sum(shares)\n    parts = [cents * share // total for share in shares]\n    order = sorted(range(len(shares)), key=lambda i: -(cents * shares[i] % total))\n    for i in order[:cents - sum(parts)]: parts[i] += 1\n    return parts"
+  },
+  "number": 11605
+ },
+ {
+  "title": "A Discount of Zero",
+  "slug": "a-discount-of-zero",
+  "difficulty": "easy",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Python"
+  ],
+  "description": "Each customer can have a discount of their own, and all others get the usual one. One of them has agreed on 0 percent and a fixed price instead. \"We still get 10 percent off. We won't complain, but you should know.\"\n\nAn order is `[customer, cents]`. `settings[\"discounts\"]` has the discount of some customers in percent, and `settings[\"usual\"]` the one for everybody else. Return the price of each order after the discount, rounded down to whole cents. Find the mistake and repair it.\n\n### Example 1\n\n```\norders = [[\"acme\", 100], [\"bank\", 100]]\nsettings = {\"discounts\": {\"acme\": 20}, \"usual\": 10}\n\nAnswer: [80, 90]\n```\n\n### Example 2\n\n```\norders = [[\"acme\", 100], [\"bank\", 100]]\nsettings = {\"discounts\": {\"acme\": 0}, \"usual\": 10}\n\nAnswer: [100, 90]\n```",
+  "editorial": "`0 or 10` is 10, since Python treats `0`, `\"\"`, `[]` and `False` like \"nothing\". Here, 0 is an answer that somebody has given, and only a missing entry is nothing.\n\n`get(customer, usual)` says exactly this. In JavaScript, `||` has the same problem, and `??` is the solution.\n\nLook for the same pattern elsewhere: a limit of 0, a port of 0, a delay of 0. Mistakes come in families.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef final_prices(orders, settings):\n    prices = []\n    for customer, cents in orders:\n        discount = settings[\"discounts\"].get(customer, settings[\"usual\"])\n        prices.append(cents * (100 - discount) // 100)\n    return prices\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"acme\", 100], [\"bank\", 100]]\n{\"discounts\": {\"acme\": 20}, \"usual\": 10}",
+    "output": "[80,90]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"acme\", 100], [\"bank\", 100]]\n{\"discounts\": {\"acme\": 0}, \"usual\": 10}",
+    "output": "[100,90]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"x\", 999]]\n{\"discounts\": {}, \"usual\": 0}",
+    "output": "[999]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"x\", 999], [\"y\", 1]]\n{\"discounts\": {\"y\": 100}, \"usual\": 33}",
+    "output": "[669,0]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"c4\", 1763], [\"c7\", 4814], [\"c2\", 3820], [\"c7\", 4250], [\"c3\", 1997], [\"c0\", 4096], [\"c7\", 3937], [\"c7\", 2981], [\"c0\", 4198], [\"c5\", 2787], [\"c2\", 4254], [\"c2\", 3034], [\"c4\", 1944], [\"c5\", 4290], [\"c1\", 623], [\"c5\", 2177], [\"c2\", 4959], [\"c3\", 2380], [\"c2\", 1052], [\"c2\", 4564], [\"c4\", 1390], [\"c1\", 3957], [\"c2\", 3604], [\"c7\", 1940], [\"c5\", 2638], [\"c5\", 3947], [\"c0\", 968], [\"c5\", 378], [\"c6\", 2084], [\"c1\", 2755]]\n{\"discounts\": {\"c0\": 0, \"c1\": 5, \"c3\": 50, \"c6\": 0}, \"usual\": 12}",
+    "output": "[1551,4236,3361,3740,998,4096,3464,2623,4198,2452,3743,2669,1710,3775,591,1915,4363,1190,925,4016,1223,3759,3171,1707,2321,3473,968,332,2084,2617]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def final_prices(orders, settings):\n    prices = []\n    for customer, cents in orders:\n        discount = settings[\"discounts\"].get(customer) or settings[\"usual\"]\n        prices.append(cents * (100 - discount) // 100)\n    return prices",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"dict\"], sys.stdin)]\n    print(json.dumps(_plain(final_prices(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef final_prices(orders, settings):\n    prices = []\n    for customer, cents in orders:\n        discount = settings[\"discounts\"].get(customer, settings[\"usual\"])\n        prices.append(cents * (100 - discount) // 100)\n    return prices"
+  },
+  "number": 11606
+ },
+ {
+  "title": "Somebody Else's Report",
+  "slug": "somebody-else-s-report",
+  "difficulty": "hard",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Security",
+   "Caching"
+  ],
+  "description": "Reports are slow, so somebody has added a cache. Since then, two things have happened: a bank saw the numbers of another bank, and some reports stay old for hours, as long as people keep looking at them.\n\nEach request is `[time, customer, report]`, in the order of time. `data[customer][report]` is a list of `[time, value]`, in the order of time as well: the value from this moment on. Making a report takes the newest value at the time of the request, or `None` if there is none yet.\n\nA report may come from the cache if it was **made** less than `seconds` ago, for the same customer. Return the answer to each request. There are two mistakes. Find and repair both.\n\n### Example 1\n\n```\nrequests = [[10, \"a\", \"sales\"], [12, \"a\", \"sales\"]]\ndata = {\"a\": {\"sales\": [[0, 5], [11, 6]]}}\nseconds = 60\n\nAnswer: [5, 5]\n```\n\n### Example 2\n\n```\nrequests = [[0, \"a\", \"sales\"], [1, \"b\", \"sales\"]]\ndata = {\"a\": {\"sales\": [[0, 1]]}, \"b\": {\"sales\": [[0, 2]]}}\nseconds = 60\n\nAnswer: [1, 2]\n```",
+  "editorial": "**The key.** It must have everything that the answer depends on: here the customer, and elsewhere the language or the role. A cache that forgets the customer is a data leak, and has to be reported as one, even if only one person saw it. In tests with one customer, it can't be noticed.\n\n**The age.** Each read wrote a new time, so a popular report never got old. An entry has to keep the time at which it was *made*.\n\nRepairing the first and closing the ticket would be easy, since it is the loud one. The customer has described two things, so check both at the end.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef serve_reports(requests, data, seconds):\n    def make(customer, report, now):\n        values = [value for time, value in data[customer].get(report, []) if time <= now]\n        return values[-1] if values else None\n\n    cache, answers = {}, []\n    for now, customer, report in requests:\n        key = (customer, report)\n        if key not in cache or now - cache[key][0] >= seconds:\n            cache[key] = (now, make(customer, report, now))\n        answers.append(cache[key][1])\n    return answers\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[10, \"a\", \"sales\"], [12, \"a\", \"sales\"]]\n{\"a\": {\"sales\": [[0, 5], [11, 6]]}}\n60",
+    "output": "[5,5]",
+    "isSample": true
+   },
+   {
+    "input": "[[0, \"a\", \"sales\"], [1, \"b\", \"sales\"]]\n{\"a\": {\"sales\": [[0, 1]]}, \"b\": {\"sales\": [[0, 2]]}}\n60",
+    "output": "[1,2]",
+    "isSample": true
+   },
+   {
+    "input": "[[0, \"a\", \"s\"], [6, \"a\", \"s\"], [12, \"a\", \"s\"], [18, \"a\", \"s\"]]\n{\"a\": {\"s\": [[0, \"old\"], [1, \"new\"]]}}\n10",
+    "output": "[\"old\",\"old\",\"new\",\"new\"]",
+    "isSample": false
+   },
+   {
+    "input": "[[5, \"a\", \"x\"], [9, \"a\", \"y\"]]\n{\"a\": {\"x\": [[7, 1]]}}\n3",
+    "output": "[null,null]",
+    "isSample": false
+   },
+   {
+    "input": "[[8, \"b\", \"y\"], [15, \"a\", \"x\"], [21, \"a\", \"y\"], [22, \"b\", \"y\"], [22, \"b\", \"x\"], [22, \"b\", \"y\"], [26, \"a\", \"y\"], [26, \"c\", \"x\"], [34, \"c\", \"x\"], [37, \"a\", \"x\"], [45, \"a\", \"y\"], [49, \"b\", \"y\"], [52, \"b\", \"x\"], [61, \"a\", \"x\"], [68, \"b\", \"x\"], [76, \"a\", \"x\"], [83, \"a\", \"x\"], [85, \"a\", \"x\"], [90, \"a\", \"x\"], [91, \"c\", \"y\"], [91, \"b\", \"x\"], [92, \"b\", \"x\"], [99, \"b\", \"y\"], [100, \"c\", \"x\"], [104, \"a\", \"y\"], [109, \"c\", \"y\"], [109, \"c\", \"y\"], [112, \"a\", \"y\"], [120, \"b\", \"y\"], [123, \"a\", \"y\"], [127, \"c\", \"x\"], [137, \"c\", \"y\"], [146, \"c\", \"x\"], [153, \"c\", \"x\"], [155, \"a\", \"y\"], [157, \"c\", \"y\"], [157, \"b\", \"x\"], [161, \"a\", \"y\"], [162, \"c\", \"x\"], [163, \"b\", \"y\"], [163, \"b\", \"y\"], [171, \"b\", \"y\"], [175, \"c\", \"y\"], [177, \"a\", \"y\"], [184, \"a\", \"x\"], [185, \"c\", \"y\"], [187, \"b\", \"x\"], [189, \"b\", \"x\"], [193, \"a\", \"y\"], [198, \"b\", \"y\"]]\n{\"a\": {\"x\": [[0, \"ax0\"], [13, \"ax13\"], [26, \"ax26\"], [39, \"ax39\"], [52, \"ax52\"], [65, \"ax65\"], [78, \"ax78\"], [91, \"ax91\"], [104, \"ax104\"], [117, \"ax117\"], [130, \"ax130\"], [143, \"ax143\"], [156, \"ax156\"], [169, \"ax169\"], [182, \"ax182\"], [195, \"ax195\"]], \"y\": [[0, \"ay0\"], [13, \"ay13\"], [26, \"ay26\"], [39, \"ay39\"], [52, \"ay52\"], [65, \"ay65\"], [78, \"ay78\"], [91, \"ay91\"], [104, \"ay104\"], [117, \"ay117\"], [130, \"ay130\"], [143, \"ay143\"], [156, \"ay156\"], [169, \"ay169\"], [182, \"ay182\"], [195, \"ay195\"]]}, \"b\": {\"x\": [[0, \"bx0\"], [13, \"bx13\"], [26, \"bx26\"], [39, \"bx39\"], [52, \"bx52\"], [65, \"bx65\"], [78, \"bx78\"], [91, \"bx91\"], [104, \"bx104\"], [117, \"bx117\"], [130, \"bx130\"], [143, \"bx143\"], [156, \"bx156\"], [169, \"bx169\"], [182, \"bx182\"], [195, \"bx195\"]], \"y\": [[0, \"by0\"], [13, \"by13\"], [26, \"by26\"], [39, \"by39\"], [52, \"by52\"], [65, \"by65\"], [78, \"by78\"], [91, \"by91\"], [104, \"by104\"], [117, \"by117\"], [130, \"by130\"], [143, \"by143\"], [156, \"by156\"], [169, \"by169\"], [182, \"by182\"], [195, \"by195\"]]}, \"c\": {\"x\": [[0, \"cx0\"], [13, \"cx13\"], [26, \"cx26\"], [39, \"cx39\"], [52, \"cx52\"], [65, \"cx65\"], [78, \"cx78\"], [91, \"cx91\"], [104, \"cx104\"], [117, \"cx117\"], [130, \"cx130\"], [143, \"cx143\"], [156, \"cx156\"], [169, \"cx169\"], [182, \"cx182\"], [195, \"cx195\"]], \"y\": [[0, \"cy0\"], [13, \"cy13\"], [26, \"cy26\"], [39, \"cy39\"], [52, \"cy52\"], [65, \"cy65\"], [78, \"cy78\"], [91, \"cy91\"], [104, \"cy104\"], [117, \"cy117\"], [130, \"cy130\"], [143, \"cy143\"], [156, \"cy156\"], [169, \"cy169\"], [182, \"cy182\"], [195, \"cy195\"]]}}\n25",
+    "output": "[\"by0\",\"ax13\",\"ay13\",\"by0\",\"bx13\",\"by0\",\"ay13\",\"cx26\",\"cx26\",\"ax13\",\"ay13\",\"by39\",\"bx52\",\"ax52\",\"bx52\",\"ax52\",\"ax52\",\"ax52\",\"ax78\",\"cy91\",\"bx91\",\"bx91\",\"by91\",\"cx91\",\"ay104\",\"cy91\",\"cy91\",\"ay104\",\"by91\",\"ay104\",\"cx117\",\"cy130\",\"cx117\",\"cx143\",\"ay143\",\"cy130\",\"bx156\",\"ay143\",\"cx143\",\"by156\",\"by156\",\"by156\",\"cy169\",\"ay143\",\"ax182\",\"cy169\",\"bx182\",\"bx182\",\"ay182\",\"by195\"]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def serve_reports(requests, data, seconds):\n    def make(customer, report, now):\n        values = [value for time, value in data[customer].get(report, []) if time <= now]\n        return values[-1] if values else None\n\n    cache, answers = {}, []\n    for now, customer, report in requests:\n        if report in cache and now - cache[report][0] < seconds:\n            value = cache[report][1]\n        else:\n            value = make(customer, report, now)\n        cache[report] = (now, value)\n        answers.append(value)\n    return answers",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\", \"dict\", \"int\"], sys.stdin)]\n    print(json.dumps(_plain(serve_reports(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef serve_reports(requests, data, seconds):\n    def make(customer, report, now):\n        values = [value for time, value in data[customer].get(report, []) if time <= now]\n        return values[-1] if values else None\n\n    cache, answers = {}, []\n    for now, customer, report in requests:\n        key = (customer, report)\n        if key not in cache or now - cache[key][0] >= seconds:\n            cache[key] = (now, make(customer, report, now))\n        answers.append(cache[key][1])\n    return answers"
+  },
+  "number": 11607
+ },
+ {
+  "title": "One Change, Forty Customers",
+  "slug": "one-change-forty-customers",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Python"
+  ],
+  "description": "All customers start with the usual settings, and then get changes of their own. Yesterday, one customer switched off the emails, and now nobody gets any.\n\n`usual` has sections, each with names and values. Each change is `[customer, section, name, value]`, and all sections exist. Return `[customer, settings]` for each customer with a change, sorted by customer, where the settings are `[section, name, value]`, sorted by section and name. Find the mistake and repair it.\n\n### Example 1\n\n```\nusual = {\"mail\": {\"on\": true}}\nchanges = [[\"acme\", \"mail\", \"on\", false]]\n\nAnswer: [[\"acme\", [[\"mail\", \"on\", false]]]]\n```\n\n### Example 2\n\n```\nusual = {\"mail\": {\"on\": true}, \"ui\": {\"dark\": false}}\nchanges = [[\"acme\", \"mail\", \"on\", false], [\"bank\", \"ui\", \"dark\", true]]\n\nAnswer: [[\"acme\", [[\"mail\", \"on\", false], [\"ui\", \"dark\", false]]], [\"bank\", [[\"mail\", \"on\", true], [\"ui\", \"dark\", true]]]]\n```",
+  "editorial": "`dict(usual)` makes a new outer dictionary, but the sections in it are still the *same* objects for everybody. This is a shallow copy. `copy.deepcopy` copies what is inside as well.\n\nBetter still is never to change what is shared: make a new section with `{**section, name: value}`. Then it doesn't matter who else has it.\n\nWith one customer, or changes that don't overlap, the result looks right. So test with two customers, of which the second changes nothing in the section of the first.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef build_settings(usual, changes):\n    settings = {}\n    for customer, section, name, value in changes:\n        own = settings.setdefault(customer, dict(usual))\n        own[section] = {**own[section], name: value}\n    return [[customer, sorted([section, name, value] for section, values in sections.items() for name, value in values.items())]\n            for customer, sections in sorted(settings.items())]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "{\"mail\": {\"on\": true}}\n[[\"acme\", \"mail\", \"on\", false]]",
+    "output": "[[\"acme\",[[\"mail\",\"on\",false]]]]",
+    "isSample": true
+   },
+   {
+    "input": "{\"mail\": {\"on\": true}, \"ui\": {\"dark\": false}}\n[[\"acme\", \"mail\", \"on\", false], [\"bank\", \"ui\", \"dark\", true]]",
+    "output": "[[\"acme\",[[\"mail\",\"on\",false],[\"ui\",\"dark\",false]]],[\"bank\",[[\"mail\",\"on\",true],[\"ui\",\"dark\",true]]]]",
+    "isSample": true
+   },
+   {
+    "input": "{\"a\": {}}\n[]",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "{\"a\": {\"x\": 1}, \"b\": {}}\n[[\"p\", \"b\", \"y\", 2], [\"q\", \"a\", \"x\", 3], [\"p\", \"a\", \"x\", 4]]",
+    "output": "[[\"p\",[[\"a\",\"x\",4],[\"b\",\"y\",2]]],[\"q\",[[\"a\",\"x\",3]]]]",
+    "isSample": false
+   },
+   {
+    "input": "{\"s\": {\"p\": 0, \"q\": 0}, \"t\": {\"r\": 0}}\n[[\"c2\", \"t\", \"r\", 0], [\"c2\", \"s\", \"r\", 1], [\"c0\", \"s\", \"r\", 2], [\"c1\", \"s\", \"p\", 3], [\"c2\", \"s\", \"p\", 4], [\"c4\", \"s\", \"p\", 5], [\"c3\", \"s\", \"p\", 6], [\"c4\", \"t\", \"p\", 7], [\"c3\", \"s\", \"p\", 8], [\"c3\", \"s\", \"p\", 9], [\"c1\", \"t\", \"q\", 10], [\"c2\", \"t\", \"q\", 11], [\"c3\", \"s\", \"p\", 12], [\"c4\", \"t\", \"q\", 13], [\"c0\", \"t\", \"q\", 14], [\"c3\", \"t\", \"q\", 15], [\"c3\", \"s\", \"p\", 16], [\"c0\", \"t\", \"r\", 17], [\"c1\", \"s\", \"r\", 18], [\"c0\", \"s\", \"r\", 19]]",
+    "output": "[[\"c0\",[[\"s\",\"p\",0],[\"s\",\"q\",0],[\"s\",\"r\",19],[\"t\",\"q\",14],[\"t\",\"r\",17]]],[\"c1\",[[\"s\",\"p\",3],[\"s\",\"q\",0],[\"s\",\"r\",18],[\"t\",\"q\",10],[\"t\",\"r\",0]]],[\"c2\",[[\"s\",\"p\",4],[\"s\",\"q\",0],[\"s\",\"r\",1],[\"t\",\"q\",11],[\"t\",\"r\",0]]],[\"c3\",[[\"s\",\"p\",16],[\"s\",\"q\",0],[\"t\",\"q\",15],[\"t\",\"r\",0]]],[\"c4\",[[\"s\",\"p\",5],[\"s\",\"q\",0],[\"t\",\"p\",7],[\"t\",\"q\",13],[\"t\",\"r\",0]]]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def build_settings(usual, changes):\n    settings = {}\n    for customer, section, name, value in changes:\n        if customer not in settings:\n            settings[customer] = dict(usual)\n        settings[customer][section][name] = value\n    return [[customer, sorted([section, name, value] for section, values in sections.items() for name, value in values.items())]\n            for customer, sections in sorted(settings.items())]",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"dict\", \"list\"], sys.stdin)]\n    print(json.dumps(_plain(build_settings(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef build_settings(usual, changes):\n    settings = {}\n    for customer, section, name, value in changes:\n        own = settings.setdefault(customer, dict(usual))\n        own[section] = {**own[section], name: value}\n    return [[customer, sorted([section, name, value] for section, values in sections.items() for name, value in values.items())]\n            for customer, sections in sorted(settings.items())]"
+  },
+  "number": 11608
+ },
+ {
+  "title": "Two Equal Payments, One Booked",
+  "slug": "two-equal-payments-one-booked",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Integration"
+  ],
+  "description": "Payments come through a queue that sometimes delivers a message twice. So somebody has added a check for doubles. Now a bakery complains: \"We buy flour for 80 euros twice a day, and you only book one.\"\n\nEach message is `[id, account, cents, day]`. A message that is delivered again has the same id. Return `[account, cents]` with the sum for each account, sorted by account. Find the mistake and repair it.\n\n### Example 1\n\n```\nmessages = [[\"m1\", \"bakery\", 8000, \"2026-03-01\"], [\"m1\", \"bakery\", 8000, \"2026-03-01\"]]\n\nAnswer: [[\"bakery\", 8000]]\n```\n\n### Example 2\n\n```\nmessages = [[\"m1\", \"bakery\", 8000, \"2026-03-01\"], [\"m2\", \"bakery\", 8000, \"2026-03-01\"]]\n\nAnswer: [[\"bakery\", 16000]]\n```",
+  "editorial": "Equal content doesn't mean that it is the same payment. Only who sends it knows that, and says so with the id. Guessing from amount, account and day works until somebody buys the same thing twice.\n\nIf there is no id, ask for one. Often, there is something like it: the number of the receipt, or a position in the file. And if a caller sends again after a timeout, they have to use the *same* id as the first time, which is called an idempotency key.\n\nWhat has happened to the payments that were lost since the release? Repairing the code is half of the work. The other half is a list of these, and a mail to the bakery.\n\n### NumPy\n\n```python\nimport numpy as np\n\ndef book_payments(messages):\n    seen, sums = set(), {}\n    for id, account, cents, day in messages:\n        if id in seen:\n            continue\n        seen.add(id)\n        sums[account] = sums.get(account, 0) + cents\n    return [[account, sums[account]] for account in sorted(sums)]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[[\"m1\", \"bakery\", 8000, \"2026-03-01\"], [\"m1\", \"bakery\", 8000, \"2026-03-01\"]]",
+    "output": "[[\"bakery\",8000]]",
+    "isSample": true
+   },
+   {
+    "input": "[[\"m1\", \"bakery\", 8000, \"2026-03-01\"], [\"m2\", \"bakery\", 8000, \"2026-03-01\"]]",
+    "output": "[[\"bakery\",16000]]",
+    "isSample": true
+   },
+   {
+    "input": "[]",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"m1\", \"a\", 5, \"d1\"], [\"m2\", \"b\", 5, \"d1\"], [\"m3\", \"a\", 5, \"d2\"], [\"m2\", \"b\", 5, \"d1\"]]",
+    "output": "[[\"a\",10],[\"b\",5]]",
+    "isSample": false
+   },
+   {
+    "input": "[[\"m4\", \"a0\", 200, \"d0\"], [\"m9\", \"a1\", 100, \"d1\"], [\"m34\", \"a2\", 200, \"d0\"], [\"m1\", \"a1\", 200, \"d1\"], [\"m32\", \"a0\", 300, \"d0\"], [\"m2\", \"a2\", 300, \"d0\"], [\"m30\", \"a2\", 100, \"d0\"], [\"m11\", \"a3\", 300, \"d1\"], [\"m4\", \"a0\", 200, \"d0\"], [\"m17\", \"a1\", 300, \"d1\"], [\"m30\", \"a2\", 100, \"d0\"], [\"m35\", \"a3\", 300, \"d1\"], [\"m19\", \"a3\", 200, \"d1\"], [\"m23\", \"a3\", 300, \"d1\"], [\"m39\", \"a3\", 100, \"d1\"], [\"m1\", \"a1\", 200, \"d1\"], [\"m31\", \"a3\", 200, \"d1\"], [\"m28\", \"a0\", 200, \"d0\"], [\"m16\", \"a0\", 200, \"d0\"], [\"m1\", \"a1\", 200, \"d1\"], [\"m10\", \"a2\", 200, \"d0\"], [\"m3\", \"a3\", 100, \"d1\"], [\"m36\", \"a0\", 100, \"d0\"], [\"m39\", \"a3\", 100, \"d1\"], [\"m16\", \"a0\", 200, \"d0\"], [\"m37\", \"a1\", 200, \"d1\"], [\"m35\", \"a3\", 300, \"d1\"], [\"m16\", \"a0\", 200, \"d0\"], [\"m25\", \"a1\", 200, \"d1\"], [\"m25\", \"a1\", 200, \"d1\"], [\"m33\", \"a1\", 100, \"d1\"], [\"m3\", \"a3\", 100, \"d1\"], [\"m7\", \"a3\", 200, \"d1\"], [\"m7\", \"a3\", 200, \"d1\"], [\"m3\", \"a3\", 100, \"d1\"], [\"m33\", \"a1\", 100, \"d1\"], [\"m19\", \"a3\", 200, \"d1\"], [\"m38\", \"a2\", 300, \"d0\"], [\"m27\", \"a3\", 100, \"d1\"], [\"m30\", \"a2\", 100, \"d0\"], [\"m31\", \"a3\", 200, \"d1\"], [\"m22\", \"a2\", 200, \"d0\"], [\"m32\", \"a0\", 300, \"d0\"], [\"m1\", \"a1\", 200, \"d1\"], [\"m39\", \"a3\", 100, \"d1\"], [\"m18\", \"a2\", 100, \"d0\"], [\"m8\", \"a0\", 300, \"d0\"], [\"m29\", \"a1\", 300, \"d1\"], [\"m33\", \"a1\", 100, \"d1\"], [\"m2\", \"a2\", 300, \"d0\"], [\"m34\", \"a2\", 200, \"d0\"], [\"m27\", \"a3\", 100, \"d1\"], [\"m32\", \"a0\", 300, \"d0\"], [\"m26\", \"a2\", 300, \"d0\"], [\"m18\", \"a2\", 100, \"d0\"], [\"m12\", \"a0\", 100, \"d0\"], [\"m19\", \"a3\", 200, \"d1\"], [\"m18\", \"a2\", 100, \"d0\"], [\"m1\", \"a1\", 200, \"d1\"], [\"m27\", \"a3\", 100, \"d1\"], [\"m13\", \"a1\", 200, \"d1\"], [\"m34\", \"a2\", 200, \"d0\"], [\"m18\", \"a2\", 100, \"d0\"], [\"m28\", \"a0\", 200, \"d0\"], [\"m2\", \"a2\", 300, \"d0\"], [\"m36\", \"a0\", 100, \"d0\"], [\"m19\", \"a3\", 200, \"d1\"], [\"m10\", \"a2\", 200, \"d0\"], [\"m38\", \"a2\", 300, \"d0\"], [\"m5\", \"a1\", 300, \"d1\"]]",
+    "output": "[[\"a0\",1400],[\"a1\",1900],[\"a2\",1700],[\"a3\",1800]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "def book_payments(messages):\n    seen, sums = set(), {}\n    for id, account, cents, day in messages:\n        if (account, cents, day) in seen:\n            continue\n        seen.add((account, cents, day))\n        sums[account] = sums.get(account, 0) + cents\n    return [[account, sums[account]] for account in sorted(sums)]",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(book_payments(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\ndef book_payments(messages):\n    seen, sums = set(), {}\n    for id, account, cents, day in messages:\n        if id in seen:\n            continue\n        seen.add(id)\n        sums[account] = sums.get(account, 0) + cents\n    return [[account, sums[account]] for account in sorted(sums)]"
+  },
+  "number": 11609
+ },
+ {
+  "title": "Midnight Somewhere Else",
+  "slug": "midnight-somewhere-else",
+  "difficulty": "medium",
+  "tags": [
+   "Forward Deployed",
+   "Debugging",
+   "Dates"
+  ],
+  "description": "A customer with offices in Tokyo, Berlin and New York counts logins per day, in UTC. Around midnight, our numbers don't match theirs. Only the office in London has never complained in winter.\n\nEach time has its offset from UTC, such as `\"2026-03-01T00:30:00+01:00\"`, which is 23:30 on February 28 in UTC. Return `[day, logins]` for each day in UTC that has any, sorted by day. Find the mistake and repair it.\n\n### Example 1\n\n```\ntimes = [\"2026-03-01T12:00:00+00:00\", \"2026-03-01T15:00:00+09:00\"]\n\nAnswer: [[\"2026-03-01\", 2]]\n```\n\n### Example 2\n\n```\ntimes = [\"2026-03-01T00:30:00+01:00\", \"2026-03-01T00:30:00+00:00\"]\n\nAnswer: [[\"2026-02-28\", 1], [\"2026-03-01\", 1]]\n```",
+  "editorial": "The first ten characters are the day *in that office*. Turn the time into UTC first, and then take the day.\n\nThe hint was London, whose clocks show UTC in winter. Who isn't affected often says more than who is.\n\nSave times in UTC, and only turn them into local ones for showing them. \"Per day\" always needs the question *whose day?* A shift in Tokyo wants the Japanese one, and the answer belongs in the contract, not in the code.\n\n### NumPy\n\n```python\nimport numpy as np\n\nfrom datetime import datetime, timezone\n\ndef logins_per_day(times):\n    days = {}\n    for time in times:\n        day = datetime.fromisoformat(time).astimezone(timezone.utc).strftime(\"%Y-%m-%d\")\n        days[day] = days.get(day, 0) + 1\n    return [[day, days[day]] for day in sorted(days)]\n```",
+  "checker": {
+   "type": "exact"
+  },
+  "testCases": [
+   {
+    "input": "[\"2026-03-01T12:00:00+00:00\", \"2026-03-01T15:00:00+09:00\"]",
+    "output": "[[\"2026-03-01\",2]]",
+    "isSample": true
+   },
+   {
+    "input": "[\"2026-03-01T00:30:00+01:00\", \"2026-03-01T00:30:00+00:00\"]",
+    "output": "[[\"2026-02-28\",1],[\"2026-03-01\",1]]",
+    "isSample": true
+   },
+   {
+    "input": "[\"2025-12-31T20:00:00-05:00\"]",
+    "output": "[[\"2026-01-01\",1]]",
+    "isSample": false
+   },
+   {
+    "input": "[]",
+    "output": "[]",
+    "isSample": false
+   },
+   {
+    "input": "[\"2026-03-03T18:05:00-05:00\", \"2026-03-02T07:17:00+01:00\", \"2026-03-02T16:40:00-05:00\", \"2026-03-01T19:10:00+05:30\", \"2026-03-04T18:56:00+09:00\", \"2026-03-02T16:57:00-05:00\", \"2026-03-02T13:40:00+09:00\", \"2026-03-01T06:39:00-05:00\", \"2026-03-01T08:38:00+01:00\", \"2026-03-03T18:20:00+05:30\", \"2026-03-01T10:09:00+05:30\", \"2026-03-03T16:42:00+09:00\", \"2026-03-02T23:40:00-05:00\", \"2026-03-03T21:16:00+05:30\", \"2026-03-01T19:27:00+01:00\", \"2026-03-04T22:02:00+00:00\", \"2026-03-01T22:37:00+00:00\", \"2026-03-04T01:10:00+00:00\", \"2026-03-01T08:23:00+01:00\", \"2026-03-01T08:18:00-05:00\", \"2026-03-03T05:03:00+09:00\", \"2026-03-03T05:48:00+05:30\", \"2026-03-01T20:24:00-05:00\", \"2026-03-02T17:06:00+05:30\", \"2026-03-01T00:00:00+09:00\", \"2026-03-01T10:37:00+09:00\", \"2026-03-03T05:22:00+00:00\", \"2026-03-02T13:02:00+01:00\", \"2026-03-03T21:21:00-05:00\", \"2026-03-03T10:06:00-05:00\", \"2026-03-02T16:12:00-05:00\", \"2026-03-02T01:27:00+01:00\", \"2026-03-01T08:09:00+05:30\", \"2026-03-01T14:34:00+05:30\", \"2026-03-02T00:31:00+01:00\", \"2026-03-03T19:28:00+00:00\", \"2026-03-03T16:56:00+01:00\", \"2026-03-04T23:49:00+01:00\", \"2026-03-01T14:15:00-05:00\", \"2026-03-04T13:07:00-05:00\", \"2026-03-03T17:39:00+09:00\", \"2026-03-01T12:30:00+09:00\", \"2026-03-01T11:44:00+00:00\", \"2026-03-01T16:29:00+00:00\", \"2026-03-01T07:37:00+01:00\", \"2026-03-01T23:26:00+05:30\", \"2026-03-01T00:36:00+00:00\", \"2026-03-04T12:19:00-05:00\", \"2026-03-01T10:36:00+05:30\", \"2026-03-03T08:16:00+00:00\"]",
+    "output": "[[\"2026-02-28\",1],[\"2026-03-01\",20],[\"2026-03-02\",10],[\"2026-03-03\",12],[\"2026-03-04\",7]]",
+    "isSample": false
+   }
+  ],
+  "codeStubs": [
+   {
+    "language": "PYTHON",
+    "userSnippet": "from datetime import datetime, timezone\n\ndef logins_per_day(times):\n    days = {}\n    for time in times:\n        day = datetime.fromisoformat(time).strftime(\"%Y-%m-%d\")\n        days[day] = days.get(day, 0) + 1\n    return [[day, days[day]] for day in sorted(days)]",
+    "startSnippet": "import collections, functools, heapq, itertools, json, math, random, re, string, sys\nfrom typing import *\n\nimport numpy as np\n\n_stdout, sys.stdout = sys.stdout, sys.stderr # so that a solution can print something, too\n",
+    "endSnippet": "\n_TYPES = {\"array\": np.float64, \"ints\": np.int64, \"bools\": np.bool_}\n_tensor = lambda value, kind: np.array(value, dtype=_TYPES[kind])\n_is_tensor = lambda value: isinstance(value, (np.ndarray, np.generic))\n\ndef _read(kind, line):\n    value = json.loads(line)\n    if kind in _TYPES: return _tensor(value, kind)\n    if kind == \"arrays\": return [_tensor(item, \"array\") for item in value]\n    if kind == \"weights\": return {name: _tensor(item, \"array\") for name, item in value.items()}\n    return value\n\ndef _plain(value):\n    if _is_tensor(value): return value.tolist()\n    if isinstance(value, (list, tuple)): return [_plain(item) for item in value]\n    if isinstance(value, dict): return {str(name): _plain(item) for name, item in value.items()}\n    return value\n\nif __name__ == \"__main__\":\n    _args = [_read(kind, line) for kind, line in zip([\"list\"], sys.stdin)]\n    print(json.dumps(_plain(logins_per_day(*_args)), separators=(\",\", \":\")), file=_stdout)\n"
+   }
+  ],
+  "solutions": {
+   "PYTHON": "import numpy as np\n\nfrom datetime import datetime, timezone\n\ndef logins_per_day(times):\n    days = {}\n    for time in times:\n        day = datetime.fromisoformat(time).astimezone(timezone.utc).strftime(\"%Y-%m-%d\")\n        days[day] = days.get(day, 0) + 1\n    return [[day, days[day]] for day in sorted(days)]"
+  },
+  "number": 11610
  }
 ]
