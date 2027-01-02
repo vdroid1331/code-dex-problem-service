@@ -12,6 +12,7 @@
     "seed:ml": "node scripts/leetcode/seed.js --file data/ml.json",
     "images:leetcode": "node scripts/leetcode/images.js",
     "lint": "eslint .",
+    "seed:status": "node scripts/status.js",
     "seed:check": "node scripts/checkSeed.js"
   },
   "author": "Vinayak Gupta",
