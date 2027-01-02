@@ -7,6 +7,8 @@ const path = require('path');
 const { parseArgs } = require('util');
 const mongoose = require('mongoose');
 
+const { hideSecretsInOutput } = require('codedex-shared/server');
+
 const { ATLAS_DB_URL } = require('../../src/config/server.config');
 const { Problem, ProblemVersion } = require('../../src/models');
 const { seedPlans } = require('../plans/seedPlans');
@@ -72,6 +74,7 @@ async function update(problems) {
     if(changed.length > 0) console.log(`Left ${changed.length} alone, because they were changed in the admin panel: ${changed.map(({ slug }) => slug).join(', ')}`);
 }
 
+hideSecretsInOutput(); // an error can have the address of the database in it
 seed().catch(error => {
     console.error(error);
     process.exit(1);

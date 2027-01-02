@@ -3,6 +3,8 @@
 // Problems that are already there are updated. With --only-new, only if they lack a language or their companies.
 const mongoose = require('mongoose');
 
+const { hideSecretsInOutput } = require('codedex-shared/server');
+
 const { ATLAS_DB_URL } = require('../src/config/server.config');
 const { Problem, ProblemList, ProblemVersion } = require('../src/models');
 const sanitizeMarkdownContent = require('../src/utils/markdownSanitizer');
@@ -15,6 +17,8 @@ const studyPlans = require('./problems/studyPlan');
 const questions = require('./questions');
 const systems = require('./systems');
 const tables = require('./tables');
+
+hideSecretsInOutput(); // an error can have the address of the database in it
 
 async function seed() {
     const onlyNew = process.argv.includes('--only-new');
